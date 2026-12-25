@@ -1,0 +1,321 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/music_models.dart';
+
+/// 播放统计数据。
+///
+/// 包含累计播放次数、累计听歌时长、最常听歌手/歌曲 Top 10、首次播放时间。
+/// 通过 [toJson]/[fromJson] 持久化到 SharedPreferences。
+class PlaybackStats {
+  const PlaybackStats({
+    this.totalPlays = 0,
+    this.totalListenTime = Duration.zero,
+    this.artistPlayCount = const {},
+    this.songPlayCount = const {},
+    this.firstPlayDate,
+    this.prefetchAttempts = 0,
+    this.prefetchHits = 0,
+    this.adaptiveDowngrades = 0,
+  });
+
+  /// 累计播放次数（每次调用 recordPlay +1）。
+  final int totalPlays;
+
+  /// 累计听歌时长。
+  final Duration totalListenTime;
+
+  /// 歌手名 -> 播放次数。
+  final Map<String, int> artistPlayCount;
+
+  /// 歌曲标题 -> 播放次数。
+  final Map<String, int> songPlayCount;
+
+  /// 首次播放时间（本地统计）。
+  final DateTime? firstPlayDate;
+
+  /// 下一首预取尝试次数（本地埋点，不外传）。
+  final int prefetchAttempts;
+
+  /// 预取命中次数（切歌时直接复用预热地址）。
+  final int prefetchHits;
+
+  /// 自适应降档次数（移动网络/蓝牙把无损降为 320K）。
+  final int adaptiveDowngrades;
+
+  /// 预取命中率（0~1）；未尝试过返回 null。
+  double? get prefetchHitRate =>
+      prefetchAttempts == 0 ? null : prefetchHits / prefetchAttempts;
+
+  PlaybackStats copyWith({
+    int? totalPlays,
+    Duration? totalListenTime,
+    Map<String, int>? artistPlayCount,
+    Map<String, int>? songPlayCount,
+    DateTime? firstPlayDate,
+    int? prefetchAttempts,
+    int? prefetchHits,
+    int? adaptiveDowngrades,
+  }) {
+    return PlaybackStats(
+      totalPlays: totalPlays ?? this.totalPlays,
+      totalListenTime: totalListenTime ?? this.totalListenTime,
+      artistPlayCount: artistPlayCount ?? this.artistPlayCount,
+      songPlayCount: songPlayCount ?? this.songPlayCount,
+      firstPlayDate: firstPlayDate ?? this.firstPlayDate,
+      prefetchAttempts: prefetchAttempts ?? this.prefetchAttempts,
+      prefetchHits: prefetchHits ?? this.prefetchHits,
+      adaptiveDowngrades: adaptiveDowngrades ?? this.adaptiveDowngrades,
+    );
+  }
+
+  factory PlaybackStats.fromJson(Map<String, dynamic> json) {
+    return PlaybackStats(
+      totalPlays: json['totalPlays'] as int? ?? 0,
+      totalListenTime: Duration(
+        milliseconds: json['totalListenMs'] as int? ?? 0,
+      ),
+      artistPlayCount: Map<String, int>.unmodifiable(
+        Map<String, int>.from(json['artistPlayCount'] as Map? ?? const {}),
+      ),
+      songPlayCount: Map<String, int>.unmodifiable(
+        Map<String, int>.from(json['songPlayCount'] as Map? ?? const {}),
+      ),
+      firstPlayDate: json['firstPlayDate'] != null
+          ? DateTime.fromMillisecondsSinceEpoch(json['firstPlayDate'] as int)
+          : null,
+      prefetchAttempts: json['prefetchAttempts'] as int? ?? 0,
+      prefetchHits: json['prefetchHits'] as int? ?? 0,
+      adaptiveDowngrades: json['adaptiveDowngrades'] as int? ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'totalPlays': totalPlays,
+    'totalListenMs': totalListenTime.inMilliseconds,
+    'artistPlayCount': artistPlayCount,
+    'songPlayCount': songPlayCount,
+    'firstPlayDate': firstPlayDate?.millisecondsSinceEpoch,
+    'prefetchAttempts': prefetchAttempts,
+    'prefetchHits': prefetchHits,
+    'adaptiveDowngrades': adaptiveDowngrades,
+  };
+
+  /// 格式化听歌时长为 "x小时y分钟"、"y分钟" 或 "z秒"。
+  ///
+  /// 不足 1 分钟时显示秒数：只显示「不足1分钟」会让用户以为统计没有增长。
+  String get formattedListenTime {
+    final h = totalListenTime.inHours;
+    final m = totalListenTime.inMinutes.remainder(60);
+    if (h > 0) return '$h小时$m分钟';
+    if (m > 0) return '$m分钟';
+    final seconds = totalListenTime.inSeconds;
+    if (seconds > 0) return '$seconds秒';
+    return '0秒';
+  }
+
+  static List<MapEntry<String, int>> _topN(
+    Map<String, int> counts,
+    int limit,
+  ) {
+    if (counts.isEmpty || limit <= 0) return const [];
+    final top = <MapEntry<String, int>>[];
+    for (final entry in counts.entries) {
+      if (top.length < limit || entry.value > top.last.value) {
+        var insertAt = top.length;
+        while (insertAt > 0 && entry.value > top[insertAt - 1].value) {
+          insertAt--;
+        }
+        if (insertAt < limit) {
+          top.insert(insertAt, entry);
+          if (top.length > limit) {
+            top.removeLast();
+          }
+        }
+      }
+    }
+    return top;
+  }
+
+  /// 最常听歌手 Top 10（O(N) 局部选择，避免全量排序）。
+  List<MapEntry<String, int>> get topArtists => _topN(artistPlayCount, 10);
+
+  /// 最常听歌曲 Top 10（O(N) 局部选择，避免全量排序）。
+  List<MapEntry<String, int>> get topSongs => _topN(songPlayCount, 10);
+}
+
+/// 播放统计服务。
+///
+/// 提供本地播放统计的记录与查询：每次播放记 +1，每上报一次听歌时长同步累加。
+///
+/// 读取—修改—写回必须是串行的：切歌的 [recordPlay]、15 秒一次的时长落盘、
+/// 暂停结算可能同时触发，并发执行会互相覆盖、把更新丢掉。
+class PlaybackStatsService {
+  static const _key = 'playback_stats';
+
+  /// 读写共用队列。SharedPreferences 在平台确认前就会改内存值，
+  /// 此时打开统计页须等本次写入成功或回滚后再读取。
+  static Future<void>? _operationChain;
+
+  /// 按原始持久化字符串缓存已解码的统计对象，避免重复 jsonDecode。
+  static String? _cachedRaw;
+  static PlaybackStats? _cachedStats;
+
+  /// 读取当前统计；无数据时返回空的 [PlaybackStats]。
+  Future<PlaybackStats> getStats() => _serialize(_readStats);
+
+  Future<PlaybackStats> _readStats() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_key);
+    if (raw == null) {
+      _cachedRaw = null;
+      _cachedStats = null;
+      return const PlaybackStats();
+    }
+    if (raw == _cachedRaw && _cachedStats != null) {
+      return _cachedStats!;
+    }
+    try {
+      final json = jsonDecode(raw);
+      if (json is Map<String, dynamic>) {
+        final parsed = PlaybackStats.fromJson(json);
+        _cachedRaw = raw;
+        _cachedStats = parsed;
+        return parsed;
+      }
+    } catch (_) {}
+    return const PlaybackStats();
+  }
+
+  /// 记录一次播放：完整保留全部歌手与歌曲累计次数，不截断历史明细。
+  Future<void> recordPlay(Song song) {
+    final artistKey = song.artist.trim().isEmpty ? '未知艺人' : song.artist;
+    final songKey = song.title.trim().isEmpty ? '未知歌曲' : song.title;
+    return _serialize(() async {
+      final stats = await _readStats();
+      final artistCount = Map<String, int>.of(stats.artistPlayCount);
+      final songCount = Map<String, int>.of(stats.songPlayCount);
+      artistCount[artistKey] = (artistCount[artistKey] ?? 0) + 1;
+      songCount[songKey] = (songCount[songKey] ?? 0) + 1;
+
+      await _save(
+        stats.copyWith(
+          totalPlays: stats.totalPlays + 1,
+          artistPlayCount: Map<String, int>.unmodifiable(artistCount),
+          songPlayCount: Map<String, int>.unmodifiable(songCount),
+          firstPlayDate: stats.firstPlayDate ?? DateTime.now(),
+        ),
+      );
+    });
+  }
+
+  /// 累加听歌时长（写回单一主统计键，保证任意时点回退旧版均无时长丢失）。
+  Future<void> addListenTime(Duration duration) {
+    if (duration <= Duration.zero) return Future<void>.value();
+    return _serialize(() async {
+      final stats = await _readStats();
+      await _save(
+        stats.copyWith(totalListenTime: stats.totalListenTime + duration),
+      );
+    });
+  }
+
+  /// 记录音质相关埋点（预取尝试/命中、自适应降档）。仅本地累加。
+  Future<void> recordQualityOutcome({
+    int prefetchAttempts = 0,
+    int prefetchHits = 0,
+    int adaptiveDowngrades = 0,
+  }) {
+    if (prefetchAttempts == 0 &&
+        prefetchHits == 0 &&
+        adaptiveDowngrades == 0) {
+      return Future<void>.value();
+    }
+    return _serialize(() async {
+      final stats = await _readStats();
+      await _save(
+        stats.copyWith(
+          prefetchAttempts: stats.prefetchAttempts + prefetchAttempts,
+          prefetchHits: stats.prefetchHits + prefetchHits,
+          adaptiveDowngrades: stats.adaptiveDowngrades + adaptiveDowngrades,
+        ),
+      );
+    });
+  }
+
+  /// 清空统计。
+  Future<void> clear() {
+    return _serialize(() async {
+      final prefs = await SharedPreferences.getInstance();
+      await _removePref(prefs, _key);
+      _cachedRaw = null;
+      _cachedStats = null;
+    });
+  }
+
+  static Future<T> _serialize<T>(Future<T> Function() operation) {
+    final prev = _operationChain;
+    final result = prev == null
+        ? Future<T>.sync(operation)
+        : prev.then((_) => operation());
+    // 失败仍由调用方处理，后续读写可以在回滚后继续。
+    final tail = result.then<void>((_) {}, onError: (Object _) {});
+    _operationChain = tail;
+    tail.whenComplete(() {
+      if (identical(_operationChain, tail)) {
+        _operationChain = null;
+      }
+    });
+    return result;
+  }
+
+  // SharedPreferences 先改进程内缓存，再返回平台提交结果；写入被拒绝时只还原当前键，
+  // 保持内存缓存与真实持久化状态一致。
+  Future<void> _writePref(
+    SharedPreferences prefs,
+    String key,
+    String data,
+  ) async {
+    final previous = prefs.getString(key);
+    try {
+      if (!await prefs.setString(key, data)) {
+        throw StateError('无法保存播放统计 $key');
+      }
+    } catch (_) {
+      try {
+        if (previous == null) {
+          await prefs.remove(key);
+        } else {
+          await prefs.setString(key, previous);
+        }
+      } catch (_) {}
+      rethrow;
+    }
+  }
+
+  Future<void> _removePref(SharedPreferences prefs, String key) async {
+    final previous = prefs.getString(key);
+    try {
+      if (!await prefs.remove(key)) {
+        throw StateError('无法清除播放统计 $key');
+      }
+    } catch (_) {
+      if (previous != null) {
+        try {
+          await prefs.setString(key, previous);
+        } catch (_) {}
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _save(PlaybackStats stats) async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded = jsonEncode(stats.toJson());
+    await _writePref(prefs, _key, encoded);
+    _cachedRaw = encoded;
+    _cachedStats = stats;
+  }
+}
