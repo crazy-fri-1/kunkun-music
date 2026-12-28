@@ -28,13 +28,8 @@ class AppEvents {
     return pending;
   }
 
-  /// 全局快捷键请求打开设置页（如 macOS `Cmd+,`）。
+  /// 全局请求打开设置页。
   static final ValueNotifier<int> openSettingsRequest = ValueNotifier<int>(0);
 
   static void requestOpenSettings() => openSettingsRequest.value++;
-
-  /// 全局 `Esc` 快捷键在无顶层路由可 pop 时通知 AppShell 关闭覆盖层/队列抽屉。
-  static final ValueNotifier<int> escapeRequest = ValueNotifier<int>(0);
-
-  static void requestEscape() => escapeRequest.value++;
 }

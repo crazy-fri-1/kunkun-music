@@ -694,6 +694,7 @@ class AuthController extends ChangeNotifier {
     final attempt = ++_authAttemptSerial;
     _pendingLoginAttempt = attempt;
     PhoneLoginResult? result;
+    final captchaSessionId = _api.clientSessionId;
     try {
       await _run(() async {
         if (!isLoggedIn) {
@@ -703,6 +704,7 @@ class AuthController extends ChangeNotifier {
           mobile: mobile,
           code: code,
           userId: userId,
+          sessionId: captchaSessionId,
         );
         if (attempt != _authAttemptSerial) return;
         result = fetched;

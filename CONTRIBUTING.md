@@ -9,7 +9,7 @@
 | 用户操作与预期 | [播放、下载与本地音乐](docs/product/music-flows.md) · [账号、搜索、歌单与外设](docs/product/domain-rules.md) |
 | 状态归属与兼容 | [架构总览](docs/architecture/overview.md) · [存储与平台](docs/architecture/storage-and-platforms.md) · [下载文件归属](docs/architecture/decisions/0001-download-ownership.md) |
 | 网络请求与失败处理 | [接口契约](docs/api/contracts.md) · [酷狗后端 OpenAPI](api.json) |
-| 验收与交付 | [测试与验收](docs/testing/acceptance.md) · [待验证风险](docs/roadmap/audit.md) · [发布与回退](docs/release/checklist.md) · [Android 更新记录](update.md) |
+| 验收与交付 | [测试与验收](docs/testing/acceptance.md) · [待验证风险](docs/roadmap/audit.md) · [发布与回退](docs/release/checklist.md) |
 
 缺陷先从原入口复现，修复后用相同条件重跑。重构先记录行为和性能基线。改动共享状态、交互或持久化时，先明确谁写入、谁读取，以及失败、取消和重启后应保留什么。用隔离账号和可丢弃的文件验证。
 

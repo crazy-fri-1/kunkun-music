@@ -1,9 +1,7 @@
-import 'dart:io';
 import '../../services/platform_file_dialog.dart';
 import 'package:flutter/material.dart';
 import '../../core/playback_queue.dart';
 import '../../models/music_models.dart';
-import '../../services/macos_system_service.dart';
 import '../widgets/liquid_glass_ui.dart';
 import '../design_tokens.dart';
 import '../adaptive_layout.dart';
@@ -744,13 +742,6 @@ class _LocalSongTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final key = trackKey(song);
-    final trailing = Platform.isMacOS
-        ? IconButton(
-            tooltip: '在访达中显示',
-            icon: const Icon(Icons.folder_open_rounded, size: 20),
-            onPressed: () => MacosSystemService.revealInFinder(song.id),
-          )
-        : null;
     final artwork = Artwork(url: song.coverUrl, size: 44);
     return ListenableSelector<({bool isCurrent, bool isPlaying})>(
       listenable: player.playbackTrackNotifier,
@@ -812,7 +803,6 @@ class _LocalSongTile extends StatelessWidget {
                   : colorScheme.onSurfaceVariant,
             ),
           ),
-          trailing: trailing,
           onTap: onTap,
         );
       },

@@ -68,6 +68,7 @@ class MusicApi {
     required String mobile,
     required String code,
     String? userId,
+    String? sessionId,
   }) async {
     final response = await _client.postCandidate(
       '/login/cellphone',
@@ -76,6 +77,7 @@ class MusicApi {
         'code': code,
         if (userId != null && userId.isNotEmpty) 'userId': userId,
       },
+      sessionId: sessionId,
     );
     final json = asMap(response.data);
     if (_requiresUserSelection(json)) {

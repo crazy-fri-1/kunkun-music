@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart'
-    show debugDefaultTargetPlatformOverride, listEquals;
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +19,6 @@ import 'package:kgka_music_hl/services/music_audio_handler.dart';
 import 'package:kgka_music_hl/ui/pages/player_page.dart';
 import 'package:kgka_music_hl/ui/widgets/blurred_lyric_view.dart';
 import 'package:kgka_music_hl/ui/widgets/crossfade_artwork.dart';
-import 'package:kgka_music_hl/ui/widgets/macos_window_drag_area.dart';
 import 'package:kgka_music_hl/ui/widgets/mini_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -70,7 +69,6 @@ void main() {
     VoidCallback? onClose,
     bool mini = false,
     bool carMode = false,
-    bool macFrame = false,
     AnimationController? transition,
   }) async {
     tester.view.physicalSize = size;
@@ -100,9 +98,6 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
-        builder: macFrame
-            ? (context, child) => MacosWindowFrame(child: child!)
-            : null,
         home: mini
             ? Scaffold(
                 body: MiniPlayer(player: player, auth: auth),
@@ -652,14 +647,13 @@ void main() {
     }
   }
 
-  for (final (platform, size, coverWidth) in [
-    (TargetPlatform.android, const Size(800, 1280), 400.0),
-    (TargetPlatform.iOS, const Size(768, 1024), 400.0),
-    (TargetPlatform.macOS, const Size(840, 1050), 400.0),
-    (TargetPlatform.windows, const Size(480, 920), 355.2),
-    (TargetPlatform.linux, const Size(800, 1000), 400.0),
+  for (final (size, coverWidth) in [
+    (const Size(800, 1280), 400.0),
+    (const Size(768, 1024), 400.0),
+    (const Size(840, 1050), 400.0),
+    (const Size(800, 1000), 400.0),
   ]) {
-    testWidgets('平板及桌面竖窗保留原版歌词边距 $platform $size', (tester) async {
+    testWidgets('平板及大屏竖窗保留原版歌词边距 $size', (tester) async {
       await openPlayer(tester, size: size);
       expect(tester.getSize(cover).width, closeTo(coverWidth, .1));
       for (final line in ['Line 0', 'Line 1']) {
@@ -675,7 +669,7 @@ void main() {
       }
       await swipe(tester, -size.width * .8);
       expectLyricInsets(tester, size.width, 40);
-    }, variant: TargetPlatformVariant.only(platform));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
   }
 
   testWidgets('竖屏窗口跨越平板分界时两页同步切换宽度', (tester) async {
@@ -697,7 +691,7 @@ void main() {
     expect(tester.getTopLeft(find.text('Line 0')).dx, closeTo(39, .1));
     await swipe(tester, -320);
     expectLyricInsets(tester, 390, 390 * .075);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   for (final size in [
     const Size(360, 784),
@@ -749,21 +743,15 @@ void main() {
         : (widget as BlurredLyricView).controller;
   }
 
-  for (final platform in [
-    TargetPlatform.macOS,
-    TargetPlatform.android,
-    TargetPlatform.iOS,
-    TargetPlatform.windows,
+  for (final (wide, size) in [
+    (true, const Size(1080, 720)),
+    (false, const Size(412, 915)),
   ]) {
-    testWidgets('$platform 暂停上滑后快速切歌，新歌词出现时立即跟随新曲', (tester) async {
-      final desktop =
-          platform == TargetPlatform.macOS ||
-          platform == TargetPlatform.windows;
-      final player = await openPlayer(
-        tester,
-        size: desktop ? const Size(1080, 720) : const Size(412, 915),
-      );
-      if (!desktop) await swipe(tester, -340);
+    testWidgets('暂停上滑后快速切歌，新歌词出现时立即跟随新曲 $size', (
+      tester,
+    ) async {
+      final player = await openPlayer(tester, size: size);
+      if (!wide) await swipe(tester, -340);
       await player.seek(const Duration(seconds: 60));
       await tester.pumpAndSettle();
       await tester.drag(panel, const Offset(0, -240));
@@ -807,235 +795,10 @@ void main() {
       player.isPlaying = false;
       player.notifyListeners();
       await tester.pumpAndSettle();
-    }, variant: TargetPlatformVariant.only(platform));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
   }
 
-  group('macOS 分栏歌词', () {
-    void expectLineCentered(WidgetTester tester, int index, Rect art) {
-      expect(controllerOf(tester).activeIndexNotifiter.value, index);
-      final state = tester.state(panel) as dynamic;
-      final line =
-          state.layout.lineOffsetY(index, index, 0.0, MainAxisAlignment.center)
-              as double;
-      final y = tester.getTopLeft(panel).dy + line - (state.scrollY as double);
-      expect(
-        art.center.dy,
-        closeTo(y, 1),
-        reason: '${tester.view.physicalSize}',
-      );
-    }
-
-    testWidgets('首句和末句同样居中，切歌和双语选句时底栏不跳动', (tester) async {
-      final player = await openPlayer(
-        tester,
-        size: const Size(840, 580),
-        macFrame: true,
-      );
-      final cover = find.byKey(PlayerPage.landscapeCoverKey);
-      final play = find.byTooltip('播放');
-      final initialArt = tester.getRect(cover);
-      final initialPlay = tester.getRect(play);
-      expectLineCentered(tester, 0, initialArt);
-      player.currentSong = const Song(
-        id: 'other',
-        title: '另一首歌',
-        artist: '歌手',
-        hash: 'other',
-      );
-      player.lyrics = const [];
-      player.notifyListeners();
-      await tester.pumpAndSettle();
-      expect(find.text('暂无歌词'), findsOneWidget);
-      expect(find.text('测试'), findsNothing);
-      expect(
-        tester.getBottomLeft(find.text('另一首歌')).dy,
-        lessThan(initialArt.top),
-      );
-      expect(tester.getRect(cover), initialArt);
-      expect(tester.getRect(play), initialPlay);
-      expect(find.byTooltip('缩小歌词'), findsNothing);
-      player.lyrics = List.generate(
-        6,
-        (i) => LyricLine(
-          time: Duration(seconds: i * 3),
-          text: 'Verse $i',
-          translation: '第 $i 句的翻译',
-        ),
-      );
-      await player.seek(const Duration(seconds: 15));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('放大歌词'));
-      await tester.pumpAndSettle();
-      expectLineCentered(tester, 5, initialArt);
-      await tester.sendEventToBinding(
-        PointerScrollEvent(
-          position: tester.getCenter(panel),
-          scrollDelta: const Offset(0, -110),
-        ),
-      );
-      await tester.pumpAndSettle();
-      for (final label in ['回到当前歌词', '定时关闭', '查看评论', '播放列表']) {
-        expect(find.byTooltip(label).hitTestable(), findsOneWidget);
-      }
-      expect(tester.getRect(cover), initialArt);
-      expect(tester.getRect(play), initialPlay);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-
-    testWidgets('缩放窗口时封面与唱句居中对齐，进度和播控跨栏且歌词工具不遮挡正文', (tester) async {
-      final player = await openPlayer(
-        tester,
-        size: const Size(1059, 708),
-        macFrame: true,
-      );
-      await player.seek(const Duration(seconds: 90));
-      for (final size in const [
-        Size(1059, 708),
-        Size(840, 580),
-        Size(1440, 900),
-        Size(1536, 640),
-      ]) {
-        tester.view.physicalSize = size;
-        await tester.pumpAndSettle();
-        final art = tester.getRect(find.byKey(PlayerPage.landscapeCoverKey));
-        final lyric = tester.getRect(panel);
-        final back = tester.getRect(find.byTooltip('返回'));
-        final title = tester.getRect(find.text('测试'));
-        final artist = tester.getRect(find.text('歌手').hitTestable());
-        expect(title.left, greaterThan(back.right));
-        expect(title.left, lessThan(art.center.dx));
-        expect(title.center.dy, inInclusiveRange(back.top, back.center.dy));
-        expect(artist.left, closeTo(title.left, 1));
-        expect(artist.center.dy, inInclusiveRange(back.center.dy, back.bottom));
-        expectLineCentered(tester, 30, art);
-        expect(art.width, closeTo(art.height, .1));
-        expect(art.right, lessThan(lyric.left));
-        final slider = tester.getRect(find.byType(Slider).hitTestable());
-        expect(slider.top, greaterThan(lyric.bottom));
-        expect(slider.width, greaterThan(size.width * .7));
-        final play = tester.getRect(find.byTooltip('播放').hitTestable());
-        expect(play.center.dx, closeTo(size.width / 2, 1));
-        expect(play.top, greaterThan(slider.bottom));
-        expect(
-          tester.getTopLeft(find.byTooltip('缩小歌词')).dy,
-          greaterThan(lyric.bottom),
-        );
-        expect(find.byTooltip('查看评论').hitTestable(), findsOneWidget);
-        expect(
-          tester.getTopLeft(find.byTooltip('返回')).dy,
-          greaterThanOrEqualTo(32),
-        );
-      }
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-
-    testWidgets('暂停微调跨句、补偿与大幅跳转在首帧定位到当前行', (tester) async {
-      final player = await openPlayer(tester, size: const Size(1080, 720));
-      final state = tester.state(panel) as dynamic;
-      final controller = controllerOf(tester);
-      void expectAligned(int index) {
-        expect(controller.activeIndexNotifiter.value, index);
-        expect(state.scrollY, closeTo(state.calcActiveLineOffsetY(), .01));
-      }
-
-      await player.seek(const Duration(milliseconds: 9010));
-      await tester.pump();
-      expectAligned(3);
-      await player.seek(const Duration(milliseconds: 8910));
-      await tester.pump();
-      expectAligned(2);
-      await player.setLyricOffsetMs(-100);
-      await tester.pump();
-      expectAligned(3);
-      expect(player.position.inMilliseconds, 8910);
-      expect(player.isPlaying, isFalse);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-
-    testWidgets('自然换句在下一短句前完成，播放中跳转立即居中', (tester) async {
-      final player = await openPlayer(tester, size: const Size(1080, 720));
-      final state = tester.state(panel) as dynamic;
-      player.isPlaying = true;
-      player.notifyListeners();
-      await tester.pump();
-      player.position = const Duration(seconds: 3);
-      await tester.pump(const Duration(milliseconds: 16));
-      await tester.pump(const Duration(milliseconds: 16));
-      await tester.pump(const Duration(milliseconds: 130));
-      expect(state.scrollY, closeTo(state.calcActiveLineOffsetY(), .01));
-      await player.seek(const Duration(seconds: 87));
-      await tester.pump();
-      expect(state.scrollY, closeTo(state.calcActiveLineOffsetY(), .01));
-      player.isPlaying = false;
-      player.notifyListeners();
-      await tester.pumpAndSettle();
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-
-    testWidgets('浏览选中当前句时保留逐字高亮与未唱部分的对比', (tester) async {
-      final player = await openPlayer(tester, size: const Size(1080, 720));
-      player.lyrics = const [
-        LyricLine(
-          time: Duration.zero,
-          text: 'Testing',
-          words: [
-            LyricWord(
-              text: 'Testing',
-              time: Duration.zero,
-              duration: Duration(seconds: 3),
-            ),
-          ],
-        ),
-      ];
-      await player.seek(const Duration(milliseconds: 1500));
-      await tester.pumpAndSettle();
-      await tester.sendEventToBinding(
-        PointerScrollEvent(
-          position: tester.getCenter(panel),
-          scrollDelta: const Offset(0, 9),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final paint =
-          tester
-                  .widget<CustomPaint>(
-                    find.descendant(
-                      of: panel,
-                      matching: find.byWidgetPredicate(
-                        (w) => w is CustomPaint && w.painter is LyricPainter,
-                      ),
-                    ),
-                  )
-                  .painter!
-              as LyricPainter;
-      expect(paint.isSelecting, isTrue);
-      final line = paint.layout.metrics.first;
-      expect(
-        paint.activeHighlightWidth,
-        closeTo(line.words!.first.highlightWidth / 2, .01),
-      );
-      // 对比同一行处于选中区域内外时绘制出的文字，左侧标记位于画布外。
-      Future<Uint8List> render(bool selected) async {
-        final recorder = ui.PictureRecorder();
-        paint.drawLine(
-          Canvas(recorder),
-          line,
-          const Size(400, 80),
-          0,
-          selected,
-        );
-        final picture = recorder.endRecording();
-        final image = await picture.toImage(400, 80);
-        final pixels = await image.toByteData();
-        image.dispose();
-        picture.dispose();
-        return pixels!.buffer.asUint8List();
-      }
-
-      await tester.runAsync(() async {
-        final normal = await render(false);
-        final selected = await render(true);
-        expect(normal.any((pixel) => pixel != 0), isTrue);
-        expect(listEquals(selected, normal), isTrue);
-      });
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-
+  group('横屏分栏歌词', () {
     testWidgets('逐字高亮随音频时间推进，连续帧不积压动画', (tester) async {
       final player = await openPlayer(tester, size: const Size(1080, 720));
       player.lyrics = const [
@@ -1070,9 +833,9 @@ void main() {
       player.isPlaying = false;
       player.notifyListeners();
       await tester.pumpAndSettle();
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+    });
 
-    Future<PlayerController> bilingual(WidgetTester tester) async {
+    testWidgets('暂停浏览后拖动播放页进度，歌词立即预览，松手后定位到新句', (tester) async {
       final player = await openPlayer(tester, size: const Size(1080, 720));
       player.lyrics = List.generate(
         60,
@@ -1085,66 +848,6 @@ void main() {
       player.notifyListeners();
       await player.seek(const Duration(seconds: 151));
       await tester.pumpAndSettle();
-      await tester.sendEventToBinding(
-        PointerScrollEvent(
-          position: tester.getCenter(panel),
-          scrollDelta: const Offset(0, 28),
-        ),
-      );
-      await tester.pumpAndSettle();
-      return player;
-    }
-
-    testWidgets('浏览双语歌词时定位键与字号、翻译按钮同排等大', (tester) async {
-      final player = await bilingual(tester);
-      final locate = find.byTooltip('回到当前歌词');
-      final rect = tester.getRect(locate);
-      for (final button in [
-        find.byTooltip('缩小歌词'),
-        find.byTooltip('放大歌词'),
-        find.byTooltip(RegExp('^切换歌词模式')),
-      ]) {
-        final other = tester.getRect(button);
-        expect(rect.center.dy, closeTo(other.center.dy, 0.5));
-        expect(rect.size, other.size);
-        expect(rect.overlaps(other), isFalse);
-      }
-      final rev = player.seekRevision;
-      await tester.tap(locate);
-      await tester.pumpAndSettle();
-      expect(player.seekRevision, rev);
-      expect(controllerOf(tester).isSelectingNotifier.value, isFalse);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-
-    testWidgets('双语歌词时间按钮与实际选句中心对齐，跳转精确到选句起点', (tester) async {
-      final player = await bilingual(tester);
-      final controller = controllerOf(tester);
-      final selected = controller.selectedIndexNotifier.value;
-      final state = tester.state(panel) as dynamic;
-      final layout = state.layout;
-      final offset =
-          layout.lineOffsetY(
-                selected,
-                controller.activeIndexNotifiter.value,
-                0.0,
-                MainAxisAlignment.center,
-              )
-              as double;
-      final centerY =
-          tester.getTopLeft(panel).dy +
-          offset -
-          (state.scrollYNotifier.value as double);
-      final time = find.byTooltip(RegExp('^跳转到 '));
-      expect(tester.getCenter(time).dy, closeTo(centerY, 1));
-      await tester.tap(time);
-      await tester.pumpAndSettle();
-      expect(player.position, player.lyrics[selected].time);
-      expect(controller.activeIndexNotifiter.value, selected);
-      expect(controller.isSelectingNotifier.value, isFalse);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-
-    testWidgets('暂停浏览后拖动播放页进度，歌词立即预览，松手后定位到新句', (tester) async {
-      final player = await bilingual(tester);
       final controller = controllerOf(tester);
       final slider = find.byType(Slider).hitTestable().first;
       final rect = tester.getRect(slider);
@@ -1164,7 +867,7 @@ void main() {
       expect(player.isPlaying, isFalse);
       expect(player.seekRevision, rev + 1);
       expect(controller.selectedIndexNotifier.value, player.activeLyricIndex);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+    });
 
     testWidgets('分栏读屏跟随当前行，浏览时读出选中行', (tester) async {
       final semantics = tester.ensureSemantics();
@@ -1187,7 +890,7 @@ void main() {
       } finally {
         semantics.dispose();
       }
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+    });
 
     testWidgets('上下拖动跨句时，实际播放行继续更新，松手后跟回最新句', (tester) async {
       final player = await openPlayer(tester, size: const Size(1080, 720));
@@ -1227,7 +930,7 @@ void main() {
       player.isPlaying = false;
       player.notifyListeners();
       await tester.pumpAndSettle();
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+    });
 
     testWidgets('触控板浏览时播放跨句，暂停后点时间按补偿跳转', (tester) async {
       final player = await openPlayer(tester, size: const Size(1080, 720));
@@ -1266,49 +969,9 @@ void main() {
       expect(player.isPlaying, isFalse);
       expect(controller.isSelectingNotifier.value, isFalse);
       expect(controller.activeIndexNotifiter.value, selected);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+    });
 
-    testWidgets('滚轮暂停阅读，恢复播放后自动跟随，回到当前不触发跳转', (tester) async {
-      final player = await openPlayer(tester, size: const Size(840, 580));
-      await player.seek(const Duration(seconds: 60));
-      await tester.pumpAndSettle();
-      final controller = controllerOf(tester);
-      final revision = player.seekRevision;
-      Future<void> scroll(double dy) async {
-        await tester.sendEventToBinding(
-          PointerScrollEvent(
-            position: tester.getCenter(panel),
-            scrollDelta: Offset(0, dy),
-          ),
-        );
-        await tester.pump();
-      }
-
-      await scroll(205);
-      await tester.pump(const Duration(seconds: 6));
-      expect(controller.isSelectingNotifier.value, isTrue);
-      expect(controller.selectedIndexNotifier.value, greaterThan(20));
-      await tester.tap(find.byTooltip('回到当前歌词'));
-      await tester.pumpAndSettle();
-      expect(controller.selectedIndexNotifier.value, 20);
-      await scroll(-175);
-      player.isPlaying = true;
-      player.notifyListeners();
-      await tester.pump();
-      player.position = const Duration(seconds: 69);
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(controller.activeIndexNotifiter.value, 23);
-      expect(controller.isSelectingNotifier.value, isTrue);
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pump(const Duration(seconds: 2));
-      expect(controller.isSelectingNotifier.value, isFalse);
-      expect(controller.selectedIndexNotifier.value, 23);
-      expect(player.seekRevision, revision);
-      player.isPlaying = false;
-      player.notifyListeners();
-      await tester.pumpAndSettle();
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-  });
+ });
 
   testWidgets('普通横屏使用左封面右歌词的分栏布局，播控与返回可用', (tester) async {
     var closed = 0;
@@ -1400,15 +1063,12 @@ void main() {
     expect(closed, 1);
   });
 
-  testWidgets('桌面迷你播放器展开建立独立读屏范围，返回后还原', (tester) async {
+  testWidgets('迷你播放器展开建立独立读屏范围，返回后还原', (tester) async {
     await openPlayer(tester, mini: true, size: const Size(1080, 720));
     final miniLabel = find.bySemanticsLabel(RegExp('测试，歌手'));
     expect(miniLabel, findsOneWidget);
     final lyric = find.semantics.byLabel(RegExp('当前歌词：Line 0'));
     await tester.tap(miniLabel);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 180));
-    expect(lyric, findsNothing);
     await tester.pumpAndSettle();
     expect(miniLabel, findsNothing);
     expect(lyric, findsOne);
@@ -1418,13 +1078,10 @@ void main() {
     }
     expect(node, isNotNull);
     await tester.tap(find.byTooltip('返回').first);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-    expect(lyric, findsNothing);
     await tester.pumpAndSettle();
     expect(lyric, findsNothing);
     expect(miniLabel, findsOneWidget);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+  });
 
   testWidgets('迷你播放器纵向展开，下拉或返回后只关闭当前路由', (tester) async {
     await openPlayer(tester, mini: true);

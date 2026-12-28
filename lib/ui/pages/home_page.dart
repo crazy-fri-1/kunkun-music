@@ -17,14 +17,12 @@ import '../../models/music_models.dart';
 import '../../services/app_update_service.dart';
 import '../../services/cache_service.dart';
 import '../../services/music_api.dart';
-import '../../services/netease_daily_service.dart';
 import '../widgets/app_update_widgets.dart';
 import '../widgets/artwork.dart';
 import '../widgets/favorite_button.dart';
 import '../widgets/cover_palette.dart';
 import '../widgets/now_playing_badge.dart';
 import '../widgets/state_selector.dart';
-import '../widgets/netease_cookie_dialog.dart';
 import '../widgets/toast.dart';
 import 'artist_detail_page.dart';
 import 'playlist_detail_page.dart';
@@ -47,7 +45,6 @@ class HomePage extends StatefulWidget {
     this.onSwitchToMyTab,
     this.onOpenRank,
     this.onOpenRadio,
-    this.onOpenDailyRecommend,
   });
 
   final MusicApi api;
@@ -66,9 +63,6 @@ class HomePage extends StatefulWidget {
 
   /// 首页顶部快捷入口：切到电台页。
   final VoidCallback? onOpenRadio;
-
-  /// 首页顶部快捷入口：打开网易云个人日推（未配置 Cookie 时先弹出配置弹窗）。
-  final VoidCallback? onOpenDailyRecommend;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -704,8 +698,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                             },
                             onOpenRank: widget.onOpenRank ?? () {},
                             onOpenRadio: widget.onOpenRadio ?? () {},
-                            onOpenDailyRecommend:
-                                widget.onOpenDailyRecommend,
                           ),
                         ),
                       ),
@@ -807,7 +799,6 @@ class _RecommendHeader extends StatelessWidget {
     required this.onUpdateClose,
     required this.onOpenRank,
     required this.onOpenRadio,
-    this.onOpenDailyRecommend,
   });
 
   final AuthController auth;
@@ -826,7 +817,6 @@ class _RecommendHeader extends StatelessWidget {
   final VoidCallback onUpdateClose;
   final VoidCallback onOpenRank;
   final VoidCallback onOpenRadio;
-  final VoidCallback? onOpenDailyRecommend;
 
   @override
   Widget build(BuildContext context) {
@@ -847,29 +837,6 @@ class _RecommendHeader extends StatelessWidget {
           onTap: onOpenRank,
         ),
         const SizedBox(width: AppSpacing.sm),
-        ValueListenableBuilder<String?>(
-          valueListenable: NeteaseDailyService.instance.cookieNotifier,
-          builder: (context, cookie, _) {
-            final configured = (cookie ?? '').trim().isNotEmpty;
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _HeaderCircleButton(
-                  tooltip: configured ? '网易云日推' : '网易云日推 · 配置 Cookie',
-                  icon: Icons.auto_awesome_rounded,
-                  onTap: () {
-                    if (configured) {
-                      onOpenDailyRecommend?.call();
-                    } else {
-                      showNeteaseCookieDialog(context);
-                    }
-                  },
-                ),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-            );
-          },
-        ),
         _HeaderCircleButton(
           tooltip: '电台',
           icon: Icons.radio_rounded,

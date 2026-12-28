@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide LineMetrics;
 import 'package:flutter_lyric/core/lyric_controller.dart';
 import 'package:flutter_lyric/core/lyric_model.dart';
@@ -178,9 +177,7 @@ class _BlurredLyricViewState extends State<BlurredLyricView>
     }
     controller.isSelectingNotifier.value = false;
     if (updateScroll) {
-      updateScrollY(
-        animate: kIsWeb || defaultTargetPlatform != TargetPlatform.macOS,
-      );
+      updateScrollY(animate: true);
     }
   }
 
@@ -468,24 +465,6 @@ class _BlurredLyricViewState extends State<BlurredLyricView>
     super.didUpdateWidget(oldWidget);
   }
 
-  // macOS 的鼠标滚轮和部分触控板发送离散滚动事件，不经过拖动手势。
-  void _onPointerSignal(PointerSignalEvent event) {
-    if (event is! PointerScrollEvent ||
-        event.scrollDelta.dy == 0 ||
-        _dragging ||
-        (layout?.metrics.isEmpty ?? true)) {
-      return;
-    }
-    GestureBinding.instance.pointerSignalResolver.register(event, (_) {
-      if (!mounted) return;
-      _dragGeneration++;
-      _fling.stop();
-      controller.isSelectingNotifier.value = true;
-      _moveTo(scrollY + event.scrollDelta.dy);
-      _scheduleResume();
-    });
-  }
-
   void _handleAnchorIndexChange(int index) {
     // 先暂存锚点索引，待当帧 _lines 更新后再去重派发。
     _pendingAnchorIndex = index;
@@ -631,9 +610,6 @@ class _BlurredLyricViewState extends State<BlurredLyricView>
         ),
       ),
     );
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS) {
-      return Listener(onPointerSignal: _onPointerSignal, child: gestures);
-    }
     return gestures;
   }
 }
@@ -1009,12 +985,10 @@ class _BlurredLineImageCache {
       return null;
     }
 
-    // Android 换行时多行同时改变模糊半径。分帧生成位图，其余行本帧仍实时绘制。
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      final frame = WidgetsBinding.instance.currentSystemFrameTimeStamp;
-      if (frame == _lastCreationFrame) return null;
-      _lastCreationFrame = frame;
-    }
+    // 换行时多行同时改变模糊半径。分帧生成位图，其余行本帧仍实时绘制。
+    final frame = WidgetsBinding.instance.currentSystemFrameTimeStamp;
+    if (frame == _lastCreationFrame) return null;
+    _lastCreationFrame = frame;
 
     ui.Picture? picture;
     try {
@@ -1969,11 +1943,6 @@ class _ActiveLyricPainter extends LyricPainter {
     if (selecting && index == currentPlayIndex) {
       _LyricDrawHelper.drawSelectionIndicator(canvas, layout, index);
     }
-    final keepProgress =
-        !kIsWeb &&
-        defaultTargetPlatform == TargetPlatform.macOS &&
-        index == currentPlayIndex &&
-        metric.words?.isNotEmpty == true;
     _LyricDrawHelper.drawLineContent(
       canvas: canvas,
       layout: layout,
@@ -1985,7 +1954,7 @@ class _ActiveLyricPainter extends LyricPainter {
       activeHighlightWidth: activeHighlightWidth,
       switchState: switchState,
       isSelecting: selecting,
-      isInAnchorArea: isInAnchorArea && !keepProgress,
+      isInAnchorArea: isInAnchorArea,
       textPainterCache: textPainterCache,
     );
   }

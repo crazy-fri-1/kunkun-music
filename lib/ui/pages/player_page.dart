@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -19,12 +18,10 @@ import '../../controllers/theme_controller.dart';
 import '../../core/lyric_timeline.dart';
 import '../../models/music_models.dart';
 import '../../services/lyric_converter.dart';
-import '../../services/macos_system_service.dart';
 import '../widgets/audio_effects_sheet.dart';
 import '../widgets/audio_quality_sheet.dart';
 import '../widgets/blurred_lyric_view.dart';
 import '../widgets/baked_cover_image.dart';
-import '../widgets/desktop_player_bar.dart';
 import '../widgets/playback_speed_sheet.dart';
 import '../widgets/player_queue_view.dart';
 import '../widgets/sleep_timer_sheet.dart';
@@ -38,7 +35,7 @@ import 'comment_page.dart';
 import 'song_detail_page.dart';
 import 'desktop_lyrics_settings_page.dart';
 
-/// 首页覆盖层和独立路由共用读屏范围。macOS 转场结束后再公开播放控件。
+/// 首页覆盖层和独立路由共用读屏范围。
 class PlayerRouteSemantics extends StatelessWidget {
   const PlayerRouteSemantics({
     super.key,
@@ -51,19 +48,10 @@ class PlayerRouteSemantics extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scope = Semantics(
+    return Semantics(
       scopesRoute: true,
       explicitChildNodes: true,
       child: child,
-    );
-    if (defaultTargetPlatform != TargetPlatform.macOS) return scope;
-    return AnimatedBuilder(
-      animation: animation,
-      child: scope,
-      builder: (context, child) => ExcludeSemantics(
-        excluding: !animation.isCompleted,
-        child: child,
-      ),
     );
   }
 }
@@ -249,10 +237,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
     final size = MediaQuery.sizeOf(context);
     final vertical =
         !AdaptiveLayout.isWatchSize(size) && size.height >= size.width;
-    // 全窗横移时，倒放单向减速曲线会把大部分位移挤在最后几帧。
-    final curve = !vertical && MacosSystemService.isMacOS
-        ? Curves.easeInOutSine
-        : Curves.decelerate;
+    final curve = Curves.decelerate;
     return SlideTransition(
       position: transition.drive(
         Tween<Offset>(
@@ -298,9 +283,7 @@ enum _DismissState { open, dragging, settling, closing }
 /// 降级时（如请求无损只回 320K）显示 `FLAC → 320K`，
 /// 一致或接口未返回码率时只显示设置档位，避免无信息量的提示挤占空间。
 String _gridQualitySubtitle(PlayerController player) {
-  if (player.isLocalPlaybackFile ||
-      player.isPlayingDownload ||
-      defaultTargetPlatform == TargetPlatform.macOS) {
+  if (player.isLocalPlaybackFile || player.isPlayingDownload) {
     return player.playbackQualityBadge;
   }
   final badge = player.audioQuality.badge;
@@ -326,7 +309,6 @@ class _PlayerBodyState extends State<_PlayerBody> with WidgetsBindingObserver {
   static const _queuePage = 2;
 
   final _pageController = PageController();
-  final _returnSnapshot = MacosSystemService.isMacOS ? SnapshotController() : null;
   var _page = 0;
   var _pageScrolling = false;
   bool? _lastSystemUiLandscape;
@@ -354,8 +336,7 @@ class _PlayerBodyState extends State<_PlayerBody> with WidgetsBindingObserver {
   }
 
   void _onTransitionStatus(AnimationStatus? status) {
-    // 收起时只平移最后一帧，避免每帧重新绘制封面和歌词。中断或结束就释放快照。
-    _returnSnapshot?.allowSnapshotting = status == AnimationStatus.reverse;
+    // 收起时只平移最后一帧，避免每帧重新绘制封面和歌词。
     if (status == AnimationStatus.reverse ||
         status == AnimationStatus.dismissed) {
       // 系统返回或关闭按钮已开始收起，立刻作废手势，防止旧拖动写回进度或二次关闭。
@@ -421,7 +402,6 @@ class _PlayerBodyState extends State<_PlayerBody> with WidgetsBindingObserver {
       _restoreOpenImmediately();
     }
     _pageController.dispose();
-    _returnSnapshot?.dispose();
     super.dispose();
   }
 
@@ -448,14 +428,6 @@ class _PlayerBodyState extends State<_PlayerBody> with WidgetsBindingObserver {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _restoreOpenImmediately();
         });
-      }
-      if (_returnSnapshot != null && widget.transition != null) {
-        return SnapshotWidget(
-          controller: _returnSnapshot,
-          mode: SnapshotMode.permissive,
-          autoresize: true,
-          child: content,
-        );
       }
       return content;
     }
@@ -552,20 +524,6 @@ class _PlayerBodyState extends State<_PlayerBody> with WidgetsBindingObserver {
         body: Stack(
           children: [
             ArtworkBackground(song: widget.song),
-            if (isSplitLayout &&
-                !kIsWeb &&
-                defaultTargetPlatform == TargetPlatform.macOS)
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0x0A090C12), Color(0x4A090C12)],
-                    ),
-                  ),
-                ),
-              ),
             SafeArea(
               // 横屏时同样需要处理顶部状态栏和底部系统导航栏（如车机空调控制栏）的遮挡。
               // 竖屏已由外层 Scaffold 处理，这里对所有方向统一保留 SafeArea。
@@ -582,18 +540,13 @@ class _PlayerBodyState extends State<_PlayerBody> with WidgetsBindingObserver {
                     ),
                   Expanded(
                     child: isSplitLayout
-                        ? ExcludeSemantics(
-                            excluding:
-                                !kIsWeb &&
-                                defaultTargetPlatform == TargetPlatform.windows,
-                            child: _LandscapePlayerContent(
-                              player: widget.player,
-                              auth: widget.auth,
-                              song: widget.song,
-                              onClose: _requestClose,
-                              onQueue: widget.onQueue,
-                              onArtistTap: _openArtist,
-                            ),
+                        ? _LandscapePlayerContent(
+                            player: widget.player,
+                            auth: widget.auth,
+                            song: widget.song,
+                            onClose: _requestClose,
+                            onQueue: widget.onQueue,
+                            onArtistTap: _openArtist,
                           )
                         : NotificationListener<ScrollNotification>(
                             onNotification: _handlePageScrollNotification,
@@ -654,16 +607,13 @@ class _PlayerBodyState extends State<_PlayerBody> with WidgetsBindingObserver {
       return;
     }
     _lastSystemUiLandscape = landscape;
-    // 仅在 Android 上保持沉浸式全屏；iOS 上重置 SystemUiMode 会污染状态栏前景色，
-    // 由本页的 StatusBarOverlay（及全局 _SystemUiOverlay）负责状态栏样式。
-    if (!kIsWeb && Platform.isAndroid) {
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) {
-          return;
-        }
-        SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-      });
-    }
+    // 保持 Android 沉浸式全屏，状态栏样式由 StatusBarOverlay 统一负责。
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    });
   }
 
   bool _handlePageScrollNotification(ScrollNotification notification) {
@@ -830,10 +780,7 @@ class _BakedBackgroundLayer extends StatelessWidget {
     final decodeSize = _coverPreviewPixels();
     // 屏幕上的逻辑像素换算为烘焙图像的像素。
     final sigma = maxDimension > 0 ? blur * decodeSize / maxDimension : 0.0;
-    // 桌面连续拖动窗口时，半像素内的变化复用同一张背景。
-    final bakeSigma = AdaptiveLayout.isDesktop && sigma > 0
-        ? math.max(0.5, (sigma * 2).round() / 2)
-        : sigma;
+    final bakeSigma = sigma;
     return ClipRect(
       child: BakedCoverImage(
         url: coverUrl,
@@ -899,22 +846,14 @@ class _LandscapePlayerContent extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxHeight < 350;
-        // 原生窗口最窄为 840。嵌入更窄的容器时沿用紧凑横屏布局。
-        final mac =
-            !kIsWeb &&
-            defaultTargetPlatform == TargetPlatform.macOS &&
-            constraints.maxWidth >= 800;
         final header = _LandscapeHeader(
           player: player,
           auth: auth,
           song: song,
           onClose: onClose,
           compact: compact,
-          trackInfo: _trackInfo(context, compact: compact, mac: mac),
+          trackInfo: _trackInfo(context, compact: compact),
         );
-        if (mac) {
-          return _buildMacPlayer(header, constraints);
-        }
         return Padding(
           padding: EdgeInsets.fromLTRB(
             compact ? 14 : 24,
@@ -957,11 +896,7 @@ class _LandscapePlayerContent extends StatelessWidget {
     );
   }
 
-  Widget _trackInfo(
-    BuildContext context, {
-    required bool compact,
-    required bool mac,
-  }) {
+  Widget _trackInfo(BuildContext context, {required bool compact}) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -971,7 +906,7 @@ class _LandscapePlayerContent extends StatelessWidget {
           text: song.title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             color: Colors.white.withValues(alpha: .96),
-            fontSize: mac ? 18 : (compact ? 14 : 16),
+            fontSize: compact ? 14 : 16,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -984,8 +919,7 @@ class _LandscapePlayerContent extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: mac ? 13 : null,
-              color: Colors.white.withValues(alpha: mac ? .72 : .58),
+              color: Colors.white.withValues(alpha: .58),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -993,87 +927,6 @@ class _LandscapePlayerContent extends StatelessWidget {
     );
   }
 
-  Widget _buildMacPlayer(Widget header, BoxConstraints constraints) {
-    final inset = (constraints.maxWidth * .035).clamp(24.0, 52.0);
-    final gap = (constraints.maxWidth * .05).clamp(36.0, 76.0);
-
-    // 唱句与封面使用同一块高度。底栏内容变化不影响两者的中线。
-    Widget content(Widget lyrics) => ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: math.min(1320, constraints.maxHeight * 1.9),
-      ),
-      // 歌词右边预留选句时间按钮，封面侧留出相应的阅读边距。
-      child: Padding(
-        padding: EdgeInsets.only(left: inset),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 9,
-              child: _LandscapeArtworkShowcase(
-                player: player,
-                song: song,
-                compact: false,
-              ),
-            ),
-            SizedBox(width: gap),
-            Expanded(flex: 11, child: lyrics),
-          ],
-        ),
-      ),
-    );
-
-    Widget footer(Widget? tools) => Row(
-      children: [
-        const Spacer(),
-        _Controls(
-          player: player,
-          bright: true,
-          onQueue: onQueue,
-          compactOverride: true,
-        ),
-        Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerRight,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (tools != null) ...[tools, const SizedBox(width: 12)],
-                _CommentEntry(player: player, song: song),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(inset, 8, inset, 26),
-      child: Column(
-        children: [
-          header,
-          const SizedBox(height: 8),
-          Expanded(
-            child: _LandscapeLyricPanel(
-              player: player,
-              songHash: song.hash,
-              lyrics: player.lyrics,
-              compact: false,
-              layoutBuilder: (lyrics, tools) => Column(
-                children: [
-                  Expanded(child: content(lyrics)),
-                  const SizedBox(height: 18),
-                  _Progress(player: player, bright: true, inlineTimes: true),
-                  const SizedBox(height: 10),
-                  footer(tools),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _LandscapeHeader extends StatelessWidget {
@@ -1112,14 +965,6 @@ class _LandscapeHeader extends StatelessWidget {
               ),
               SizedBox(width: compact ? 10 : 18),
               Expanded(child: trackInfo),
-              if (AdaptiveLayout.isDesktop) ...[
-                DesktopVolumeButton(
-                  player: player,
-                  size: compact ? 36 : 42,
-                  iconSize: compact ? 20 : 22,
-                ),
-                SizedBox(width: compact ? 6 : 8),
-              ],
               _LandscapeHeaderButton(
                 tooltip: liked ? '取消收藏' : '收藏',
                 size: compact ? 36 : 42,
@@ -1149,8 +994,6 @@ class _LandscapeHeader extends StatelessWidget {
   }
 
   void _showMoreSheet(BuildContext context) {
-    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
-    final isMac = !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
     showSongActionSheet(
       context: context,
       song: song,
@@ -1172,14 +1015,6 @@ class _LandscapeHeader extends StatelessWidget {
           title: '试听高潮',
           subtitle: '播放歌曲高潮片段',
           onTap: () async {
-            if (!isAndroid && !player.isClimaxSupported) {
-              Toast.error(
-                player.currentSong?.source == SongSource.netease
-                    ? '网易云歌曲暂不支持高潮片段'
-                    : '这首歌暂不支持高潮片段',
-              );
-              return;
-            }
             final ok = await player.playClimaxPreview();
             if (!ok) Toast.error('暂无高潮片段');
           },
@@ -1191,20 +1026,6 @@ class _LandscapeHeader extends StatelessWidget {
             subtitle: player.audioEffectsLabel,
             onTap: () =>
                 showAudioEffectsSheet(context: context, player: player),
-          ),
-        if (!isAndroid)
-          SongSheetAction(
-            icon: Icons.info_outline_rounded,
-            title: '详细信息',
-            subtitle: '专辑、发行年份、时长、音源',
-            onTap: () => openSongDetailPage(context, song, api: player.api),
-          ),
-        if (!isAndroid && supportsComments(song))
-          SongSheetAction(
-            icon: Icons.comment_outlined,
-            title: '查看评论',
-            subtitle: '热门 / 最新、楼层回复',
-            onTap: () => openCommentPage(context, song),
           ),
         if (song.source == SongSource.kugou)
           SongSheetAction(
@@ -1231,7 +1052,7 @@ class _LandscapeHeader extends StatelessWidget {
             icon: player.desktopLyricsEnabled
                 ? Icons.lyrics_rounded
                 : Icons.lyrics_outlined,
-            title: isMac ? '状态栏歌词' : '桌面歌词',
+            title: '桌面歌词',
             subtitle: player.desktopLyricsEnabled ? '已开启' : '已关闭',
             onTap: () async {
               // 操作面板已关闭，不能再 pop 承载播放器的页面。
@@ -1340,12 +1161,7 @@ class _LandscapeArtworkShowcaseState extends State<_LandscapeArtworkShowcase> {
             constraints.maxHeight,
           );
           final coverSize = (available * (widget.compact ? .82 : .9))
-              .clamp(
-                140.0,
-                !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS
-                    ? 480.0
-                    : 360.0,
-              )
+              .clamp(140.0, 360.0)
               .toDouble();
 
           return Center(
@@ -1421,12 +1237,6 @@ class _LandscapeRightPanel extends StatelessWidget {
                 compact: compact || veryTight,
               ),
             ),
-            if (defaultTargetPlatform != TargetPlatform.android &&
-                song != null &&
-                !veryTight) ...[
-              const SizedBox(height: 2),
-              _CommentEntry(player: player, song: song),
-            ],
             SizedBox(height: veryTight ? 2 : 6),
             _Progress(player: player, bright: true, compact: true),
             SizedBox(height: veryTight ? 0 : 4),
@@ -1450,14 +1260,12 @@ class _LandscapeLyricPanel extends StatefulWidget {
     required this.songHash,
     required this.lyrics,
     required this.compact,
-    this.layoutBuilder,
   });
 
   final PlayerController player;
   final String songHash;
   final List<LyricLine> lyrics;
   final bool compact;
-  final Widget Function(Widget lyrics, Widget? tools)? layoutBuilder;
 
   @override
   State<_LandscapeLyricPanel> createState() => _LandscapeLyricPanelState();
@@ -1487,22 +1295,7 @@ class _PlayerLyricController extends LyricController {
   }
 }
 
-LyricScrollAnimationConfig _macLyricScrollAnimationBuilder(double _) =>
-    LyricScrollAnimationConfig(
-      duration: const Duration(milliseconds: 110),
-      curve: Curves.easeOutCubic,
-    );
-
-LyricStyle _playbackLyricStyle(LyricStyle style) {
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.macOS) return style;
-  // 不再让上一句的淡出和当前句的渐显遮住实时逐字进度。
-  return style.copyWith(
-    enableSwitchAnimation: false,
-    switchEnterDuration: Duration.zero,
-    switchExitDuration: Duration.zero,
-    scrollAnimationBuilder: _macLyricScrollAnimationBuilder,
-  );
-}
+LyricStyle _playbackLyricStyle(LyricStyle style) => style;
 
 class _LandscapeLyricPanelState extends State<_LandscapeLyricPanel>
     with SingleTickerProviderStateMixin {
@@ -1512,11 +1305,7 @@ class _LandscapeLyricPanelState extends State<_LandscapeLyricPanel>
   late final Ticker _ticker;
   late bool _playing;
   final _selectedCenter = ValueNotifier<double?>(null);
-  bool get _useBlurredLandscapeView =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.macOS ||
-          defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
+  bool get _useBlurredLandscapeView => true;
 
   /// 已加载歌词的快照：用于区分"歌词为空但准备中"与"歌词为空且加载完成"。
   List<LyricLine> _loadedLyrics = const [];
@@ -1704,10 +1493,8 @@ class _LandscapeLyricPanelState extends State<_LandscapeLyricPanel>
   Widget build(BuildContext context) {
     final player = widget.player;
     final lyrics = _loadedLyrics;
-    final layoutBuilder = widget.layoutBuilder;
-    final mac = layoutBuilder != null;
     if (lyrics.isEmpty) {
-      final empty = Align(
+      return Align(
         alignment: Alignment.centerLeft,
         child: Text(
           player.isPreparing ? '正在准备音乐...' : '暂无歌词',
@@ -1717,32 +1504,19 @@ class _LandscapeLyricPanelState extends State<_LandscapeLyricPanel>
           ),
         ),
       );
-      return layoutBuilder?.call(empty, null) ?? empty;
     }
 
-    final baseSize = mac
-        ? (MediaQuery.sizeOf(context).width * .031)
-              .clamp(28.0, 40.0)
-              .roundToDouble()
-        : (widget.compact ? 26.0 : 34.0);
+    final baseSize = widget.compact ? 26.0 : 34.0;
     final fontSize = baseSize * _lyricScale;
-    final inactiveFontSize = mac
-        ? fontSize * .72
-        : (widget.compact ? 18.0 : 24.0) * _lyricScale;
-    final translationFontSize = mac
-        ? fontSize * .54
-        : (widget.compact ? 14.0 : 18.0) * _lyricScale;
+    final inactiveFontSize = (widget.compact ? 18.0 : 24.0) * _lyricScale;
+    final translationFontSize = (widget.compact ? 14.0 : 18.0) * _lyricScale;
     final availableModes = _availableLyricDisplayModes(lyrics);
     final canToggleMode = availableModes.length > 1;
     final displayMode = _resolveLyricDisplayMode(lyrics, _preferredDisplayMode);
 
     final style = LyricStyles.default1.copyWith(
-      anchorPosition: mac ? .5 : LyricStyles.default1.selectionAnchorPosition,
-      activeAnchorPosition: mac
-          ? .5
-          : LyricStyles.default1.activeAnchorPosition,
       textStyle: Theme.of(context).textTheme.titleLarge!.copyWith(
-        color: Colors.white.withValues(alpha: mac ? .48 : .36),
+        color: Colors.white.withValues(alpha: .36),
         fontSize: inactiveFontSize,
         height: 1.24,
         fontWeight: FontWeight.w600,
@@ -1761,17 +1535,13 @@ class _LandscapeLyricPanelState extends State<_LandscapeLyricPanel>
       ),
       lineGap: widget.compact ? 10 : 16,
       contentPadding: EdgeInsets.fromLTRB(
-        mac ? 12 : 24,
+        24,
         // 首句同样允许滚到中线，不能被默认的 32 点上边距卡在顶部。
-        mac
-            ? MediaQuery.sizeOf(context).height / 2
-            : (widget.compact ? 16 : 32),
+        widget.compact ? 16 : 32,
         _useBlurredLandscapeView ? 78 : 24,
         widget.compact ? 16 : 32,
       ),
-      fadeRange: mac
-          ? FadeRange(top: 68, bottom: 68)
-          : FadeRange(top: 32, bottom: 32),
+      fadeRange: FadeRange(top: 32, bottom: 32),
       textAlign: TextAlign.left,
       contentAlignment: CrossAxisAlignment.start,
       activeHighlightColor: Colors.white,
@@ -1850,7 +1620,6 @@ class _LandscapeLyricPanelState extends State<_LandscapeLyricPanel>
         ],
       ],
     );
-    if (layoutBuilder != null) return layoutBuilder(view, tools);
     return Stack(
       children: [
         view,
@@ -1886,11 +1655,6 @@ class _TopBar extends StatelessWidget {
       builder: (context, _) {
         final liked = auth.isLiked(song);
         final buttonSize = compact ? 32.0 : 40.0;
-        final isDesktop =
-            !kIsWeb &&
-            (defaultTargetPlatform == TargetPlatform.macOS ||
-                defaultTargetPlatform == TargetPlatform.windows ||
-                defaultTargetPlatform == TargetPlatform.linux);
         return Padding(
           padding: compact
               ? const EdgeInsets.fromLTRB(8, 3, 8, 3)
@@ -1906,9 +1670,7 @@ class _TopBar extends StatelessWidget {
               SizedBox(
                 width: compact
                     ? 6
-                    : (!isDesktop && MediaQuery.sizeOf(context).width >= 350
-                          ? 46
-                          : 12),
+                    : (MediaQuery.sizeOf(context).width >= 350 ? 46 : 12),
               ),
               Expanded(
                 child: Column(
@@ -1942,14 +1704,6 @@ class _TopBar extends StatelessWidget {
                   ],
                 ),
               ),
-              if (isDesktop && !compact) ...[
-                DesktopVolumeButton(
-                  player: player,
-                  size: buttonSize,
-                  iconSize: 20,
-                ),
-                const SizedBox(width: 6),
-              ],
               _GlassIconButton(
                 tooltip: liked ? '取消收藏' : '收藏',
                 size: buttonSize,
@@ -1977,7 +1731,6 @@ class _TopBar extends StatelessWidget {
   }
 
   void _showMoreSheet(BuildContext context) {
-    final isMac = !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
     showSongActionSheet(
       context: context,
       song: song,
@@ -2034,7 +1787,7 @@ class _TopBar extends StatelessWidget {
             icon: player.desktopLyricsEnabled
                 ? Icons.lyrics_rounded
                 : Icons.lyrics_outlined,
-            title: isMac ? '状态栏歌词' : '桌面歌词',
+            title: '桌面歌词',
             isGrid: true,
             onTap: () async {
               // 操作面板已关闭，不能再 pop 承载播放器的页面。
@@ -2093,11 +1846,6 @@ String _formatSleepRemaining(Duration? remaining) {
 }
 
 bool _isPhonePortrait(BuildContext context) {
-  if (kIsWeb ||
-      (defaultTargetPlatform != TargetPlatform.android &&
-          defaultTargetPlatform != TargetPlatform.iOS)) {
-    return false;
-  }
   final size = MediaQuery.sizeOf(context);
   return size.height > size.width &&
       !AdaptiveLayout.isWatchSize(size) &&
@@ -3088,35 +2836,32 @@ Widget _lyricSemantics(
   List<LyricLine> lyrics,
   Widget lyricView,
 ) {
-  return defaultTargetPlatform == TargetPlatform.windows
-      // Windows 上避免逐字高频重绘进入 AXTree 竞态崩溃，保留隔离。
-      ? ExcludeSemantics(child: lyricView)
-      : ListenableBuilder(
-          listenable: Listenable.merge([
-            controller.activeIndexNotifiter,
-            controller.selectedIndexNotifier,
-            controller.isSelectingNotifier,
-          ]),
-          builder: (context, child) {
-            final isSelecting = controller.isSelectingNotifier.value;
-            final index = isSelecting
-                ? controller.selectedIndexNotifier.value
-                : controller.activeIndexNotifiter.value;
-            final text = index >= 0 && index < lyrics.length
-                ? lyrics[index].text
-                : '';
-            final label = text.isEmpty
-                ? '歌词区域'
-                : (isSelecting ? '已定位歌词：$text' : '当前歌词：$text');
-            return Semantics(
-              container: true,
-              label: label,
-              hint: '上下滑动浏览歌词，点击歌词文字可跳转播放',
-              child: child,
-            );
-          },
-          child: ExcludeSemantics(child: lyricView),
-        );
+  return ListenableBuilder(
+    listenable: Listenable.merge([
+      controller.activeIndexNotifiter,
+      controller.selectedIndexNotifier,
+      controller.isSelectingNotifier,
+    ]),
+    builder: (context, child) {
+      final isSelecting = controller.isSelectingNotifier.value;
+      final index = isSelecting
+          ? controller.selectedIndexNotifier.value
+          : controller.activeIndexNotifiter.value;
+      final text = index >= 0 && index < lyrics.length
+          ? lyrics[index].text
+          : '';
+      final label = text.isEmpty
+          ? '歌词区域'
+          : (isSelecting ? '已定位歌词：$text' : '当前歌词：$text');
+      return Semantics(
+        container: true,
+        label: label,
+        hint: '上下滑动浏览歌词，点击歌词文字可跳转播放',
+        child: child,
+      );
+    },
+    child: ExcludeSemantics(child: lyricView),
+  );
 }
 
 Widget _withLyricSelection({
@@ -3568,13 +3313,11 @@ class _Progress extends StatefulWidget {
     required this.player,
     this.bright = false,
     this.compact = false,
-    this.inlineTimes = false,
   });
 
   final PlayerController player;
   final bool bright;
   final bool compact;
-  final bool inlineTimes;
 
   @override
   State<_Progress> createState() => _ProgressState();
@@ -3639,7 +3382,7 @@ class _ProgressState extends State<_Progress> {
         : Theme.of(context).colorScheme.onSurfaceVariant;
     final timeStyle = TextStyle(
       color: textColor,
-      fontSize: widget.inlineTimes ? 12 : (compact ? 10 : 11),
+      fontSize: compact ? 10 : 11,
       fontWeight: FontWeight.w500,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
@@ -3696,21 +3439,10 @@ class _ProgressState extends State<_Progress> {
               );
             },
           );
-          if (defaultTargetPlatform == TargetPlatform.macOS) {
-            // macOS 切换播放页时同步移除滑块与其 OverlayPortal，避免 AXTree 竞态；
-            // 将 Overlay.wrap 置于 5Hz 监听之外，保持相同卸载语义且避免逐次触发布局。
-            sliderChild = Overlay.wrap(
-              alwaysSizeToContent: true,
-              child: sliderChild,
-            );
-          }
-
           final slider = LayoutBuilder(
             builder: (context, constraints) {
               final width = constraints.maxWidth;
-              final trackInset = widget.inlineTimes
-                  ? 12.0
-                  : (compact ? 3.0 : 4.0);
+              final trackInset = compact ? 3.0 : 4.0;
               final dotSize = compact ? 5.0 : 6.0;
               return Stack(
                 alignment: Alignment.centerLeft,
@@ -3762,17 +3494,6 @@ class _ProgressState extends State<_Progress> {
             formatDuration(meta.duration),
             style: timeStyle,
           );
-          if (widget.inlineTimes) {
-            return Row(
-              children: [
-                elapsed,
-                const SizedBox(width: 6),
-                Expanded(child: slider),
-                const SizedBox(width: 6),
-                duration,
-              ],
-            );
-          }
           return Column(
             children: [
               slider,

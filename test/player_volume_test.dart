@@ -17,7 +17,6 @@ import 'package:kgka_music_hl/services/download_recovery.dart';
 import 'package:kgka_music_hl/services/download_service.dart';
 import 'package:kgka_music_hl/services/music_api.dart';
 import 'package:kgka_music_hl/services/music_audio_handler.dart';
-import 'package:kgka_music_hl/services/platform_file_dialog.dart';
 import 'package:kgka_music_hl/services/playback_audio_session.dart';
 import 'package:kgka_music_hl/services/playback_guard.dart';
 import 'package:kgka_music_hl/services/playback_state_store.dart';
@@ -731,33 +730,6 @@ void main() {
     }
   }
 
-  test('macOS 正常播放跟随引擎时间，回调间隔和缓冲不额外推进歌词', () async {
-    target(TargetPlatform.macOS);
-    final h = _FakeHandler();
-    final p = PlayerController(
-      _ConfigurableMusicApi(),
-      h,
-      audioSessionProvider: () async => _FakeSession(),
-    );
-    addTearDown(p.dispose);
-    await p.settingsRestored;
-    await p.playSong(a);
-    await p.setLyricOffsetMs(500);
-    for (final second in [5, 60, 151]) {
-      h.audioPlayer.position = Duration(seconds: second);
-      expect(
-        p.lyricPosition,
-        h.audioPlayer.position - const Duration(milliseconds: 500),
-      );
-    }
-    h.audioPlayer.processingState = ProcessingState.buffering;
-    h.audioPlayer.states.add(PlayerState(true, ProcessingState.buffering));
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    expect(p.lyricPosition, const Duration(milliseconds: 150500));
-    p.previewSeek(const Duration(seconds: 10));
-    expect(p.lyricPosition, const Duration(milliseconds: 9500));
-  });
-
   test('macOS 本地文件预检期间启动恢复不得抢占点歌', () async {
     target(TargetPlatform.macOS);
     final dir = await isolatedStorage();
@@ -1200,66 +1172,6 @@ void main() {
       expect(controller.activeAudioQuality, AudioQuality.lossless);
       expect(controller.displayAudioQuality, AudioQuality.lossless);
       expect(controller.errorMessage, isNull);
-    },
-  );
-
-  test(
-    'PlatformFileDialog on macOS routes pickDirectory and saveFile through kgka_music_hl/macos_system',
-    () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      final recordedCalls = <MethodCall>[];
-      var failWrite = false;
-      const systemChannel = MethodChannel('kgka_music_hl/macos_system');
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(systemChannel, (call) async {
-            recordedCalls.add(call);
-            if (call.method == 'pickDirectory') {
-              return '/Users/demo/Music/Lossless';
-            }
-            if (call.method == 'saveFile') {
-              if (failWrite) {
-                throw PlatformException(
-                  code: 'WRITE_FAILED',
-                  message: 'disk full',
-                );
-              }
-              return '/Users/demo/Desktop/export.txt';
-            }
-            return null;
-          });
-
-      try {
-        final dir = await PlatformFileDialog.pickDirectory(
-          dialogTitle: '选择本地音乐文件夹',
-        );
-        expect(dir, '/Users/demo/Music/Lossless');
-        expect(recordedCalls.last.method, 'pickDirectory');
-        expect((recordedCalls.last.arguments as Map)['title'], '选择本地音乐文件夹');
-
-        final payload = Uint8List.fromList(utf8.encode('1. 晴天 - 周杰伦\n'));
-        final saved = await PlatformFileDialog.saveFile(
-          fileName: '我的歌单.txt',
-          bytes: payload,
-          mimeType: 'text/plain',
-          dialogTitle: '导出歌单',
-        );
-        expect(saved, '/Users/demo/Desktop/export.txt');
-        expect(recordedCalls.last.method, 'saveFile');
-        final saveArgs = recordedCalls.last.arguments as Map;
-        expect(saveArgs['fileName'], '我的歌单.txt');
-        expect(saveArgs['title'], '导出歌单');
-        expect(saveArgs['bytes'], payload);
-
-        failWrite = true;
-        await expectLater(
-          PlatformFileDialog.saveFile(fileName: 'fail.txt', bytes: payload),
-          throwsA(isA<PlatformException>()),
-        );
-      } finally {
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(systemChannel, null);
-        debugDefaultTargetPlatformOverride = null;
-      }
     },
   );
 }

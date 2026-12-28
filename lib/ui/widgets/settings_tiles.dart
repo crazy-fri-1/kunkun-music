@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../design_tokens.dart';
-import 'app_section.dart';
-
-/// 设置页分区标题。
+/// 设置页分区标题（方案 B：小号灰字，弱化分组层级）。
 class SettingsSectionHeader extends StatelessWidget {
   const SettingsSectionHeader({super.key, required this.title});
 
@@ -11,14 +9,23 @@ class SettingsSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: AppSectionHeader(title: title),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w500,
+          height: 17 / 12.5,
+          color: isDark ? const Color(0xFF8D94A4) : const Color(0xFF7C8390),
+        ),
+      ),
     );
   }
 }
 
-/// 设置页卡片容器。
+/// 设置页卡片容器（方案 B：14 圆角、轻阴影、无明显描边）。
 class SettingsCard extends StatelessWidget {
   const SettingsCard({super.key, required this.children});
 
@@ -26,16 +33,37 @@ class SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(AppRadius.lg);
-    return AppPanel(
-      borderRadius: AppRadius.lg,
-      padding: EdgeInsets.zero,
-      child: ClipRRect(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final radius = BorderRadius.circular(14);
+    return DecoratedBox(
+      decoration: BoxDecoration(
         borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? .18 : .03),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Material(
+        color: isDark ? const Color(0xFF191C24) : Colors.white,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
         child: Column(children: children),
       ),
     );
   }
+}
+
+Color _settingsSubColor(BuildContext context) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return isDark ? const Color(0xFF8D94A4) : const Color(0xFF8D93A0);
+}
+
+Color _settingsChevronColor(BuildContext context) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return isDark ? const Color(0xFF4D5260) : const Color(0xFFBFC4CE);
 }
 
 /// 设置页普通条目。
@@ -47,6 +75,7 @@ class SettingsTile extends StatelessWidget {
     this.iconColor,
     this.titleColor,
     this.subtitle,
+    this.trailingText,
     this.loading = false,
     this.onTap,
   });
@@ -56,6 +85,9 @@ class SettingsTile extends StatelessWidget {
   final String title;
   final Color? titleColor;
   final String? subtitle;
+
+  /// 右侧当前值文案（如音质、启动方式、歌词延迟），与 [subtitle] 可同时使用。
+  final String? trailingText;
   final bool loading;
   final VoidCallback? onTap;
 
@@ -63,14 +95,16 @@ class SettingsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final effectiveIconColor = iconColor ?? colorScheme.primary;
+    final trailingText = this.trailingText;
+    final hasTrailingText = trailingText != null && trailingText.isNotEmpty;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 59),
+          constraints: BoxConstraints(minHeight: subtitle != null ? 64 : 50),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             child: Row(
               children: [
                 SettingsIcon(
@@ -78,43 +112,66 @@ class SettingsTile extends StatelessWidget {
                   color: effectiveIconColor,
                   loading: loading,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 11),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: titleColor,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: 3),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 1),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         Text(
-                          subtitle!,
-                          maxLines: 2,
+                          title,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall
+                          style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                                height: 1.35,
+                                fontSize: 14.5,
+                                color: titleColor ?? colorScheme.onSurface,
+                                fontWeight: FontWeight.w500,
+                                height: 1.3,
                               ),
                         ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            subtitle!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  fontSize: 11.5,
+                                  color: _settingsSubColor(context),
+                                  height: 1.32,
+                                ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
+                if (hasTrailingText) ...[
+                  const SizedBox(width: 10),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 132),
+                    child: Text(
+                      trailingText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: 12.5,
+                        color: _settingsSubColor(context),
+                      ),
+                    ),
+                  ),
+                ],
                 if (onTap != null) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 4),
                   Icon(
-                    Icons.chevron_right_rounded,
-                    size: 18,
-                    color: colorScheme.outline,
+                    LucideIcons.chevronRight,
+                    size: 16,
+                    color: _settingsChevronColor(context),
                   ),
                 ],
               ],
@@ -148,44 +205,64 @@ class SettingsSwitchTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 59),
+      constraints: BoxConstraints(minHeight: subtitle != null ? 64 : 50),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         child: Row(
           children: [
             SettingsIcon(icon: icon, color: iconColor ?? colorScheme.primary),
-            const SizedBox(width: 12),
+            const SizedBox(width: 11),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 3),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 1),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Text(
-                      subtitle!,
-                      maxLines: 2,
+                      title,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.35,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w500,
+                        height: 1.3,
                       ),
                     ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        subtitle!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontSize: 11.5,
+                          color: _settingsSubColor(context),
+                          height: 1.32,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-            const SizedBox(width: 8),
-            Switch(value: value, onChanged: onChanged),
+            const SizedBox(width: 10),
+            Switch(
+              value: value,
+              onChanged: onChanged,
+              activeThumbColor: Colors.white,
+              activeTrackColor: const Color(0xFF2B6DE5),
+              inactiveThumbColor: Colors.white,
+              inactiveTrackColor: isDark
+                  ? const Color(0xFF2E3340)
+                  : const Color(0xFFE3E6EC),
+              trackOutlineColor: const WidgetStatePropertyAll(
+                Colors.transparent,
+              ),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
           ],
         ),
       ),
@@ -275,11 +352,14 @@ class _SettingsSliderTileState extends State<SettingsSliderTile> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SettingsIcon(
-            icon: widget.icon,
-            color: widget.iconColor ?? colorScheme.primary,
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: SettingsIcon(
+              icon: widget.icon,
+              color: widget.iconColor ?? colorScheme.primary,
+            ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,7 +372,8 @@ class _SettingsSliderTileState extends State<SettingsSliderTile> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -311,8 +392,9 @@ class _SettingsSliderTileState extends State<SettingsSliderTile> {
                   Text(
                     widget.subtitle!,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      height: 1.35,
+                      fontSize: 11.5,
+                      color: _settingsSubColor(context),
+                      height: 1.32,
                     ),
                   ),
                 ],
@@ -334,8 +416,7 @@ class _SettingsSliderTileState extends State<SettingsSliderTile> {
   }
 }
 
-
-/// 设置条目前的圆角图标底座。
+/// 设置条目前的无底托线性图标。
 class SettingsIcon extends StatelessWidget {
   const SettingsIcon({
     super.key,
@@ -350,20 +431,17 @@ class SettingsIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: .10),
-        borderRadius: BorderRadius.circular(11),
+    return SizedBox(
+      width: 22,
+      height: 22,
+      child: Center(
+        child: loading
+            ? SizedBox.square(
+                dimension: 16,
+                child: CircularProgressIndicator(strokeWidth: 2, color: color),
+              )
+            : Icon(icon, size: 20, color: color),
       ),
-      alignment: Alignment.center,
-      child: loading
-          ? SizedBox.square(
-              dimension: 18,
-              child: CircularProgressIndicator(strokeWidth: 2.1, color: color),
-            )
-          : Icon(icon, size: 19, color: color),
     );
   }
 }
@@ -374,11 +452,12 @@ class SettingsDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Divider(
       height: 1,
-      indent: 62,
-      endIndent: 14,
-      color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .7),
+      indent: 45,
+      endIndent: 0,
+      color: isDark ? const Color(0xFF252832) : const Color(0xFFEFEFF4),
     );
   }
 }
