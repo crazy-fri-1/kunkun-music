@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../services/platform_file_dialog.dart';
 import '../widgets/liquid_glass_ui.dart';
@@ -27,6 +26,10 @@ import 'log_viewer_page.dart';
 import 'audio_interruption_settings_page.dart';
 import 'desktop_lyrics_settings_page.dart';
 import 'vip_info_page.dart';
+import 'about_page.dart';
+import '../../services/app_update_service.dart';
+import '../widgets/app_update_widgets.dart';
+import '../widgets/ud_icon.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({
@@ -38,6 +41,7 @@ class SettingsPage extends StatelessWidget {
     this.localMusic,
     this.cache,
     this.downloads,
+    this.updateService,
   });
 
   final MusicApi api;
@@ -47,6 +51,9 @@ class SettingsPage extends StatelessWidget {
   final LocalMusicController? localMusic;
   final CacheService? cache;
   final DownloadController? downloads;
+
+  /// 可选注入更新服务（测试用）；为空时手动点击检查更新再创建。
+  final AppUpdateService? updateService;
 
   void _openVipInfo(BuildContext context) {
     Navigator.of(context).push(
@@ -71,10 +78,40 @@ class SettingsPage extends StatelessWidget {
             elevation: 0,
             scrolledUnderElevation: 0,
             centerTitle: true,
-            toolbarHeight: 50,
-            title: const Text(
+            toolbarHeight: 52,
+            leadingWidth: 56,
+            leading: Navigator.canPop(context)
+                ? Padding(
+                    padding: const EdgeInsets.only(left: 16),
+                    child: Center(
+                      child: Material(
+                        color: colorScheme.primary.withValues(alpha: .08),
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => Navigator.of(context).maybePop(),
+                          child: SizedBox.square(
+                            dimension: 34,
+                            child: Center(
+                              child: AppIcon(
+                                Icons.chevron_left_rounded,
+                                size: 22,
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : null,
+            title: Text(
               '设置',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: colorScheme.onSurface,
+              ),
             ),
           ),
           body: AnimatedBuilder(
@@ -97,7 +134,7 @@ class SettingsPage extends StatelessWidget {
                     SettingsCard(
                       children: [
                         SettingsTile(
-                          icon: LucideIcons.crown,
+                          icon: Icons.workspace_premium_rounded,
                           iconColor: const Color(0xFFD4A24C),
                           title: '我的 VIP',
                           subtitle: auth.vipInfo?.hasActiveVip == true
@@ -112,7 +149,7 @@ class SettingsPage extends StatelessWidget {
                         ),
                         const SettingsDivider(),
                         SettingsTile(
-                          icon: LucideIcons.logOut,
+                          icon: Icons.logout_rounded,
                           iconColor: const Color(0xFFE5484D),
                           title: '退出登录',
                           titleColor: const Color(0xFFE5484D),
@@ -129,7 +166,7 @@ class SettingsPage extends StatelessWidget {
                     SettingsCard(
                       children: [
                         SettingsTile(
-                          icon: LucideIcons.audioLines,
+                          icon: Icons.high_quality_rounded,
                           iconColor: const Color(0xFF2B6DE5),
                           title: '音质',
                           trailingText: player.audioQuality.label,
@@ -137,7 +174,7 @@ class SettingsPage extends StatelessWidget {
                         ),
                         const SettingsDivider(),
                         SettingsSwitchTile(
-                          icon: LucideIcons.sparkles,
+                          icon: Icons.auto_awesome_rounded,
                           iconColor: const Color(0xFF8B5CF6),
                           title: '智能音质',
                           subtitle: '所选音质不可用时尝试较低档位',
@@ -147,7 +184,7 @@ class SettingsPage extends StatelessWidget {
                         if (player.isAudioSessionControlsSupported) ...[
                           const SettingsDivider(),
                           SettingsSwitchTile(
-                            icon: LucideIcons.signal,
+                            icon: Icons.signal_cellular_alt_rounded,
                             iconColor: const Color(0xFF10B981),
                             title: '移动网络节省流量',
                             subtitle: '使用移动网络时，在线音质最高 320K',
@@ -156,7 +193,7 @@ class SettingsPage extends StatelessWidget {
                           ),
                           const SettingsDivider(),
                           SettingsSwitchTile(
-                            icon: LucideIcons.bluetooth,
+                            icon: Icons.bluetooth,
                             iconColor: const Color(0xFF3B82F6),
                             title: '限制蓝牙音质',
                             subtitle: '使用蓝牙输出时，在线音质最高 320K',
@@ -167,7 +204,7 @@ class SettingsPage extends StatelessWidget {
                         ],
                         const SettingsDivider(),
                         SettingsTile(
-                          icon: LucideIcons.power,
+                          icon: Icons.power_settings_new_rounded,
                           iconColor: const Color(0xFFF59E0B),
                           title: '启动时',
                           trailingText: _startupBehaviorLabel(player),
@@ -176,7 +213,7 @@ class SettingsPage extends StatelessWidget {
                         if (player.isAudioSessionControlsSupported) ...[
                           const SettingsDivider(),
                           SettingsSwitchTile(
-                            icon: LucideIcons.headphones,
+                            icon: Icons.headphones_rounded,
                             iconColor: const Color(0xFF6366F1),
                             title: '连接新音频设备自动播放',
                             subtitle: '连接蓝牙或耳机时自动恢复播放',
@@ -187,7 +224,7 @@ class SettingsPage extends StatelessWidget {
                         if (player.isBluetoothLyricsSupported) ...[
                           const SettingsDivider(),
                           SettingsSwitchTile(
-                            icon: LucideIcons.car,
+                            icon: Icons.directions_car_rounded,
                             iconColor: const Color(0xFF06B6D4),
                             title: '车载蓝牙歌词',
                             subtitle: '通过蓝牙媒体标题同步实时歌词，也支持车载歌词 App',
@@ -197,7 +234,7 @@ class SettingsPage extends StatelessWidget {
                           if (player.bluetoothLyricsEnabled) ...[
                             const SettingsDivider(),
                             SettingsSwitchTile(
-                              icon: LucideIcons.watch,
+                              icon: Icons.watch_rounded,
                               iconColor: const Color(0xFF0EA5E9),
                               title: '蓝牙标题显示歌词',
                               subtitle: '普通车机、手环需开启；关闭后媒体标题显示歌名',
@@ -210,7 +247,7 @@ class SettingsPage extends StatelessWidget {
                         if (player.isAudioEffectsSupported) ...[
                           const SettingsDivider(),
                           SettingsTile(
-                            icon: LucideIcons.slidersHorizontal,
+                            icon: Icons.tune_rounded,
                             iconColor: const Color(0xFFEC4899),
                             title: '音效',
                             trailingText: player.audioEffectsLabel,
@@ -221,7 +258,7 @@ class SettingsPage extends StatelessWidget {
                           ),
                           const SettingsDivider(),
                           SettingsSwitchTile(
-                            icon: LucideIcons.volume2,
+                            icon: Icons.volume_up_rounded,
                             iconColor: const Color(0xFF14B8A6),
                             title: '音量均衡',
                             subtitle: '降低各首歌曲音量差异，自动控制音量',
@@ -238,7 +275,7 @@ class SettingsPage extends StatelessWidget {
                         if (player.isKeepScreenOnSupported) ...[
                           const SettingsDivider(),
                           SettingsSwitchTile(
-                            icon: LucideIcons.smartphone,
+                            icon: Icons.smartphone,
                             iconColor: const Color(0xFF64748B),
                             title: defaultTargetPlatform == TargetPlatform.macOS
                                 ? '播放页面阻止屏幕休眠'
@@ -253,7 +290,7 @@ class SettingsPage extends StatelessWidget {
                         ],
                         const SettingsDivider(),
                         SettingsSwitchTile(
-                          icon: LucideIcons.barChart2,
+                          icon: Icons.bar_chart_rounded,
                           iconColor: const Color(0xFFF97316),
                           title: '增加听歌时长',
                           subtitle:
@@ -264,7 +301,7 @@ class SettingsPage extends StatelessWidget {
                         if (player.isAudioSessionControlsSupported) ...[
                           const SettingsDivider(),
                           SettingsTile(
-                            icon: LucideIcons.layers,
+                            icon: Icons.layers_rounded,
                             iconColor: const Color(0xFFEF4444),
                             title: '与其他应用同时播放',
                             subtitle: _audioInterruptionSummary(player),
@@ -287,7 +324,7 @@ class SettingsPage extends StatelessWidget {
                       children: [
                         if (player.isDesktopLyricsSupported) ...[
                           SettingsSwitchTile(
-                            icon: LucideIcons.captions,
+                            icon: Icons.lyrics_rounded,
                             iconColor: const Color(0xFF2B6DE5),
                             title: defaultTargetPlatform == TargetPlatform.macOS
                                 ? '状态栏歌词'
@@ -319,7 +356,7 @@ class SettingsPage extends StatelessWidget {
                               player.isDesktopLyricsStyleSupported) ...[
                             const SettingsDivider(),
                             SettingsTile(
-                              icon: LucideIcons.slidersHorizontal,
+                              icon: Icons.tune_rounded,
                               iconColor: const Color(0xFF6366F1),
                               title: '歌词设置',
                               subtitle: '透明度、颜色、锁定位置等',
@@ -334,7 +371,7 @@ class SettingsPage extends StatelessWidget {
                           const SettingsDivider(),
                         ],
                         SettingsTile(
-                          icon: LucideIcons.timer,
+                          icon: Icons.timer_outlined,
                           iconColor: const Color(0xFF8B5CF6),
                           title: '歌词延迟',
                           trailingText: _lyricOffsetLabel(player.lyricOffsetMs),
@@ -349,7 +386,7 @@ class SettingsPage extends StatelessWidget {
                     SettingsCard(
                       children: [
                         SettingsTile(
-                          icon: LucideIcons.palette,
+                          icon: Icons.palette_outlined,
                           iconColor: const Color(0xFFEC4899),
                           title: '主题、字体与特效',
                           subtitle: '皮肤背景、外观模式、字体大小、横屏车机与视觉特效',
@@ -372,7 +409,7 @@ class SettingsPage extends StatelessWidget {
                       children: [
                         if (!kIsWeb)
                           SettingsTile(
-                            icon: LucideIcons.hardDrive,
+                            icon: Icons.storage_rounded,
                             iconColor: const Color(0xFF10B981),
                             title: '缓存管理',
                             subtitle: '缓存上限、下载目录、文件名格式与歌词文件',
@@ -380,7 +417,7 @@ class SettingsPage extends StatelessWidget {
                           ),
                         if (!kIsWeb) const SettingsDivider(),
                         SettingsTile(
-                          icon: LucideIcons.server,
+                          icon: Icons.dns_rounded,
                           iconColor: const Color(0xFF3B82F6),
                           title: 'API 服务器地址',
                           subtitle: AppConfig.hasCustomBaseUrl
@@ -390,7 +427,7 @@ class SettingsPage extends StatelessWidget {
                         ),
                         const SettingsDivider(),
                         SettingsTile(
-                          icon: LucideIcons.scrollText,
+                          icon: Icons.description_outlined,
                           iconColor: const Color(0xFF64748B),
                           title: '运行日志与诊断',
                           subtitle: kIsWeb
@@ -399,6 +436,38 @@ class SettingsPage extends StatelessWidget {
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => const LogViewerPage(),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    // 关于与更新
+                    const SettingsSectionHeader(title: '关于与更新'),
+                    const SizedBox(height: 8),
+                    SettingsCard(
+                      children: [
+                        SettingsTile(
+                          icon: Icons.download_rounded,
+                          iconColor: const Color(0xFF2B6DE5),
+                          title: '检查更新',
+                          subtitle: '从 GitHub Releases 获取最新版本（不自动检查）',
+                          trailingText: 'v${AppConfig.appVersion}',
+                          onTap: () => checkAppUpdateManually(
+                            context: context,
+                            service: updateService,
+                          ),
+                        ),
+                        const SettingsDivider(),
+                        SettingsTile(
+                          icon: Icons.info_outline_rounded,
+                          iconColor: const Color(0xFF64748B),
+                          title: '关于',
+                          subtitle: '版本、作者仓库与更新日志',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  AboutPage(updateService: updateService),
                             ),
                           ),
                         ),

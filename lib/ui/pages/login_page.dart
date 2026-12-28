@@ -9,6 +9,8 @@ import '../../controllers/auth_controller.dart';
 import '../../models/music_models.dart';
 import '../../services/music_api.dart';
 import '../widgets/liquid_glass_ui.dart';
+import '../widgets/ud_icon.dart';
+import '../widgets/ud_vinyl.dart';
 import '../widgets/toast.dart';
 
 class LoginPage extends StatefulWidget {
@@ -527,7 +529,6 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return LiquidGlassBackground(
@@ -541,12 +542,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
               LayoutBuilder(
                 builder: (context, constraints) {
                   return SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      22,
-                      34,
-                      22,
-                      keyboardInset + 24,
-                    ),
+                    padding: EdgeInsets.fromLTRB(22, 8, 22, keyboardInset + 28),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         minHeight: constraints.maxHeight - 58,
@@ -558,8 +554,8 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              _LoginHeader(colorScheme: colorScheme),
-                              const SizedBox(height: 28),
+                              const _LoginHeader(),
+                              const SizedBox(height: 26),
                               _LoginTabBar(
                                 selectedIndex: _tabIndex,
                                 onChanged: (i) {
@@ -603,12 +599,28 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                 },
               ),
               Positioned(
-                top: 8,
-                right: 12,
-                child: IconButton(
-                  tooltip: '设置 API 服务器地址',
-                  icon: const Icon(Icons.dns_rounded),
-                  onPressed: () => _editApiBaseUrl(context),
+                top: 6,
+                right: 18,
+                child: Tooltip(
+                  message: '设置 API 服务器地址',
+                  child: Material(
+                    color: UdPalette.cardBg(context),
+                    shape: const CircleBorder(),
+                    elevation: 0,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => _editApiBaseUrl(context),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: UdPalette.cardShadow(context),
+                        ),
+                        child: const Center(child: UdIcon('server', size: 24)),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -620,30 +632,42 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
 }
 
 class _LoginHeader extends StatelessWidget {
-  const _LoginHeader({required this.colorScheme});
-
-  final ColorScheme colorScheme;
+  const _LoginHeader();
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const VinylDiscFrame(
+          size: 96,
+          child: SizedBox.square(
+            dimension: 52,
+            child: ClipOval(
+              child: Image(
+                image: AssetImage('lib/assets/default_avatars/avatar_01.jpg'),
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
         Text(
           AppConfig.appName,
-          style: textTheme.headlineMedium?.copyWith(
-            color: colorScheme.onSurface,
+          style: TextStyle(
+            color: UdPalette.ink(context),
+            fontSize: 36,
             fontWeight: FontWeight.w900,
-            height: 1.08,
+            letterSpacing: -1.2,
+            height: 1.1,
           ),
         ),
         const SizedBox(height: 10),
         Text(
           '请先登录后继续使用',
-          style: textTheme.bodyLarge?.copyWith(
-            color: colorScheme.onSurfaceVariant,
+          style: TextStyle(
+            color: UdPalette.ink2(context),
+            fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -684,22 +708,23 @@ class _LoginForm extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: colorScheme.outlineVariant),
-        boxShadow: AppShadow.card,
+        color: UdPalette.cardBg(context),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: UdPalette.cardShadow(context),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+        padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               '手机号登录',
-              style: textTheme.titleLarge?.copyWith(
-                color: colorScheme.onSurface,
+              style: TextStyle(
+                color: UdPalette.ink(context),
+                fontSize: 18,
                 fontWeight: FontWeight.w800,
+                letterSpacing: -.2,
               ),
             ),
             const SizedBox(height: 18),
@@ -934,35 +959,28 @@ class _LoginTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return AnimatedBuilder(
       animation: focusNode,
       builder: (context, _) {
         final focused = focusNode.hasFocus;
         return AnimatedContainer(
           duration: const Duration(milliseconds: 160),
-          height: 54,
+          height: 56,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             color: focused
-                ? colorScheme.primary.withValues(alpha: .06)
-                : colorScheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(AppRadius.md),
+                ? UdPalette.cardBg(context)
+                : UdPalette.phoneBg(context),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: focused ? colorScheme.primary : colorScheme.outlineVariant,
-              width: focused ? 1.4 : 1,
+              color: focused ? const Color(0x735660D8) : Colors.transparent,
+              width: 1.5,
             ),
           ),
           child: Row(
             children: [
-              Icon(
-                icon,
-                color: focused
-                    ? colorScheme.primary
-                    : colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 12),
+              AppIcon(icon, size: 20),
+              const SizedBox(width: 10),
               Expanded(
                 child: TextField(
                   controller: controller,
@@ -975,11 +993,11 @@ class _LoginTextField extends StatelessWidget {
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(maxLength),
                   ],
-                  cursorColor: colorScheme.primary,
+                  cursorColor: UdPalette.lilacFg(context),
                   style: TextStyle(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
+                    color: UdPalette.ink(context),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
                   ),
                   decoration: InputDecoration(
                     filled: false,
@@ -994,9 +1012,9 @@ class _LoginTextField extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     hintText: hintText,
                     hintStyle: TextStyle(
-                      color: colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 16,
+                      color: UdPalette.ink3(context),
+                      fontWeight: FontWeight.w500,
+                      fontSize: 15,
                     ),
                     counterText: '',
                   ),
@@ -1024,25 +1042,21 @@ class _CodeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: enabled ? onTap : null,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         width: 104,
-        height: 54,
+        height: 56,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: enabled
-              ? colorScheme.primary.withValues(alpha: .12)
-              : colorScheme.surfaceContainerHighest.withValues(alpha: .68),
-          borderRadius: BorderRadius.circular(AppRadius.md),
+              ? UdPalette.lilacSoft(context)
+              : const Color(0x1A787EA5),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: enabled
-                ? colorScheme.primary.withValues(alpha: .28)
-                : colorScheme.outlineVariant,
+            color: enabled ? const Color(0x3D5660D8) : Colors.transparent,
           ),
         ),
         child: Text(
@@ -1050,8 +1064,10 @@ class _CodeButton extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: enabled ? colorScheme.primary : colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w900,
+            color: enabled
+                ? UdPalette.lilacFg(context)
+                : UdPalette.ink3(context),
+            fontWeight: FontWeight.w800,
             fontSize: 12,
           ),
         ),
@@ -1068,35 +1084,35 @@ class _PrimaryLoginButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? UdPalette.lilacFg(context) : UdPalette.ink(context);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: isLoading ? null : onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        height: 48,
+        height: 50,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isLoading
-              ? colorScheme.primary.withValues(alpha: .58)
-              : colorScheme.primary,
+          color: bg.withValues(alpha: isLoading ? .65 : 1),
           borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
         child: isLoading
-            ? SizedBox.square(
+            ? const SizedBox.square(
                 dimension: 18,
                 child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: colorScheme.onPrimary,
+                  strokeWidth: 2.4,
+                  color: Colors.white,
                 ),
               )
-            : Text(
+            : const Text(
                 '登录',
                 style: TextStyle(
-                  color: colorScheme.onPrimary,
+                  color: Colors.white,
                   fontSize: 16,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 2,
                 ),
               ),
       ),
@@ -1112,13 +1128,11 @@ class _LoginTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
+        color: const Color(0x1F7C82AC),
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Row(
         children: [
@@ -1127,22 +1141,30 @@ class _LoginTabBar extends StatelessWidget {
               onTap: () => onChanged(0),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                constraints: const BoxConstraints(minHeight: 36),
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                constraints: const BoxConstraints(minHeight: 40),
+                padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   color: selectedIndex == 0
-                      ? colorScheme.surface
+                      ? UdPalette.cardBg(context)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
-                  boxShadow: selectedIndex == 0 ? AppShadow.card : null,
+                  boxShadow: selectedIndex == 0
+                      ? const [
+                          BoxShadow(
+                            color: Color(0x1A191C46),
+                            blurRadius: 16,
+                            offset: Offset(0, 6),
+                          ),
+                        ]
+                      : null,
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   '手机号登录',
                   style: TextStyle(
                     color: selectedIndex == 0
-                        ? colorScheme.onSurface
-                        : colorScheme.onSurfaceVariant,
+                        ? UdPalette.ink(context)
+                        : UdPalette.ink2(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -1155,22 +1177,30 @@ class _LoginTabBar extends StatelessWidget {
               onTap: () => onChanged(1),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                constraints: const BoxConstraints(minHeight: 36),
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                constraints: const BoxConstraints(minHeight: 40),
+                padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   color: selectedIndex == 1
-                      ? colorScheme.surface
+                      ? UdPalette.cardBg(context)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
-                  boxShadow: selectedIndex == 1 ? AppShadow.card : null,
+                  boxShadow: selectedIndex == 1
+                      ? const [
+                          BoxShadow(
+                            color: Color(0x1A191C46),
+                            blurRadius: 16,
+                            offset: Offset(0, 6),
+                          ),
+                        ]
+                      : null,
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   '扫码登录',
                   style: TextStyle(
                     color: selectedIndex == 1
-                        ? colorScheme.onSurface
-                        : colorScheme.onSurfaceVariant,
+                        ? UdPalette.ink(context)
+                        : UdPalette.ink2(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -1206,13 +1236,12 @@ class _QrLoginForm extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: colorScheme.outlineVariant),
-        boxShadow: AppShadow.card,
+        color: UdPalette.cardBg(context),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: UdPalette.cardShadow(context),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 18),
+        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 18),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

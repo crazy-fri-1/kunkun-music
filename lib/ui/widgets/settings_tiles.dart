@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../design_tokens.dart';
+import 'ud_icon.dart';
 
 /// 设置页分区标题（方案 B：小号灰字，弱化分组层级）。
 class SettingsSectionHeader extends StatelessWidget {
@@ -9,16 +11,15 @@ class SettingsSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Text(
         title,
         style: TextStyle(
           fontSize: 12.5,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w700,
           height: 17 / 12.5,
-          color: isDark ? const Color(0xFF8D94A4) : const Color(0xFF7C8390),
+          color: UdPalette.ink2(context),
         ),
       ),
     );
@@ -33,21 +34,14 @@ class SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final radius = BorderRadius.circular(14);
+    final radius = BorderRadius.circular(26);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? .18 : .03),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: UdPalette.cardShadow(context),
       ),
       child: Material(
-        color: isDark ? const Color(0xFF191C24) : Colors.white,
+        color: UdPalette.cardBg(context),
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: Column(children: children),
@@ -56,15 +50,9 @@ class SettingsCard extends StatelessWidget {
   }
 }
 
-Color _settingsSubColor(BuildContext context) {
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  return isDark ? const Color(0xFF8D94A4) : const Color(0xFF8D93A0);
-}
+Color _settingsSubColor(BuildContext context) => UdPalette.ink3(context);
 
-Color _settingsChevronColor(BuildContext context) {
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  return isDark ? const Color(0xFF4D5260) : const Color(0xFFBFC4CE);
-}
+Color _settingsChevronColor(BuildContext context) => UdPalette.ink3(context);
 
 /// 设置页普通条目。
 class SettingsTile extends StatelessWidget {
@@ -102,7 +90,7 @@ class SettingsTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: subtitle != null ? 64 : 50),
+          constraints: BoxConstraints(minHeight: subtitle != null ? 64 : 54),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             child: Row(
@@ -128,7 +116,7 @@ class SettingsTile extends StatelessWidget {
                               ?.copyWith(
                                 fontSize: 14.5,
                                 color: titleColor ?? colorScheme.onSurface,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                                 height: 1.3,
                               ),
                         ),
@@ -140,7 +128,7 @@ class SettingsTile extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   color: _settingsSubColor(context),
                                   height: 1.32,
                                 ),
@@ -169,7 +157,7 @@ class SettingsTile extends StatelessWidget {
                 if (onTap != null) ...[
                   const SizedBox(width: 4),
                   Icon(
-                    LucideIcons.chevronRight,
+                    Icons.chevron_right_rounded,
                     size: 16,
                     color: _settingsChevronColor(context),
                   ),
@@ -207,7 +195,7 @@ class SettingsSwitchTile extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: subtitle != null ? 64 : 50),
+      constraints: BoxConstraints(minHeight: subtitle != null ? 64 : 54),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         child: Row(
@@ -227,7 +215,7 @@ class SettingsSwitchTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontSize: 14.5,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                         height: 1.3,
                       ),
                     ),
@@ -238,7 +226,7 @@ class SettingsSwitchTile extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontSize: 11.5,
+                          fontSize: 12,
                           color: _settingsSubColor(context),
                           height: 1.32,
                         ),
@@ -252,8 +240,8 @@ class SettingsSwitchTile extends StatelessWidget {
             Switch(
               value: value,
               onChanged: onChanged,
-              activeThumbColor: Colors.white,
-              activeTrackColor: const Color(0xFF2B6DE5),
+              activeThumbColor: isDark ? const Color(0xFF212330) : Colors.white,
+              activeTrackColor: UdPalette.switchOn(context),
               inactiveThumbColor: Colors.white,
               inactiveTrackColor: isDark
                   ? const Color(0xFF2E3340)
@@ -392,7 +380,7 @@ class _SettingsSliderTileState extends State<SettingsSliderTile> {
                   Text(
                     widget.subtitle!,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 11.5,
+                      fontSize: 12,
                       color: _settingsSubColor(context),
                       height: 1.32,
                     ),
@@ -432,15 +420,15 @@ class SettingsIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 22,
-      height: 22,
+      width: 24,
+      height: 24,
       child: Center(
         child: loading
             ? SizedBox.square(
                 dimension: 16,
                 child: CircularProgressIndicator(strokeWidth: 2, color: color),
               )
-            : Icon(icon, size: 20, color: color),
+            : AppIcon(icon, size: 24, color: color),
       ),
     );
   }
@@ -452,12 +440,11 @@ class SettingsDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Divider(
       height: 1,
-      indent: 45,
+      indent: 49,
       endIndent: 0,
-      color: isDark ? const Color(0xFF252832) : const Color(0xFFEFEFF4),
+      color: UdPalette.hairline(context),
     );
   }
 }

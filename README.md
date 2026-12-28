@@ -19,7 +19,7 @@
 
 ## 📖 简介
 
-坤坤动听是一个仅保留 **Android 端** 的音乐播放器（保留 `web/` 供浏览器调试预览），数据来自第三方音乐 API，支持音乐搜索与推荐、在线播放、多音质、歌词、歌单管理、跨平台歌单导入、下载与本地音乐、云盘等功能。
+坤坤动听是一个仅支持 **Android 端** 的音乐播放器，数据来自第三方音乐 API，支持音乐搜索与推荐、在线播放、多音质、歌词、歌单管理、跨平台歌单导入、下载与本地音乐、云盘等功能。
 
 > 该项目通过第三方 API 获取音乐数据，仅供学习交流使用，请勿用于商业用途。
 
@@ -39,7 +39,7 @@
 
 ### 📚 我的（底部右侧导航）
 - **个人信息**：黑胶外圈头像（内置 **12 张默认头像池**，每次冷启动随机一张、单次运行内保持不变）、昵称、VIP 胶囊（点击进 VIP 页查看状态与每日福利）、右侧一键同步个人信息。
-- **快捷入口**：收藏、最近（播放历史）、本地音乐、已下载（Web 预览端自动隐藏本地与已下载）。
+- **快捷入口**：收藏、最近（播放历史）、本地音乐、已下载。
 - **四个折叠分组**：我创建的歌单、我收藏的歌单、收藏的专辑、我的云盘。
   - 支持新建歌单、按默认/名称/歌曲数排序、长按或进入多选批量删除（「我喜欢」锁定保护不可删）。
   - 支持粘贴 **QQ 音乐 / 网易云音乐歌单链接** 解析并导入自建歌单（显示新增、重复、未匹配明细）。
@@ -50,8 +50,9 @@
 - **音质与音效**：标准 / 高品质 / 无损多音质切换与智能降级、倍速播放（0.5x~3.0x）、均衡器预设音效、音量均衡、多高潮试听、睡眠定时（按时间或听完当前曲）。
 - **歌词能力**：逐字高亮、翻译与罗马音切换、字号缩放、歌词延迟偏移、歌词内点击跳转、Android 悬浮窗**桌面歌词**（含样式设置）与**车载蓝牙歌词**（同步到蓝牙标题）。
 
-### 🎨 设置与个性化（22 项）
-- **分组管理**：账号（VIP / 退出登录）、播放（音质、智能音质、移动网络省流、蓝牙音质限制、启动与自动播放、车载蓝牙歌词、音效、音量均衡、保持屏幕常亮、增加听歌时长、与其他应用同时播放）、歌词（桌面歌词、歌词设置、歌词延迟等）、外观（主题、字体与特效，含 Material You 动态取色与横屏车机布局）、存储与高级（缓存上限与清理、下载目录与文件名格式、API 地址、运行日志、恢复上次播放列表）。
+### 🎨 设置与个性化
+- **分组管理**：账号（VIP / 退出登录）、播放（音质、智能音质、移动网络省流、蓝牙音质限制、启动与自动播放、车载蓝牙歌词、音效、音量均衡、保持屏幕常亮、增加听歌时长、与其他应用同时播放）、歌词（桌面歌词、歌词设置、歌词延迟等）、外观（主题与特效，含 Material You 动态取色与横屏车机布局）、存储与高级（缓存上限与清理、下载目录与文件名格式、API 地址、运行日志、恢复上次播放列表）、关于与更新（手动检查更新、关于页）。
+- **检查更新与关于**：不做启动自动检查；仅在设置页（或关于页内）手动点击「检查更新」时请求本仓库 [GitHub Releases](https://github.com/crazy-fri-1/kunkun-music/releases) 的最新正式版，支持展示 Release 更新日志、应用内下载 APK（进度/取消/大小与 SHA-256 校验）并调起系统安装器，也保留浏览器前往 GitHub 下载的兜底。关于页展示版本、作者 `crazy-fri-1`、项目仓库、API 服务地址与本地 `update.md` 更新日志。
 
 ### 📥 下载、缓存与统计
 - **下载管理**：并发下载、断点续传、文件校验与进度追踪，可选同时保存 LRC 歌词。
@@ -68,7 +69,7 @@
 | 歌词解析 | `flutter_lyric` + 自研 KRC/逐字解析与缓存 |
 | 本地存储 | `shared_preferences` + 文件缓存 |
 | 状态管理 | `ChangeNotifier` + `AnimatedBuilder`（原生手动 DI） |
-| 图标与字体 | Material Icons + `lucide_icons_flutter`；HarmonyOS Sans SC |
+| 图标与字体 | unDraw 双色矢量图标（SVG 子集自绘）+ Material Icons；系统默认字体 |
 
 ## 🚀 快速开始
 
@@ -88,9 +89,6 @@ flutter pub get --enforce-lockfile
 # Android 运行 / 打包 Release APK
 flutter run -d android
 flutter build apk --release
-
-# Web 调试预览（可选）
-flutter run -d chrome
 ```
 
 ### 编译环境变量
@@ -116,16 +114,22 @@ bash tool/check.sh --apk
 
 仓库 GitHub Actions 位于 `.github/workflows/flutter-ci.yml`（Analyze + 测试 + 构建 Release APK）：
 
-- **推送到 `main` 分支**（或发起 PR、Actions 页手动触发）：自动执行检查、构建并验签 APK，产物上传到该次 workflow 运行详情页的 **Artifacts**（`kgka-music-release-apk`，保留 30 天）。普通分支推送**不会**出现在仓库右侧「发布 / Releases」里。
-- **推送 `v*` 标签**（例如 `git tag v5.0.0 && git push origin v5.0.0`）：构建并自动创建 **GitHub Release**，把 APK 作为附件发布。
-- **正式签名**：在仓库 Secrets 配置 `ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`（可选 `ANDROID_KEYSTORE_BASE64`）；未配置时自动回退使用缓存的稳定 debug 签名证书，保证后续构建可覆盖安装。
+- **自动版本号发版（默认方式）**：日常只需正常提交代码并 `git push origin main`，CI 会自动完成：
+  1. 根据远端最新 `v*` 标签把补丁版本号 `+1`（例如 `5.0.0` → `5.0.1`；若仓库还没有 `v*` 标签，则首发为 `5.0.1`），并把 `versionCode` 设为 `10000 + run_number`（单调递增，可直接覆盖安装旧包）。
+  2. 自动同步改写 `pubspec.yaml` 的 `version:` 和 `lib/config/app_config.dart` 里的 `appVersion` / `appVersionCode`，打包出的 APK 与关于页、设置页、更新日志高亮版本号完全一致。
+  3. 自动打 `v*` 标签、推送标签并创建 **GitHub Release**，上传 APK 附件（更新说明由 GitHub 按提交记录自动生成）。**无需再手动改版本号、手动打 tag**。
+- **想手动指定版本**：
+  - 升大/次版本：把 `pubspec.yaml` 的 `version:` 改成如 `5.1.0` 后推送 `main`，CI 会以它为起点继续自动递增；`lib/config/app_config.dart` 不用手改，CI 会自动同步。
+  - 或手动推标签：`git tag v5.2.0 && git push origin v5.2.0`，CI 会直接按 `v5.2.0` 打包发布。
+- **产物位置**：非 PR 构建都会发布到仓库右侧 **Releases**（供 App 内检查更新使用），同时在该次 Actions 运行详情页底部保留 **Artifacts**（`kgka-music-release-apk`，30 天）；发起 PR 只做检查与打包，不发版。
+- **正式签名**：在仓库 Secrets 配置 `ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`（可选 `ANDROID_KEYSTORE_BASE64`）；未配置时自动回退 debug 签名。**要让 App 内「检查更新」下载的 APK 能直接覆盖安装**，必须保证 CI 与旧安装包签名一致（签名不同安卓会拒绝覆盖安装，需先卸载旧包）；若 Release 说明里包含 `<!-- force-update -->` 注释，App 会弹不可跳过的强制更新框。
 
 ## 📁 项目结构
 
 ```
 lib/
 ├── main.dart                 # 应用入口与全局装配
-├── assets/                   # Logo、默认头像池（default_avatars/）、字体
+├── assets/                   # Logo、默认头像池（default_avatars/）
 ├── config/                   # 全局配置与 API 地址（app_config.dart）
 ├── core/                     # HTTP 客户端、Session 与网络重试
 ├── controllers/              # Auth / Player / Download / LocalMusic / Theme（ChangeNotifier）
@@ -140,4 +144,3 @@ lib/
 ## 📄 许可证与声明
 
 - 本项目仅供学习交流使用，请勿用于商业用途；音乐数据与版权归原平台及权利人所有。
-- 界面字体使用 [HarmonyOS Sans SC](https://developer.harmonyos.com/cn/design/resource/)，版权归华为终端有限公司所有，依据 HarmonyOS Sans Fonts License Agreement 授权使用；许可文本见 `lib/assets/fonts/LICENSE_HarmonyOS_Sans.txt`。

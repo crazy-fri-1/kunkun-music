@@ -2,6 +2,7 @@ package com.hoilai.mm.music
 
 import android.Manifest
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.ContentResolver
 import android.content.ContentUris
@@ -30,6 +31,7 @@ import android.util.Size
 import android.view.WindowManager
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import com.hchen.superlyricapi.SuperLyricData
 import com.hchen.superlyricapi.SuperLyricHelper
 import com.hchen.superlyricapi.SuperLyricLine
@@ -95,6 +97,7 @@ internal class KaMusicEnginePlugin :
     private var deepLinkChannel: MethodChannel? = null
     private var widgetChannel: MethodChannel? = null
     private var mediaSessionChannel: MethodChannel? = null
+    private var appUpdateChannel: MethodChannel? = null
 
     @Volatile
     private var superLyricRegistered = false
@@ -337,6 +340,38 @@ internal class KaMusicEnginePlugin :
                             false
                         }
                         result.success(repaired)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+        appUpdateChannel = MethodChannel(messenger, "kgka_music_hl/app_update").apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "canInstallPackages" -> result.success(canInstallUnknownApps())
+                    "getInstalledVersionName" -> {
+                        val versionName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            appContext.packageManager.getPackageInfo(
+                                appContext.packageName,
+                                PackageManager.PackageInfoFlags.of(0),
+                            ).versionName
+                        } else {
+                            @Suppress("DEPRECATION")
+                            appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName
+                        }
+                        result.success(versionName)
+                    }
+                    "openInstallPermissionSettings" -> {
+                        openInstallPermissionSettings()
+                        result.success(true)
+                    }
+                    "installApk" -> {
+                        val path = call.argument<String>("path")
+                        if (path.isNullOrBlank()) {
+                            result.error("INVALID_PATH", "安装包路径为空", null)
+                        } else {
+                            installApkFile(File(path), result)
+                        }
                     }
                     else -> result.notImplemented()
                 }
@@ -969,9 +1004,62 @@ internal class KaMusicEnginePlugin :
         }.getOrDefault(false)
     }
 
+    private fun canInstallUnknownApps(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            appContext.packageManager.canRequestPackageInstalls()
+    }
+
+    private fun openInstallPermissionSettings() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val intent = Intent(
+            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+            Uri.parse("package:${appContext.packageName}"),
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            appContext.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            val fallback = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { appContext.startActivity(fallback) }
+        }
+    }
+
+    private fun installApkFile(file: File, result: MethodChannel.Result) {
+        if (!file.exists() || !file.isFile || !file.canRead()) {
+            result.error("FILE_NOT_FOUND", "安装包文件不存在或不可读", null)
+            return
+        }
+        if (!canInstallUnknownApps()) {
+            openInstallPermissionSettings()
+            result.error("INSTALL_PERMISSION_REQUIRED", "请先允许安装未知来源应用", null)
+            return
+        }
+        try {
+            val uri = FileProvider.getUriForFile(
+                appContext,
+                "${appContext.packageName}.fileprovider",
+                file,
+            )
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            appContext.startActivity(intent)
+            result.success(true)
+        } catch (_: ActivityNotFoundException) {
+            result.error("NO_INSTALLER", "系统中未找到可用的安装器应用", null)
+        } catch (e: Exception) {
+            result.error("INSTALL_FAILED", e.message ?: "打开安装器失败", null)
+        }
+    }
+
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         isDetached = true
         detachActivity(resolvePendingPermission = true)
+
+        appUpdateChannel?.setMethodCallHandler(null)
+        appUpdateChannel = null
 
         downloadDigestChannel?.setMethodCallHandler(null)
         downloadDigestChannel = null

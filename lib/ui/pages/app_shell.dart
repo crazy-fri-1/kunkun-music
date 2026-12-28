@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
@@ -16,8 +15,8 @@ import '../../services/cache_service.dart';
 import '../../services/app_events.dart';
 import '../../services/music_api.dart';
 import '../widgets/liquid_glass_ui.dart';
-import '../widgets/badge_aware_progress_ring.dart';
 import '../widgets/mini_player.dart';
+import '../widgets/player_queue_view.dart';
 import '../widgets/artwork.dart';
 import '../widgets/car_left_player_panel.dart';
 import '../widgets/state_selector.dart';
@@ -137,9 +136,7 @@ class _AppShellState extends State<AppShell>
     AppEvents.openSettingsRequest.addListener(_onOpenSettingsRequest);
     // 冷启动深链（如小部件点击或外部链接）可能早于本组件挂载：统一等待会话与队列恢复。
     widget.auth.addListener(_onOpenPlayerRequest);
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _onOpenPlayerRequest(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onOpenPlayerRequest());
   }
 
   NavigatorState _activeNavigator(BuildContext context) {
@@ -308,10 +305,7 @@ class _AppShellState extends State<AppShell>
               excluding: overlay.visible,
               child: TickerMode(
                 enabled: !overlay.occluded,
-                child: Offstage(
-                  offstage: overlay.occluded,
-                  child: cachedShell,
-                ),
+                child: Offstage(offstage: overlay.occluded, child: cachedShell),
               ),
             ),
             if (overlay.visible)
@@ -376,46 +370,46 @@ class _AppShellState extends State<AppShell>
         ),
         // 左缘手势条：用于横屏/极小屏滑动收起播放页。
         Positioned(
-            left: 0,
-            top: topBarBottom,
-            bottom: bottomControlsHeight,
-            width: isWatch ? 24 : 60,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onHorizontalDragStart: (details) {
-                _playerDragStartValue = _playerController.value;
-                _playerScreenWidth = MediaQuery.sizeOf(context).width;
-                _playerDragDistance = 0;
-              },
-              onHorizontalDragUpdate: (details) {
-                final delta = details.primaryDelta ?? 0;
-                _playerDragDistance += delta;
-                final maxDrag = _playerScreenWidth;
-                final progress =
-                    (_playerDragStartValue - (_playerDragDistance / maxDrag))
-                        .clamp(0.0, 1.0);
-                _playerController.value = progress;
-              },
-              onHorizontalDragEnd: (details) {
-                final velocity = details.primaryVelocity ?? 0;
-                final shouldClose =
-                    _playerDragDistance > _playerScreenWidth * 0.25 ||
-                    (velocity > 200 && _playerDragDistance > 0);
-                _playerDragDistance = 0;
-                if (shouldClose) {
-                  _closePlayer();
-                } else {
-                  _playerController.animateBack(1.0);
-                }
-              },
-              onHorizontalDragCancel: () {
-                _playerDragDistance = 0;
-                if (_playerController.value < 1.0) {
-                  _playerController.animateBack(1.0);
-                }
-              },
-            ),
+          left: 0,
+          top: topBarBottom,
+          bottom: bottomControlsHeight,
+          width: isWatch ? 24 : 60,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragStart: (details) {
+              _playerDragStartValue = _playerController.value;
+              _playerScreenWidth = MediaQuery.sizeOf(context).width;
+              _playerDragDistance = 0;
+            },
+            onHorizontalDragUpdate: (details) {
+              final delta = details.primaryDelta ?? 0;
+              _playerDragDistance += delta;
+              final maxDrag = _playerScreenWidth;
+              final progress =
+                  (_playerDragStartValue - (_playerDragDistance / maxDrag))
+                      .clamp(0.0, 1.0);
+              _playerController.value = progress;
+            },
+            onHorizontalDragEnd: (details) {
+              final velocity = details.primaryVelocity ?? 0;
+              final shouldClose =
+                  _playerDragDistance > _playerScreenWidth * 0.25 ||
+                  (velocity > 200 && _playerDragDistance > 0);
+              _playerDragDistance = 0;
+              if (shouldClose) {
+                _closePlayer();
+              } else {
+                _playerController.animateBack(1.0);
+              }
+            },
+            onHorizontalDragCancel: () {
+              _playerDragDistance = 0;
+              if (_playerController.value < 1.0) {
+                _playerController.animateBack(1.0);
+              }
+            },
           ),
+        ),
       ],
     );
   }
@@ -596,6 +590,7 @@ class _AppShellState extends State<AppShell>
                   currentIndex: portraitIndex,
                   onTap: _setPortraitIndex,
                   player: widget.player,
+                  auth: widget.auth,
                   onOpenPlayer: _openPlayer,
                 ),
         ),
@@ -1010,102 +1005,75 @@ class _KaRailDestination extends StatelessWidget {
   }
 }
 
-/// 移动端胶囊底栏：首页、中央唱片、我的。
+/// 移动端分离悬浮底栏：左侧播放队列圆钮、中间迷你播放胶囊、右侧首页/我的切换圆钮。
 /// 排行榜与电台入口已移到首页顶部搜索左侧。
 class _KaBottomDock extends StatelessWidget {
   const _KaBottomDock({
     required this.currentIndex,
     required this.onTap,
     required this.player,
+    required this.auth,
     required this.onOpenPlayer,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
   final PlayerController player;
+  final AuthController auth;
   final VoidCallback onOpenPlayer;
 
   @override
   Widget build(BuildContext context) {
-    final controller = ThemeController.maybeInstance;
-    if (controller == null) return _buildDock(context);
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) => _buildDock(context),
-    );
-  }
-
-  Widget _buildDock(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final onMine = currentIndex == 3;
+    final ink = UdPalette.ink(context);
 
     return RepaintBoundary(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          15,
-          4,
-          15,
-          bottomInset > 0 ? bottomInset : 12,
+          20,
+          10,
+          20,
+          bottomInset > 0 ? bottomInset + 8 : 16,
         ),
-        // heightFactor: 1 让底栏高度收缩到胶囊本身：作为 Scaffold 的
-        // bottomNavigationBar 时高度约束是有限的最大高度，不指定
-        // heightFactor 的 Center 会撑满整屏高度，导致胶囊被垂直居中。
         child: Center(
           heightFactor: 1,
-          child: Container(
-            height: AppLayout.mobileDockHeight,
-            constraints: const BoxConstraints(maxWidth: 390),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              boxShadow: AppShadow.floating,
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              child: Builder(
-                builder: (context) {
-                  final isLiquid = ThemeController.instance.liquidGlassEnabled;
-                  final body = DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      color: colorScheme.surface.withValues(
-                        alpha: isLiquid ? .76 : .98,
-                      ),
-                      border: Border.all(color: colorScheme.outlineVariant),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
+            child: SizedBox(
+              height: 58,
+              child: Row(
+                children: [
+                  _DockCircleButton(
+                    tooltip: '播放队列',
+                    semanticLabel: '播放队列',
+                    onTap: () =>
+                        showPlayerQueue(context, player: player, auth: auth),
+                    child: _DockGlyphIcon(
+                      glyph: _DockGlyph.queue,
+                      color: ink,
+                      size: 25,
                     ),
-                    child: Row(
-                      children: [
-                        _KaDockDestination(
-                          icon: Icons.home_outlined,
-                          activeIcon: Icons.home_rounded,
-                          label: '首页',
-                          isSelected: currentIndex == 0,
-                          onTap: () => onTap(0),
-                        ),
-                        Expanded(
-                          child: _CenterPlayerDisc(
-                            player: player,
-                            onOpenPlayer: onOpenPlayer,
-                          ),
-                        ),
-                        _KaDockDestination(
-                          icon: Icons.library_music_outlined,
-                          activeIcon: Icons.library_music_rounded,
-                          label: '我的',
-                          isSelected: currentIndex == 3,
-                          onTap: () => onTap(3),
-                        ),
-                      ],
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _LiteMiniPlayerPill(
+                      player: player,
+                      onOpenPlayer: onOpenPlayer,
                     ),
-                  );
-
-                  if (isLiquid) {
-                    return BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                      child: body,
-                    );
-                  }
-                  return body;
-                },
+                  ),
+                  const SizedBox(width: 12),
+                  _DockCircleButton(
+                    tooltip: onMine ? '首页' : '我的',
+                    semanticLabel: onMine ? '首页' : '我的',
+                    onTap: () => onTap(onMine ? 0 : 3),
+                    child: _DockGlyphIcon(
+                      glyph: onMine ? _DockGlyph.home : _DockGlyph.user,
+                      color: ink,
+                      size: 25,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1115,279 +1083,270 @@ class _KaBottomDock extends StatelessWidget {
   }
 }
 
-/// 底栏中央圆形黑胶唱片封面与环形进度条控制器。
-class _CenterPlayerDisc extends StatefulWidget {
-  const _CenterPlayerDisc({required this.player, required this.onOpenPlayer});
+/// QQ 音乐简洁版风格：分离悬浮白色圆钮。
+class _DockCircleButton extends StatelessWidget {
+  const _DockCircleButton({
+    required this.tooltip,
+    required this.semanticLabel,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String tooltip;
+  final String semanticLabel;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: Tooltip(
+        message: tooltip,
+        child: Container(
+          width: 58,
+          height: 58,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: UdPalette.cardShadow(context),
+          ),
+          child: Material(
+            color: UdPalette.cardBg(context),
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              customBorder: const CircleBorder(),
+              child: Center(child: child),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _DockGlyph { home, user, queue }
+
+/// 细线条几何图标（干净圆角描边，不叠色块）。
+class _DockGlyphIcon extends StatelessWidget {
+  const _DockGlyphIcon({
+    required this.glyph,
+    required this.color,
+    required this.size,
+  });
+
+  final _DockGlyph glyph;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size.square(size),
+      painter: _DockGlyphPainter(glyph: glyph, color: color),
+    );
+  }
+}
+
+class _DockGlyphPainter extends CustomPainter {
+  const _DockGlyphPainter({required this.glyph, required this.color});
+
+  final _DockGlyph glyph;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 24, size.height / 24);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.85
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    switch (glyph) {
+      case _DockGlyph.home:
+        final roof = Path()
+          ..moveTo(2.9, 10.8)
+          ..lineTo(12, 3.3)
+          ..lineTo(21.1, 10.8);
+        final body = Path()
+          ..moveTo(4.8, 9.4)
+          ..lineTo(4.8, 19.1)
+          ..quadraticBezierTo(4.8, 20.2, 5.9, 20.2)
+          ..lineTo(9.3, 20.2)
+          ..lineTo(9.3, 14.3)
+          ..lineTo(14.7, 14.3)
+          ..lineTo(14.7, 20.2)
+          ..lineTo(18.1, 20.2)
+          ..quadraticBezierTo(19.2, 20.2, 19.2, 19.1)
+          ..lineTo(19.2, 9.4);
+        canvas.drawPath(roof, paint);
+        canvas.drawPath(body, paint);
+      case _DockGlyph.user:
+        canvas.drawCircle(const Offset(12, 7.8), 3.55, paint);
+        final shoulders = Path()
+          ..moveTo(5.4, 20)
+          ..cubicTo(5.4, 16.3, 8.3, 14.2, 12, 14.2)
+          ..cubicTo(15.7, 14.2, 18.6, 16.3, 18.6, 20);
+        canvas.drawPath(shoulders, paint);
+      case _DockGlyph.queue:
+        final chevron = Path()
+          ..moveTo(11.2, 8.2)
+          ..lineTo(7.4, 12)
+          ..lineTo(11.2, 15.8);
+        final curve = Path()
+          ..moveTo(16.2, 5.6)
+          ..cubicTo(12.4, 8.1, 12.4, 15.9, 16.2, 18.4);
+        canvas.drawPath(chevron, paint);
+        canvas.drawPath(curve, paint);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _DockGlyphPainter oldDelegate) =>
+      oldDelegate.glyph != glyph || oldDelegate.color != color;
+}
+
+/// QQ 音乐简洁版中间独立迷你播放胶囊：封面 + 歌名/歌手 + 播放暂停。
+class _LiteMiniPlayerPill extends StatelessWidget {
+  const _LiteMiniPlayerPill({required this.player, required this.onOpenPlayer});
 
   final PlayerController player;
   final VoidCallback onOpenPlayer;
 
   @override
-  State<_CenterPlayerDisc> createState() => _CenterPlayerDiscState();
-}
-
-class _CenterPlayerDiscState extends State<_CenterPlayerDisc>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final AnimationController _rotationController;
-  late Listenable _progressListenable;
-  bool _appInBackground = false;
-  bool _tickerEnabled = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _rotationController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 24),
-    );
-    _progressListenable = Listenable.merge([
-      widget.player,
-      widget.player.positionNotifier,
-    ]);
-    widget.player.addListener(_syncRotation);
-    WidgetsBinding.instance.addObserver(this);
-    _syncRotation();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final enabled = TickerMode.valuesOf(context).enabled;
-    if (enabled != _tickerEnabled) {
-      _tickerEnabled = enabled;
-      _syncRotation();
-    }
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    _appInBackground = state != AppLifecycleState.resumed;
-    _syncRotation();
-  }
-
-  @override
-  void didUpdateWidget(covariant _CenterPlayerDisc oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.player != widget.player) {
-      oldWidget.player.removeListener(_syncRotation);
-      widget.player.addListener(_syncRotation);
-      _progressListenable = Listenable.merge([
-        widget.player,
-        widget.player.positionNotifier,
-      ]);
-    }
-    _syncRotation();
-  }
-
-  @override
-  void dispose() {
-    widget.player.removeListener(_syncRotation);
-    WidgetsBinding.instance.removeObserver(this);
-    _rotationController.dispose();
-    super.dispose();
-  }
-
-  void _syncRotation() {
-    if (widget.player.isPlaying && !_appInBackground && _tickerEnabled) {
-      if (!_rotationController.isAnimating) {
-        _rotationController.repeat();
-      }
-    } else if (_rotationController.isAnimating) {
-      _rotationController.stop(canceled: false);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final ink = UdPalette.ink(context);
+    final ink3 = UdPalette.ink3(context);
 
-    return ListenableSelector<({bool hasSong, String? coverUrl})>(
-      listenable: widget.player,
+    return ListenableSelector<
+      ({String songKey, bool isPlaying, bool isPreparing})?
+    >(
+      listenable: player,
       selector: () {
-        final song = widget.player.currentSong;
-        return (hasSong: song != null, coverUrl: song?.coverUrl);
+        final song = player.currentSong;
+        if (song == null) return null;
+        return (
+          songKey:
+              '${song.source.name}|${song.id}|${song.title}|${song.artist}|${song.coverUrl}',
+          isPlaying: player.isPlaying,
+          isPreparing: player.isPreparing,
+        );
       },
-      builder: (context, discState, _) {
-        final hasSong = discState.hasSong;
-        final coverUrl = discState.coverUrl;
+      builder: (context, _, _) {
+        final song = player.currentSong;
+        final isPlaying = song != null && player.isPlaying;
+        final title = song?.title ?? '暂无播放';
+        final artist = song?.artist ?? '点击播放音乐';
 
-        return RepaintBoundary(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onOpenPlayer,
-            onLongPress: () {
-              if (hasSong) {
-                HapticFeedback.lightImpact();
-                widget.player.togglePlay();
-              }
-            },
-            child: SizedBox(
-              height: 60, // 与导航栏同高：ClipRRect 会裁掉一切凸出，CD 必须在栏内居中
-              child: Center(
-                child: SizedBox.square(
-                  dimension: 46,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    alignment: Alignment.center,
-                    children: [
-                      // 1. 外圈环形播放进度条（仅显示已播放进度弧线）
-                      // 高频 position 独立订阅，避免整条底栏随进度重建；
-                      // 联合 player：暂停期间新歌 duration 解析完成也能刷新。
-                      TickerAwareListenableBuilder(
-                        listenable: _progressListenable,
-                        builder: (context, _) {
-                          final position = widget.player.positionNotifier.value;
-                          final durationMs =
-                              widget.player.duration.inMilliseconds;
-                          final positionMs = position.inMilliseconds;
-                          final progress =
-                              (durationMs > 0 ? (positionMs / durationMs) : 0.0)
-                                  .clamp(0.0, 1.0);
-                          return BadgeAwareProgressRing(
-                            progress: hasSong ? progress : 0.0,
-                            color: colorScheme.primary,
-                            size: 46,
-                          );
-                        },
-                      ),
-                      // 2. 内部黑胶唱片/专辑封面
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: .20),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
+        return Container(
+          height: 58,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            boxShadow: UdPalette.cardShadow(context),
+          ),
+          child: Material(
+            color: UdPalette.cardBg(context),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onOpenPlayer,
+              onLongPress: song == null
+                  ? null
+                  : () {
+                      HapticFeedback.lightImpact();
+                      unawaited(player.togglePlay());
+                    },
+              child: SizedBox(
+                height: 58,
+                child: Row(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: song != null
+                          ? Artwork(
+                              url: song.coverUrl,
+                              size: 48,
+                              borderRadius: 24,
+                            )
+                          : ClipOval(
+                              child: Image.asset(
+                                'lib/assets/logo_app.png',
+                                width: 48,
+                                height: 48,
+                                fit: BoxFit.cover,
+                              ),
                             ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: hasSong
-                              ? RepaintBoundary(
-                                  child: RotationTransition(
-                                    turns: _rotationController,
-                                    child: Stack(
-                                      alignment: Alignment.center,
-                                      children: [
-                                        Artwork(
-                                          url: coverUrl,
-                                          size: 38,
-                                          borderRadius: 38,
-                                        ),
-                                        // 唱片同心圆边缘纹理
-                                        DecoratedBox(
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: Colors.white.withValues(
-                                                alpha: .25,
-                                              ),
-                                              width: 0.8,
-                                            ),
-                                          ),
-                                          child: const SizedBox.expand(),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                )
-                              : Container(
-                                  color: colorScheme.primaryContainer,
-                                  child: Icon(
-                                    Icons.music_note_rounded,
-                                    size: 20,
-                                    color: colorScheme.primary,
-                                  ),
-                                ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: ink,
+                              height: 1.2,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            artist,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: ink3,
+                              height: 1.15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (song != null) ...[
+                      SizedBox.square(
+                        dimension: 34,
+                        child: IconButton(
+                          tooltip: isPlaying ? '暂停' : '播放',
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(
+                            width: 34,
+                            height: 34,
+                          ),
+                          onPressed: player.isPreparing
+                              ? null
+                              : () => unawaited(player.togglePlay()),
+                          icon: Icon(
+                            isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            size: 23,
+                            color: ink,
+                          ),
                         ),
                       ),
-                    ],
-                  ),
+                      const SizedBox(width: 6),
+                    ] else
+                      const SizedBox(width: 12),
+                  ],
                 ),
               ),
             ),
           ),
         );
       },
-    );
-  }
-}
-
-class _KaDockDestination extends StatelessWidget {
-  const _KaDockDestination({
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final IconData activeIcon;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final selectedColor = colorScheme.onSurface;
-    final unselectedColor = colorScheme.onSurfaceVariant.withValues(alpha: .85);
-
-    return Expanded(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          splashColor: colorScheme.primary.withValues(alpha: .10),
-          highlightColor: colorScheme.primary.withValues(alpha: .05),
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 180),
-                      switchInCurve: Curves.easeOut,
-                      switchOutCurve: Curves.easeIn,
-                      transitionBuilder: (child, anim) =>
-                          FadeTransition(opacity: anim, child: child),
-                      child: Icon(
-                        isSelected ? activeIcon : icon,
-                        key: ValueKey<bool>(isSelected),
-                        color: isSelected ? selectedColor : unselectedColor,
-                        size: 21,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: isSelected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        color: isSelected ? selectedColor : unselectedColor,
-                        height: 1.1,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

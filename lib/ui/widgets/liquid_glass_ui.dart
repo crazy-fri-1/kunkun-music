@@ -22,9 +22,7 @@ class LiquidGlassBackground extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
-    final baseBgColor = isDark
-        ? const Color(0xFF050506)
-        : const Color(0xFFF7F8FA);
+    final baseBgColor = UdPalette.phoneBg(context);
     final hasCustomBackground = ThemeController.instance.backgroundEnabled;
     final primaryWash = colorScheme.primary.withValues(
       alpha: isDark ? .09 : .045,
@@ -121,7 +119,7 @@ class _LiquidGlassCardState extends State<LiquidGlassCard> {
     final effectiveBgColor = widget.backgroundColor ?? colorScheme.surface;
 
     final effectiveBorderColor =
-        widget.borderColor ?? colorScheme.outlineVariant;
+        widget.borderColor ?? UdPalette.hairline(context);
 
     Widget cardBody = Container(
       width: widget.width,
@@ -160,7 +158,7 @@ class _LiquidGlassCardState extends State<LiquidGlassCard> {
       margin: widget.margin,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(widget.borderRadius),
-        boxShadow: AppShadow.card,
+        boxShadow: UdPalette.cardShadow(context),
       ),
       child: hasBlur
           ? ClipRRect(

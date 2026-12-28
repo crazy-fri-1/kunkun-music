@@ -45,7 +45,7 @@ class MusicAudioHandler extends BaseAudioHandler
   static MusicAudioHandler? _activeAndroidMediaSessionHandler;
 
   static bool get _isAndroidMediaSessionPlatform =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      defaultTargetPlatform == TargetPlatform.android;
 
   bool _checkingAndroidMediaSession = false;
 
@@ -500,13 +500,12 @@ class MusicAudioHandler extends BaseAudioHandler
   }
 
   Future<void> _setSource(String url) {
-    if (!kIsWeb &&
-        defaultTargetPlatform == TargetPlatform.android &&
+    if (defaultTargetPlatform == TargetPlatform.android &&
         url.startsWith('content://')) {
       return audioPlayer.setAudioSource(AudioSource.uri(Uri.parse(url)));
     }
     final remote = url.startsWith('http://') || url.startsWith('https://');
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS) {
+    if (defaultTargetPlatform == TargetPlatform.macOS) {
       // AVPlayer 的估算定位可能让 FLAC 跳到错误的音频帧，即使返回的时间正确。
       // 用 just_audio 自身的 URI 分类保留 HLS/DASH，缓存文件和网络流走同一时间轴。
       final source = remote
@@ -535,7 +534,7 @@ class MusicAudioHandler extends BaseAudioHandler
   /// 仅 Windows 需要：其它平台的播放器实现自己会处理音源替换，额外暂停反而
   /// 会让移动端出现音频焦点抖动。
   Future<void> _pauseBeforeSourceSwap() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.windows) return;
+    if (defaultTargetPlatform != TargetPlatform.windows) return;
     if (!audioPlayer.playing) return;
     try {
       await audioPlayer.pause().timeout(_platformResetTimeout);
@@ -742,9 +741,8 @@ class MusicAudioHandler extends BaseAudioHandler
 
     // audio_session 在 macOS 上无原生 AVAudioSession 实现，仅移动端激活会话。
     final isMobile =
-        !kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS);
+        defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS;
 
     // iOS 首次设置音源后，just_audio 可能短暂发出 playing=true，
     // 随后因音频会话激活还未稳定而回落为 false。只等到第一个 true
@@ -801,8 +799,7 @@ class MusicAudioHandler extends BaseAudioHandler
         // iOS 首次设置音源后，playing 在 play() 后可能短暂为 true 随后因
         // 音频会话激活未稳定而回落，保留 500ms 稳定窗口；其他平台缩短至 50ms，
         // 既避免切歌白等 500ms，也保留起播瞬间被暂停/中断的拦截窗口。
-        final stabilityDelay =
-            !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+        final stabilityDelay = defaultTargetPlatform == TargetPlatform.iOS
             ? const Duration(milliseconds: 500)
             : const Duration(milliseconds: 50);
         await Future<void>.delayed(stabilityDelay);

@@ -63,7 +63,7 @@ class AudioEffectsService {
   static const _channel = MethodChannel('kgka_music_hl/audio_effects');
 
   bool get isAudioEffectsSupported {
-    return !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    return defaultTargetPlatform == TargetPlatform.android;
   }
 
   bool get isBassBoostSupported => isAudioEffectsSupported;

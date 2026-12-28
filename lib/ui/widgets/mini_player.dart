@@ -14,6 +14,8 @@ import 'favorite_button.dart';
 import 'cover_palette.dart';
 import 'crossfade_artwork.dart';
 import 'state_selector.dart';
+import 'ud_icon.dart';
+import 'ud_vinyl.dart';
 
 /// 全局紧凑迷你播放器。
 ///
@@ -71,9 +73,8 @@ class MiniPlayer extends StatelessWidget {
         }
 
         final colorScheme = Theme.of(context).colorScheme;
-        final isDark = Theme.of(context).brightness == Brightness.dark;
-        final inverseFill = isDark ? Colors.white : const Color(0xFF111216);
-        final inverseInk = isDark ? const Color(0xFF111216) : Colors.white;
+        final inverseFill = UdPalette.primary;
+        final inverseInk = Colors.white;
         final openPlayer = onOpenPlayer ?? () => _openPlayerByRoute(context);
         return Align(
           alignment: Alignment.bottomCenter,
@@ -124,10 +125,18 @@ class MiniPlayer extends StatelessWidget {
                               padding: const EdgeInsets.fromLTRB(10, 8, 8, 9),
                               child: Row(
                                 children: [
-                                  CrossfadeArtwork(
-                                    song: song,
-                                    size: 50,
-                                    borderRadius: 12,
+                                  VinylDiscFrame(
+                                    size: 52,
+                                    showSpindle: false,
+                                    outerGlow: false,
+                                    child: SizedBox.square(
+                                      dimension: 40,
+                                      child: CrossfadeArtwork(
+                                        song: song,
+                                        size: 40,
+                                        borderRadius: 20,
+                                      ),
+                                    ),
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
@@ -204,11 +213,12 @@ class MiniPlayer extends StatelessWidget {
                                                 color: inverseInk,
                                               ),
                                             )
-                                          : Icon(
+                                          : AppIcon(
                                               player.isPlaying
                                                   ? Icons.pause_rounded
                                                   : Icons.play_arrow_rounded,
                                               size: 22,
+                                              color: inverseInk,
                                             ),
                                     ),
                                   ),
@@ -259,7 +269,7 @@ class MiniPlayer extends StatelessWidget {
                                       child: LinearProgressIndicator(
                                         minHeight: 2,
                                         value: progress,
-                                        color: colorScheme.onSurface,
+                                        color: UdPalette.primary,
                                         backgroundColor:
                                             colorScheme.outlineVariant,
                                       ),

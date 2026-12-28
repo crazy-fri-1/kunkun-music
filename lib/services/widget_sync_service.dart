@@ -58,7 +58,7 @@ class WidgetSyncService {
 
   void start() {
     // 仅 MainActivity 注册该通道。其他平台不订阅状态，不定时取封面。
-    if (_started || kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+    if (_started || defaultTargetPlatform != TargetPlatform.android) {
       return;
     }
     _started = true;

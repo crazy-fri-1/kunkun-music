@@ -11,7 +11,7 @@ class DeviceInfoService {
   static const MethodChannel _channel = MethodChannel('kgka_music_hl/device');
 
   static bool get isSupportedPlatform {
-    return !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    return defaultTargetPlatform == TargetPlatform.android;
   }
 
   static int? _cachedAndroidSdkInt;

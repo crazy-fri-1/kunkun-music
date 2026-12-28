@@ -13,7 +13,7 @@ class BluetoothLyricsService {
   static const _channel = MethodChannel('kgka_music_hl/bluetooth_lyrics');
 
   static bool get isSupportedPlatform {
-    return !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    return defaultTargetPlatform == TargetPlatform.android;
   }
 
   /// 发送「歌曲/歌词变化」广播。

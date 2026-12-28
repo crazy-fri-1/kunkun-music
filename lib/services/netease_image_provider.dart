@@ -56,11 +56,6 @@ class NeteaseImageProvider extends ImageProvider<NeteaseImageProvider> {
     NeteaseImageProvider key,
     ImageDecoderCallback decode,
   ) {
-    if (kIsWeb) {
-      // 浏览器自行管理 User-Agent 和 Referer。
-      final image = NetworkImage(key.url, scale: key.scale);
-      return image.loadImage(image, decode);
-    }
     return MultiFrameImageStreamCompleter(
       codec: _loadAsync(key, decode),
       scale: key.scale,

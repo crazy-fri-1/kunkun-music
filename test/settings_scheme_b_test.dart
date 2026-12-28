@@ -116,6 +116,8 @@ void main() {
         '缓存管理',
         'API 服务器地址',
         '运行日志与诊断',
+        '检查更新',
+        '关于',
       ];
 
       for (final title in expectedTitles) {
@@ -132,8 +134,7 @@ void main() {
         expect(tester.takeException(), isNull, reason: '布局异常：$title');
       }
 
-      // 「关于」已剔除，不应重新出现。
-      expect(find.text('关于'), findsNothing);
+      // 「检查更新」与「关于」已恢复，在上方 expectedTitles 中统一断言。
 
       // 退出登录仍走原确认弹窗。
       await tester.scrollUntilVisible(

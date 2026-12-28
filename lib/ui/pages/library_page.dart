@@ -1,8 +1,7 @@
-import 'dart:math' show Random;
+import 'dart:math' show Random, pi;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../design_tokens.dart';
 
@@ -17,6 +16,7 @@ import '../widgets/artwork.dart';
 import '../widgets/state_selector.dart';
 import '../widgets/toast.dart';
 import '../widgets/import_playlist_sheet.dart';
+import '../widgets/ud_icon.dart';
 import 'cloud_drive_page.dart';
 import 'downloaded_songs_page.dart';
 import 'playback_history_page.dart';
@@ -30,13 +30,6 @@ import '../../core/pinyin_utils.dart';
 
 /// 歌单排序模式。
 enum _PlaylistSortMode { defaultOrder, byName, bySongCount }
-
-const _headerIconButtonStyle = ButtonStyle(
-  minimumSize: WidgetStatePropertyAll(Size(38, 38)),
-  maximumSize: WidgetStatePropertyAll(Size(38, 38)),
-  padding: WidgetStatePropertyAll(EdgeInsets.zero),
-  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-);
 
 class LibraryPage extends StatefulWidget {
   const LibraryPage({
@@ -61,11 +54,10 @@ class LibraryPage extends StatefulWidget {
 }
 
 class _LibraryPageState extends State<LibraryPage> {
-  // 折叠状态管理（改 tab 为折叠）
-  bool _expandedCreated = true;
-  bool _expandedCollected = true;
-  bool _expandedAlbums = false;
-  bool _expandedCloud = true;
+  // 歌单 Tab 切换与展开状态（0 自建歌单 / 1 收藏歌单 / 2 收藏的专辑）
+  int _selectedPlaylistTab = 0;
+  bool _showAllPlaylists = false;
+  // 歌单固定使用「错落斜排」展示
 
   // 歌单排序模式
   _PlaylistSortMode _sortMode = _PlaylistSortMode.defaultOrder;
@@ -84,6 +76,7 @@ class _LibraryPageState extends State<LibraryPage> {
 
   // 「最近」卡片探出的封面：取播放历史第一首歌，由历史落盘/清空事件驱动刷新。
   String? _recentCoverUrl;
+  int _recentCount = 0;
 
   @override
   void initState() {
@@ -112,10 +105,16 @@ class _LibraryPageState extends State<LibraryPage> {
 
   Future<void> _loadRecentCover() async {
     try {
-      final history = await widget.player.getPlaybackHistory(limit: 1);
+      final history = await widget.player.getPlaybackHistory(limit: 100);
       final url = history.isEmpty ? null : history.first.coverUrl;
-      if (!mounted || url == _recentCoverUrl) return;
-      setState(() => _recentCoverUrl = url);
+      if (!mounted ||
+          (url == _recentCoverUrl && history.length == _recentCount)) {
+        return;
+      }
+      setState(() {
+        _recentCoverUrl = url;
+        _recentCount = history.length;
+      });
     } catch (_) {}
   }
 
@@ -397,312 +396,146 @@ class _LibraryPageState extends State<LibraryPage> {
     );
   }
 
+  Widget _topCircleButton(
+    BuildContext context, {
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Ink(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: UdPalette.cardBg(context),
+              shape: BoxShape.circle,
+              boxShadow: UdPalette.cardShadow(context),
+            ),
+            child: Center(
+              child: AppIcon(icon, size: 24),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tabText(
+    BuildContext context, {
+    required int index,
+    required String label,
+    required int selectedTab,
+  }) {
+    final selected = index == selectedTab;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => setState(() {
+        _selectedPlaylistTab = index;
+        _showAllPlaylists = false;
+        if (_multiSelectMode) _exitMultiSelect();
+      }),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: selected ? 17.5 : 15.5,
+            fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
+            color: selected ? UdPalette.ink(context) : UdPalette.ink3(context),
+            letterSpacing: -.3,
+            height: 1.2,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        SafeArea(
-          bottom: false,
-          child: ListenableSelector<Object>(
-            // downloads / localMusic 仅在快捷卡片内使用（那里各自有局部
-            // 选择器），auth 也仅在资料/歌单/收藏数变化时刷新，避免单曲
-            // 乐观收藏态或下载进度触发整个歌单列表频繁重建。
-            listenable: widget.auth,
-            selector: _authLibrarySignature,
-            builder: (context, _, _) {
-              final colorScheme = Theme.of(context).colorScheme;
-              final created = widget.auth.createdPlaylists;
-              final collected = widget.auth.collectedPlaylists;
-              final albums = widget.auth.collectedAlbums;
-              final sortedCreated = _sortedPlaylists(created);
-              final sortedCollected = _sortedPlaylists(collected);
-              final sortedAlbums = _sortedPlaylists(albums);
+    return SafeArea(
+      bottom: false,
+      child: ListenableSelector<Object>(
+        listenable: widget.auth,
+        selector: _authLibrarySignature,
+        builder: (context, _, _) {
+          final created = widget.auth.createdPlaylists;
+          final collected = widget.auth.collectedPlaylists;
+          final albums = widget.auth.collectedAlbums;
+          final sortedCreated = _sortedPlaylists(created);
+          final sortedCollected = _sortedPlaylists(collected);
+          final sortedAlbums = _sortedPlaylists(albums);
+          final hasAlbumTab = albums.isNotEmpty;
+          final selectedTab = (_selectedPlaylistTab == 2 && !hasAlbumTab)
+              ? 0
+              : _selectedPlaylistTab;
 
-              final scrollView = CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  // 1. 顶部 Header（方案 B：大标题 + 无底托线性操作图标）
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 6, 10, 0),
-                      child: SizedBox(
-                        height: 48,
-                        child: Row(
-                          children: [
-                            Expanded(
+          final List<PlaylistSummary> rawActiveList = switch (selectedTab) {
+            1 => sortedCollected,
+            2 => sortedAlbums,
+            _ => sortedCreated,
+          };
+          // 「我喜欢」始终置顶展示（仅调整显示顺序，不改控制器与持久化排序）。
+          final List<PlaylistSummary> activeList = [
+            ...rawActiveList.where((p) => p.isLikedPlaylist),
+            ...rawActiveList.where((p) => !p.isLikedPlaylist),
+          ];
+          final activeSection = switch (selectedTab) {
+            1 => 'collected',
+            2 => 'albums',
+            _ => 'created',
+          };
+          final isMultiSelectHere =
+              _multiSelectMode && _selectedSection == activeSection;
+          final activeSelectedCount = activeList
+              .where(
+                (p) =>
+                    !p.isLikedPlaylist &&
+                    _selectedPlaylistKeys.contains(_playlistKey(p)),
+              )
+              .length;
+
+          final scrollView = CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              // 1. 顶部诗意标题 + 右上简洁白圆功能钮
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 8, 18, 0),
+                  child: SizedBox(
+                    height: 52,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
                               child: Text(
-                                '我的',
-                                style: Theme.of(context).textTheme.headlineSmall
-                                    ?.copyWith(
-                                      fontSize: 25,
-                                      fontWeight: FontWeight.w700,
-                                      color: colorScheme.onSurface,
-                                      letterSpacing: -0.5,
-                                      height: 1.2,
-                                    ),
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: '创建歌单',
-                              onPressed: _showCreatePlaylistDialog,
-                              style: _headerIconButtonStyle,
-                              icon: const Icon(LucideIcons.plus, size: 22),
-                            ),
-                            IconButton(
-                              tooltip: '导入 QQ / 网易云歌单',
-                              onPressed: () => showImportPlaylistSheet(
-                                context: context,
-                                api: widget.api,
-                                auth: widget.auth,
-                              ),
-                              style: _headerIconButtonStyle,
-                              icon: const Icon(LucideIcons.listPlus, size: 21),
-                            ),
-                            IconButton(
-                              tooltip: '播放统计',
-                              onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      PlaybackStatsPage(player: widget.player),
+                                'mine',
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontSize: 29,
+                                  fontWeight: FontWeight.w900,
+                                  color: UdPalette.ink(context),
+                                  letterSpacing: -.6,
+                                  height: 1.1,
                                 ),
                               ),
-                              style: _headerIconButtonStyle,
-                              icon: const Icon(LucideIcons.barChart2, size: 21),
-                            ),
-                            if (!(_isLandscape(context) &&
-                                widget.theme.carModeEnabled))
-                              IconButton(
-                                tooltip: '设置',
-                                onPressed: _openSettings,
-                                style: _headerIconButtonStyle,
-                                icon: const Icon(
-                                  LucideIcons.settings,
-                                  size: 21,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // 2. 用户资料头部（同款用户区域）
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                      child: _UserProfileHeader(
-                        auth: widget.auth,
-                        onOpenVip: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                VipInfoPage(api: widget.api, auth: widget.auth),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // 3. 同款 2x2 核心功能卡片网格（我喜欢、最近播放、本地音乐、已下载）
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 18, 10, 0),
-                      child: _LibraryQuickGrid(
-                        auth: widget.auth,
-                        downloads: widget.downloads,
-                        localMusic: widget.localMusic,
-                        recentCoverUrl: _recentCoverUrl,
-                        onOpenLiked: widget.auth.likedPlaylist == null
-                            ? null
-                            : () => _openPlaylist(widget.auth.likedPlaylist!),
-                        onOpenRecent: () async {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => PlaybackHistoryPage(
-                                api: widget.api,
-                                auth: widget.auth,
-                                player: widget.player,
-                              ),
-                            ),
-                          );
-                          _loadRecentCover();
-                        },
-                        onOpenLocal: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => LocalSongsPage(
-                              player: widget.player,
-                              localMusic: widget.localMusic,
-                              auth: widget.auth,
                             ),
                           ),
                         ),
-                        onOpenDownloads: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => DownloadedSongsPage(
-                              api: widget.api,
-                              auth: widget.auth,
-                              player: widget.player,
-                              downloads: widget.downloads,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
-
-                  // 4. 折叠分组 1：我创建的歌单
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: _CollapsibleSection(
-                        title: '我创建的歌单',
-                        count: created.length,
-                        isExpanded: _expandedCreated,
-                        onToggle: () => setState(
-                          () => _expandedCreated = !_expandedCreated,
-                        ),
-                        trailingActions: [
-                          IconButton(
-                            icon: const Icon(LucideIcons.plus, size: 19),
-                            color: colorScheme.onSurfaceVariant,
-                            visualDensity: VisualDensity.compact,
-                            constraints: const BoxConstraints.tightFor(
-                              width: 34,
-                              height: 34,
-                            ),
-                            tooltip: '新建歌单',
-                            onPressed: _multiSelectMode || _deletingPlaylists
-                                ? null
-                                : _showCreatePlaylistDialog,
-                          ),
-                          if (created.isNotEmpty)
-                            IconButton(
-                              icon: const Icon(
-                                LucideIcons.arrowUpDown,
-                                size: 18,
-                              ),
-                              color: colorScheme.onSurfaceVariant,
-                              visualDensity: VisualDensity.compact,
-                              constraints: const BoxConstraints.tightFor(
-                                width: 34,
-                                height: 34,
-                              ),
-                              tooltip: _sortModeLabel,
-                              onPressed: _multiSelectMode || _deletingPlaylists
-                                  ? null
-                                  : () => _showSortSheet(context),
-                            ),
-                        ],
-                        child: _multiSelectMode && _selectedSection == 'created'
-                            ? Builder(
-                                builder: (context) {
-                                  final activeSelectedCount = sortedCreated
-                                      .where(
-                                        (p) =>
-                                            !p.isLikedPlaylist &&
-                                            _selectedPlaylistKeys.contains(
-                                              _playlistKey(p),
-                                            ),
-                                      )
-                                      .length;
-                                  return Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      _MultiSelectBar(
-                                        selectedCount: activeSelectedCount,
-                                        deleting: _deletingPlaylists,
-                                        onCancel: _exitMultiSelect,
-                                        onDelete: () =>
-                                            _deleteSelected(sortedCreated),
-                                      ),
-                                      _PlaylistGroup(
-                                        playlists: sortedCreated,
-                                        multiSelectMode: true,
-                                        selectedKeys: _selectedPlaylistKeys,
-                                        keyFor: _playlistKey,
-                                        onOpen: _openPlaylist,
-                                        onTapInMultiSelect: _toggleSelected,
-                                      ),
-                                    ],
-                                  );
-                                },
-                              )
-                            : (sortedCreated.isEmpty
-                                  ? const _EmptyGroup()
-                                  : _PlaylistGroup(
-                                      playlists: sortedCreated,
-                                      keyFor: _playlistKey,
-                                      onOpen: _openPlaylist,
-                                      onLongPress: (playlist) =>
-                                          _enterMultiSelect(
-                                            'created',
-                                            playlist,
-                                          ),
-                                    )),
-                      ),
-                    ),
-                  ),
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
-
-                  // 5. 折叠分组 2：我收藏的歌单
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: _CollapsibleSection(
-                        title: '我收藏的歌单',
-                        count: collected.length,
-                        isExpanded: _expandedCollected,
-                        onToggle: () => setState(
-                          () => _expandedCollected = !_expandedCollected,
-                        ),
-                        child: sortedCollected.isEmpty
-                            ? const _EmptyGroup()
-                            : _PlaylistGroup(
-                                playlists: sortedCollected,
-                                onOpen: _openPlaylist,
-                              ),
-                      ),
-                    ),
-                  ),
-
-                  // 6. 折叠分组 3：收藏的专辑（若有或需要展示）
-                  if (albums.isNotEmpty) ...[
-                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: _CollapsibleSection(
-                          title: '收藏的专辑',
-                          count: albums.length,
-                          isExpanded: _expandedAlbums,
-                          onToggle: () => setState(
-                            () => _expandedAlbums = !_expandedAlbums,
-                          ),
-                          child: sortedAlbums.isEmpty
-                              ? const _EmptyGroup()
-                              : _PlaylistGroup(
-                                  playlists: sortedAlbums,
-                                  onOpen: _openPlaylist,
-                                ),
-                        ),
-                      ),
-                    ),
-                  ],
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
-
-                  // 7. 折叠分组 4：我的云盘（独立放到最下面）
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: _CollapsibleSection(
-                        title: '我的云盘',
-                        isExpanded: _expandedCloud,
-                        onToggle: () =>
-                            setState(() => _expandedCloud = !_expandedCloud),
-                        child: _CloudDriveSectionItem(
+                        const SizedBox(width: 10),
+                        _topCircleButton(
+                          context,
+                          tooltip: '我的云盘',
+                          icon: Icons.cloud_outlined,
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => CloudDrivePage(
@@ -713,33 +546,326 @@ class _LibraryPageState extends State<LibraryPage> {
                             ),
                           ),
                         ),
+                        const SizedBox(width: 8),
+                        _topCircleButton(
+                          context,
+                          tooltip: '导入 QQ / 网易云歌单',
+                          icon: Icons.download_rounded,
+                          onTap: () => showImportPlaylistSheet(
+                            context: context,
+                            api: widget.api,
+                            auth: widget.auth,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        _topCircleButton(
+                          context,
+                          tooltip: '播放统计',
+                          icon: Icons.bar_chart_rounded,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  PlaybackStatsPage(player: widget.player),
+                            ),
+                          ),
+                        ),
+                        if (!(_isLandscape(context) &&
+                            widget.theme.carModeEnabled)) ...[
+                          const SizedBox(width: 8),
+                          _topCircleButton(
+                            context,
+                            tooltip: '设置',
+                            icon: Icons.settings_outlined,
+                            onTap: _openSettings,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // 2. 资料卡：本地圆头像 + 昵称 + VIP 银标 + 浅黄会员条
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                  child: _UserProfileHeader(
+                    auth: widget.auth,
+                    onOpenVip: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            VipInfoPage(api: widget.api, auth: widget.auth),
                       ),
                     ),
                   ),
+                ),
+              ),
 
-                  // 底部安全留白，避免内容被悬浮黑胶底栏遮挡
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppLayout.mobileChromeHeight + 14),
+              // 3. 喜欢 / 最近双白卡 + 本地/已下载紧凑入口
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: _LibraryQuickGrid(
+                    auth: widget.auth,
+                    downloads: widget.downloads,
+                    localMusic: widget.localMusic,
+                    recentCoverUrl: _recentCoverUrl,
+                    recentCount: _recentCount,
+                    onOpenLiked: widget.auth.likedPlaylist == null
+                        ? null
+                        : () => _openPlaylist(widget.auth.likedPlaylist!),
+                    onOpenRecent: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => PlaybackHistoryPage(
+                            api: widget.api,
+                            auth: widget.auth,
+                            player: widget.player,
+                          ),
+                        ),
+                      );
+                      _loadRecentCover();
+                    },
+                    onOpenLocal: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => LocalSongsPage(
+                          player: widget.player,
+                          localMusic: widget.localMusic,
+                          auth: widget.auth,
+                        ),
+                      ),
+                    ),
+                    onOpenDownloads: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => DownloadedSongsPage(
+                          api: widget.api,
+                          auth: widget.auth,
+                          player: widget.player,
+                          downloads: widget.downloads,
+                        ),
+                      ),
+                    ),
                   ),
-                ],
-              );
-              return RefreshIndicator(
-                onRefresh: widget.auth.refreshLibrary,
-                child: scrollView,
-              );
-            },
-          ),
-        ),
-      ],
+                ),
+              ),
+
+              // 4. 歌单 Tab 切换 + 新建/排序按钮（固定错落斜排）
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 22, 12, 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _tabText(
+                                context,
+                                index: 0,
+                                label: '自建歌单 ${created.length}',
+                                selectedTab: selectedTab,
+                              ),
+                              const SizedBox(width: 14),
+                              _tabText(
+                                context,
+                                index: 1,
+                                label: '收藏歌单 ${collected.length}',
+                                selectedTab: selectedTab,
+                              ),
+                              if (hasAlbumTab) ...[
+                                const SizedBox(width: 14),
+                                _tabText(
+                                  context,
+                                  index: 2,
+                                  label: '专辑 ${albums.length}',
+                                  selectedTab: selectedTab,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                          width: 34,
+                          height: 34,
+                        ),
+                        tooltip: '新建歌单',
+                        onPressed: _multiSelectMode || _deletingPlaylists
+                            ? null
+                            : _showCreatePlaylistDialog,
+                        icon: Icon(
+                          Icons.add_circle_outline_rounded,
+                          size: 24,
+                          color: UdPalette.ink2(context),
+                        ),
+                      ),
+                      IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                          width: 34,
+                          height: 34,
+                        ),
+                        tooltip: _sortModeLabel,
+                        onPressed: _multiSelectMode || _deletingPlaylists
+                            ? null
+                            : () => _showSortSheet(context),
+                        icon: Icon(
+                          Icons.sort_rounded,
+                          size: 22,
+                          color: UdPalette.ink2(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // 5. 当前 Tab 歌单列表（默认前 3 条 + 展开全部/收起歌单）
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (isMultiSelectHere)
+                        _MultiSelectBar(
+                          selectedCount: activeSelectedCount,
+                          deleting: _deletingPlaylists,
+                          onCancel: _exitMultiSelect,
+                          onDelete: () => _deleteSelected(activeList),
+                        ),
+                      if (activeList.isEmpty && !isMultiSelectHere)
+                        const _EmptyGroup()
+                      else
+                        _PlaylistGroup(
+                          playlists: (_showAllPlaylists || isMultiSelectHere)
+                              ? activeList
+                              : activeList.take(3).toList(),
+                          multiSelectMode: isMultiSelectHere,
+                          selectedKeys: _selectedPlaylistKeys,
+                          keyFor: _playlistKey,
+                          onOpen: _openPlaylist,
+                          staggered: true,
+                          onLongPress: selectedTab == 0
+                              ? (playlist) =>
+                                    _enterMultiSelect('created', playlist)
+                              : null,
+                          onTapInMultiSelect: _toggleSelected,
+                        ),
+                      if (!isMultiSelectHere) ...[
+                        if (_showAllPlaylists && selectedTab == 0)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: InkWell(
+                              onTap: _deletingPlaylists
+                                  ? null
+                                  : _showCreatePlaylistDialog,
+                              borderRadius: BorderRadius.circular(999),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 8,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 48,
+                                      height: 48,
+                                      decoration: BoxDecoration(
+                                        color: UdPalette.ink3(
+                                          context,
+                                        ).withValues(alpha: .12),
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      child: Icon(
+                                        Icons.add_rounded,
+                                        size: 26,
+                                        color: UdPalette.ink2(context),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Text(
+                                      '新建歌单',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                        color: UdPalette.ink(context),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (activeList.length > 3 || _showAllPlaylists)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Center(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(999),
+                                  boxShadow: UdPalette.cardShadow(context),
+                                ),
+                                child: Material(
+                                  color: UdPalette.cardBg(context),
+                                  borderRadius: BorderRadius.circular(999),
+                                  child: InkWell(
+                                    onTap: () => setState(
+                                      () => _showAllPlaylists =
+                                          !_showAllPlaylists,
+                                    ),
+                                    borderRadius: BorderRadius.circular(999),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24,
+                                        vertical: 10,
+                                      ),
+                                      child: Text(
+                                        _showAllPlaylists ? '收起歌单' : '展开全部',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: UdPalette.ink2(context),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+
+              // 底部安全留白，避免内容被分离式悬浮底栏遮挡
+              const SliverToBoxAdapter(
+                child: SizedBox(height: AppLayout.mobileChromeHeight + 14),
+              ),
+            ],
+          );
+          return RefreshIndicator(
+            onRefresh: widget.auth.refreshLibrary,
+            child: scrollView,
+          );
+        },
+      ),
     );
   }
 }
+
 // --- 1. 用户资料头部 (User Profile Header) ---
 
 class _UserProfileHeader extends StatelessWidget {
   const _UserProfileHeader({required this.auth, this.onOpenVip});
 
-  // 每次冷启动 App 随机抽一张内置默认头像，本次运行期间保持不变
+  // 每次冷启动 App 随机抽一张内置默认头像，本次运行期间保持不变（纯本地头像，不请求网络头像）
   static final String _defaultAvatarAsset =
       'lib/assets/default_avatars/avatar_${(Random().nextInt(12) + 1).toString().padLeft(2, '0')}.jpg';
 
@@ -748,162 +874,190 @@ class _UserProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
     final profile = auth.profile;
-    final hasAvatar =
-        profile?.avatarUrl != null && profile!.avatarUrl!.isNotEmpty;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isVip = auth.vipInfo?.hasActiveVip == true;
 
-    final avatarFallback = Image.asset(
-      _defaultAvatarAsset,
-      width: 66,
-      height: 66,
-      fit: BoxFit.cover,
-    );
-
-    final pillBg = isDark ? const Color(0xFF332915) : const Color(0xFFFFF3D6);
-    final pillBorder = isDark
-        ? const Color(0xFF4D3E1E)
-        : const Color(0xFFF5E1B0);
-    final pillFg = isDark ? const Color(0xFFF2D18D) : const Color(0xFFB57A16);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-      child: Row(
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      decoration: BoxDecoration(
+        color: UdPalette.cardBg(context),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: UdPalette.cardShadow(context),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 68,
-            height: 68,
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isDark
-                  ? colorScheme.surfaceContainerHighest
-                  : Colors.white,
-              border: Border.all(
-                color: colorScheme.outlineVariant.withValues(
-                  alpha: isDark ? .35 : .55,
+          Row(
+            children: [
+              ClipOval(
+                child: Image.asset(
+                  _defaultAvatarAsset,
+                  width: 62,
+                  height: 62,
+                  fit: BoxFit.cover,
                 ),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? .25 : .07),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: ClipOval(
-              child: ColoredBox(
-                color: const Color(0xFF74A9E3),
-                child: hasAvatar
-                    ? Image.network(
-                        profile.avatarUrl!,
-                        width: 62,
-                        height: 62,
-                        fit: BoxFit.cover,
-                        cacheWidth: 124,
-                        cacheHeight: 124,
-                        errorBuilder: (_, _, _) => avatarFallback,
-                      )
-                    : avatarFallback,
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  profile?.nickname ?? '坤坤动听用户',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 20,
-                    color: colorScheme.onSurface,
-                    letterSpacing: -0.2,
-                    height: 1.25,
-                  ),
-                ),
-                if (auth.isLoggedIn) ...[
-                  const SizedBox(height: 8),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onOpenVip,
-                    child: Container(
-                      constraints: const BoxConstraints(maxWidth: 230),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      profile?.nickname ?? '坤坤动听用户',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 20,
+                        color: UdPalette.ink(context),
+                        letterSpacing: -0.3,
+                        height: 1.25,
                       ),
-                      decoration: BoxDecoration(
-                        color: pillBg,
-                        border: Border.all(color: pillBorder),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(LucideIcons.crown, size: 12, color: pillFg),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              auth.vipInfo?.hasActiveVip == true
-                                  ? '${auth.vipInfo!.displayLabel}${auth.vipInfo!.primaryEndTime != null ? ' · ${auth.vipInfo!.primaryEndTime!.split(' ').first}到期' : ''}'
-                                  : '每日VIP福利',
+                    ),
+                    const SizedBox(height: 8),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onOpenVip,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: isVip
+                                ? const [Color(0xFFBFC5D6), Color(0xFF9EA6BE)]
+                                : const [Color(0xFFD8DCE6), Color(0xFFBCC2D1)],
+                          ),
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.bolt_rounded,
+                              size: 12,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              isVip ? auth.vipInfo!.displayLabel : 'VIP',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: pillFg,
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
                                 height: 1.15,
                               ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (auth.isLoggedIn)
+                Tooltip(
+                  message: '同步个人信息',
+                  child: Material(
+                    color: UdPalette.udSoftBg(context),
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: auth.isLoading ? null : auth.refreshUserInfo,
+                      child: SizedBox.square(
+                        dimension: 36,
+                        child: Center(
+                          child: auth.isLoading
+                              ? const SizedBox.square(
+                                  dimension: 15,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: UdPalette.primary,
+                                  ),
+                                )
+                              : Icon(
+                                  Icons.refresh_rounded,
+                                  size: 19,
+                                  color: UdPalette.ink2(context),
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Material(
+            color: isDark ? const Color(0xFF3B341F) : const Color(0xFFFBF4D8),
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onOpenVip,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 23,
+                      color: isDark
+                          ? const Color(0xFFE0C175)
+                          : const Color(0xFFC4A043),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '会员中心',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: isDark
+                                  ? const Color(0xFFE4C77B)
+                                  : const Color(0xFFB38B2A),
+                              height: 1.2,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            isVip ? auth.vipInfo!.displayLabel : '会员畅享千万好歌',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              color: isDark
+                                  ? const Color(0xFFB9A268)
+                                  : const Color(0xFFC2A767),
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ],
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
-          if (auth.isLoggedIn)
-            IconButton(
-              tooltip: '同步个人信息',
-              onPressed: auth.isLoading ? null : auth.refreshUserInfo,
-              style: IconButton.styleFrom(
-                backgroundColor: colorScheme.onSurface.withValues(
-                  alpha: isDark ? .07 : .045,
-                ),
-                foregroundColor: colorScheme.onSurfaceVariant,
-                fixedSize: const Size(36, 36),
-                minimumSize: const Size(36, 36),
-                padding: EdgeInsets.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              icon: auth.isLoading
-                  ? SizedBox.square(
-                      dimension: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: colorScheme.primary,
-                      ),
-                    )
-                  : const Icon(LucideIcons.refreshCw, size: 17),
-            ),
         ],
       ),
     );
   }
 }
 
-// --- 2. 同款 2x2 核心功能卡片网格 (2x2 Quick Grid) ---
+// --- 2. 喜欢 / 最近 双白卡与紧凑入口 ---
 
 class _LibraryQuickGrid extends StatelessWidget {
   const _LibraryQuickGrid({
@@ -911,6 +1065,7 @@ class _LibraryQuickGrid extends StatelessWidget {
     required this.downloads,
     required this.localMusic,
     required this.recentCoverUrl,
+    required this.recentCount,
     required this.onOpenLiked,
     required this.onOpenRecent,
     required this.onOpenLocal,
@@ -921,6 +1076,7 @@ class _LibraryQuickGrid extends StatelessWidget {
   final DownloadController downloads;
   final LocalMusicController localMusic;
   final String? recentCoverUrl;
+  final int recentCount;
   final VoidCallback? onOpenLiked;
   final VoidCallback onOpenRecent;
   final VoidCallback onOpenLocal;
@@ -928,351 +1084,228 @@ class _LibraryQuickGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: _QuickHubTile(
-            icon: LucideIcons.heart,
-            title: '收藏',
-            subtitle: '${auth.likedCount} 首',
-            coverUrl: auth.likedPlaylist?.coverUrl,
-            accent: const Color(0xFFF43F5E),
-            onTap: onOpenLiked,
-          ),
-        ),
-        Expanded(
-          child: _QuickHubTile(
-            icon: LucideIcons.history,
-            title: '最近',
-            subtitle: '播放历史',
-            coverUrl: recentCoverUrl,
-            accent: const Color(0xFF2B6DE5),
-            onTap: onOpenRecent,
-          ),
-        ),
-        if (!kIsWeb) ...[
-          Expanded(
-            child: ListenableSelector<({int count, String? coverUrl})>(
-              listenable: localMusic,
-              selector: () => (
-                count: localMusic.songs.length,
-                coverUrl: localMusic.songs.isEmpty
-                    ? null
-                    : localMusic.songs.first.coverUrl,
-              ),
-              builder: (context, summary, _) => _QuickHubTile(
-                icon: LucideIcons.smartphone,
-                title: '本地',
-                subtitle: '${summary.count} 首',
-                coverUrl: summary.coverUrl,
-                accent: const Color(0xFF0D9488),
-                onTap: onOpenLocal,
-              ),
-            ),
-          ),
-          Expanded(
-            child: ListenableSelector<({int count, String? coverUrl})>(
-              listenable: downloads,
-              selector: () {
-                var count = 0;
-                String? firstCover;
-                for (final entry in downloads.downloadEntries) {
-                  if (entry.status == DownloadStatus.downloaded) {
-                    if (count == 0) firstCover = entry.song.coverUrl;
-                    count++;
-                  }
-                }
-                return (count: count, coverUrl: firstCover);
-              },
-              builder: (context, summary, _) => _QuickHubTile(
-                icon: LucideIcons.download,
-                title: '已下载',
-                subtitle: '${summary.count} 首',
-                coverUrl: summary.coverUrl,
-                accent: const Color(0xFF4F6BF6),
-                onTap: onOpenDownloads,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _QuickHubTile extends StatefulWidget {
-  const _QuickHubTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.accent,
-    required this.onTap,
-    this.coverUrl,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color accent;
-  final String? coverUrl;
-  final VoidCallback? onTap;
-
-  @override
-  State<_QuickHubTile> createState() => _QuickHubTileState();
-}
-
-class _QuickHubTileState extends State<_QuickHubTile> {
-  bool _isPressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final coverUrl = widget.coverUrl;
-    final hasCover = coverUrl != null && coverUrl.isNotEmpty;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: (_) => setState(() => _isPressed = true),
-      onTapUp: (_) => setState(() => _isPressed = false),
-      onTapCancel: () => setState(() => _isPressed = false),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _isPressed ? 0.94 : 1.0,
-        duration: const Duration(milliseconds: 140),
-        curve: AppMotion.ease,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        Row(
           children: [
-            SizedBox(
-              width: 44,
-              height: 38,
-              child: Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(widget.icon, color: widget.accent, size: 28),
-                  if (hasCover)
-                    Positioned(
-                      right: -1,
-                      bottom: -1,
-                      child: Container(
-                        padding: const EdgeInsets.all(1.5),
-                        decoration: BoxDecoration(
-                          color: colorScheme.surface,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Artwork(
-                          url: coverUrl,
-                          size: 18,
-                          borderRadius: 4.5,
-                          icon: widget.icon,
-                        ),
-                      ),
-                    ),
-                ],
+            Expanded(
+              child: _QuickStatCard(
+                label: '喜欢',
+                countText: '${auth.likedCount}',
+                coverUrl: auth.likedPlaylist?.coverUrl,
+                fallbackIcon: Icons.favorite_rounded,
+                onTap: onOpenLiked,
               ),
             ),
-            const SizedBox(height: 9),
-            Text(
-              widget.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w500,
-                fontSize: 13.5,
-                color: colorScheme.onSurface,
-                height: 1.1,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              widget.subtitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontSize: 11.5,
-                color: colorScheme.onSurfaceVariant,
-                height: 1.1,
+            const SizedBox(width: 12),
+            Expanded(
+              child: _QuickStatCard(
+                label: '最近',
+                countText: '$recentCount',
+                coverUrl: recentCoverUrl,
+                fallbackIcon: Icons.schedule_rounded,
+                onTap: onOpenRecent,
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-// --- 3. 折叠分组组件 (Collapsible Section) ---
-
-class _CollapsibleSection extends StatelessWidget {
-  const _CollapsibleSection({
-    required this.title,
-    this.count,
-    required this.isExpanded,
-    required this.onToggle,
-    required this.child,
-    this.trailingActions,
-  });
-
-  final String title;
-  final int? count;
-  final bool isExpanded;
-  final VoidCallback onToggle;
-  final Widget child;
-  final List<Widget>? trailingActions;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        InkWell(
-          onTap: onToggle,
-          borderRadius: BorderRadius.circular(10),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16.5,
-                            height: 1.2,
-                          ),
-                        ),
-                      ),
-                      if (count != null) ...[
-                        const SizedBox(width: 6),
-                        Text(
-                          '($count)',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(width: 4),
-                      AnimatedRotation(
-                        turns: isExpanded ? 0.0 : -0.25,
-                        duration: const Duration(milliseconds: 200),
-                        curve: Curves.easeOutCubic,
-                        child: Icon(
-                          LucideIcons.chevronDown,
-                          size: 16,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+        if (!kIsWeb) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _MiniHubChip(
+                  tooltip: '本地音乐',
+                  icon: Icons.phone_iphone_rounded,
+                  label: '本地',
+                  onTap: onOpenLocal,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: ListenableSelector<({int count, String? coverUrl})>(
+                  listenable: downloads,
+                  selector: () {
+                    var count = 0;
+                    String? firstCover;
+                    for (final entry in downloads.downloadEntries) {
+                      if (entry.status == DownloadStatus.downloaded) {
+                        if (count == 0) firstCover = entry.song.coverUrl;
+                        count++;
+                      }
+                    }
+                    return (count: count, coverUrl: firstCover);
+                  },
+                  builder: (context, summary, _) => _MiniHubChip(
+                    tooltip: '已下载',
+                    coverUrl: summary.coverUrl,
+                    icon: Icons.download_rounded,
+                    label: '${summary.count} 首',
+                    onTap: onOpenDownloads,
                   ),
                 ),
-                ...?trailingActions,
-              ],
-            ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 7),
-        AnimatedCrossFade(
-          firstChild: child,
-          secondChild: const SizedBox.shrink(),
-          crossFadeState: isExpanded
-              ? CrossFadeState.showFirst
-              : CrossFadeState.showSecond,
-          duration: const Duration(milliseconds: 220),
-          sizeCurve: Curves.easeOutCubic,
-        ),
+        ],
       ],
     );
   }
 }
 
-// --- 4. 云盘独立列表项组件 (Cloud Drive Section Item) ---
+class _QuickStatCard extends StatelessWidget {
+  const _QuickStatCard({
+    required this.label,
+    required this.countText,
+    required this.coverUrl,
+    required this.fallbackIcon,
+    required this.onTap,
+  });
 
-class _CloudDriveSectionItem extends StatelessWidget {
-  const _CloudDriveSectionItem({required this.onTap});
-
-  final VoidCallback onTap;
+  final String label;
+  final String countText;
+  final String? coverUrl;
+  final IconData fallbackIcon;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final url = coverUrl;
+    final hasCover = url != null && url.isNotEmpty;
+    final radius = BorderRadius.circular(24);
 
-    final isDark = theme.brightness == Brightness.dark;
-    final radius = BorderRadius.circular(16);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? .2 : .04),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: UdPalette.cardShadow(context),
       ),
       child: Material(
-        color: isDark ? const Color(0xFF181B23) : Colors.white,
+        color: UdPalette.cardBg(context),
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                const SizedBox(
-                  width: 50,
-                  child: Center(
-                    child: Icon(
-                      LucideIcons.cloud,
-                      color: Color(0xFF2B6DE5),
-                      size: 26,
+          borderRadius: radius,
+          child: SizedBox(
+            height: 76,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                children: [
+                  hasCover
+                      ? Artwork(url: url, size: 48, borderRadius: 12)
+                      : Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: UdPalette.lilacSoft(context),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Center(
+                            child: AppIcon(
+                              fallbackIcon,
+                              size: 23,
+                              vars: fallbackIcon == Icons.favorite_rounded
+                                  ? {'--h-c': UdPalette.udPrimary(context)}
+                                  : const {},
+                            ),
+                          ),
+                        ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              label,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: UdPalette.ink(context),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              countText,
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                                color: UdPalette.ink2(context),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '云盘音乐',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w500,
-                          fontSize: 15,
-                        ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniHubChip extends StatelessWidget {
+  const _MiniHubChip({
+    required this.tooltip,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.coverUrl,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final String? coverUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = coverUrl;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: UdPalette.cardBg(context),
+        borderRadius: BorderRadius.circular(999),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(999),
+          child: SizedBox(
+            height: 40,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (url != null && url.isNotEmpty)
+                    Artwork(url: url, size: 24, borderRadius: 6)
+                  else
+                    Icon(icon, size: 16, color: UdPalette.ink2(context)),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: UdPalette.ink2(context),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '随时随地，同步云端音乐资产',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 12,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-                Icon(
-                  LucideIcons.chevronRight,
-                  size: 18,
-                  color: colorScheme.outlineVariant,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -1418,6 +1451,7 @@ class _PlaylistGroup extends StatelessWidget {
     this.keyFor,
     this.onLongPress,
     this.onTapInMultiSelect,
+    this.staggered = true,
   });
 
   final List<PlaylistSummary> playlists;
@@ -1427,6 +1461,7 @@ class _PlaylistGroup extends StatelessWidget {
   final String Function(PlaylistSummary)? keyFor;
   final void Function(PlaylistSummary playlist)? onLongPress;
   final void Function(PlaylistSummary playlist)? onTapInMultiSelect;
+  final bool staggered;
 
   bool _isSelected(PlaylistSummary playlist) {
     if (!multiSelectMode || playlist.isLikedPlaylist) return false;
@@ -1435,21 +1470,14 @@ class _PlaylistGroup extends StatelessWidget {
   }
 
   Widget _card(BuildContext context, Widget child) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final radius = BorderRadius.circular(16);
+    final radius = BorderRadius.circular(22);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? .2 : .04),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: UdPalette.cardShadow(context),
       ),
       child: Material(
-        color: isDark ? const Color(0xFF181B23) : Colors.white,
+        color: UdPalette.cardBg(context),
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: child,
@@ -1459,7 +1487,6 @@ class _PlaylistGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final size = MediaQuery.sizeOf(context);
     final isWide = size.width >= 720;
     final isUltraWide = size.width >= 1200;
@@ -1495,34 +1522,27 @@ class _PlaylistGroup extends StatelessWidget {
       );
     }
 
-    return _card(
-      context,
-      Column(
-        children: [
-          for (var i = 0; i < playlists.length; i++) ...[
-            _PlaylistRow(
-              playlist: playlists[i],
-              selected: _isSelected(playlists[i]),
-              multiSelectMode: multiSelectMode,
-              onTap: multiSelectMode
-                  ? () => onTapInMultiSelect?.call(playlists[i])
-                  : () => onOpen(playlists[i]),
-              onLongPress: onLongPress == null
-                  ? null
-                  : () => onLongPress!(playlists[i]),
-            ),
-            if (i < playlists.length - 1)
-              Divider(
-                height: 1,
-                indent: 76,
-                endIndent: 14,
-                color: isDark
-                    ? const Color(0xFF252933)
-                    : const Color(0xFFEEF0F5),
-              ),
-          ],
+    final gap = staggered ? 4.0 : 8.0;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < playlists.length; i++) ...[
+          _PlaylistRow(
+            playlist: playlists[i],
+            index: i,
+            staggered: staggered,
+            selected: _isSelected(playlists[i]),
+            multiSelectMode: multiSelectMode,
+            onTap: multiSelectMode
+                ? () => onTapInMultiSelect?.call(playlists[i])
+                : () => onOpen(playlists[i]),
+            onLongPress: onLongPress == null
+                ? null
+                : () => onLongPress!(playlists[i]),
+          ),
+          if (i < playlists.length - 1) SizedBox(height: gap),
         ],
-      ),
+      ],
     );
   }
 }
@@ -1536,6 +1556,8 @@ class _PlaylistRow extends StatelessWidget {
     this.onLongPress,
     this.selected = false,
     this.multiSelectMode = false,
+    this.staggered = false,
+    this.index = 0,
   });
 
   final PlaylistSummary playlist;
@@ -1543,84 +1565,216 @@ class _PlaylistRow extends StatelessWidget {
   final VoidCallback? onLongPress;
   final bool selected;
   final bool multiSelectMode;
+  final bool staggered;
+  final int index;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final selectable = !playlist.isLikedPlaylist;
-    return InkWell(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        child: Row(
-          children: [
-            if (multiSelectMode)
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: !selectable
-                    ? Icon(
-                        LucideIcons.lock,
-                        size: 22,
-                        color: colorScheme.outline.withValues(alpha: .6),
-                      )
-                    : AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 150),
-                        child: selected
-                            ? Icon(
-                                LucideIcons.checkCircle2,
-                                key: const ValueKey('checked'),
-                                size: 25,
-                                color: colorScheme.primary,
-                              )
-                            : Icon(
-                                LucideIcons.circle,
-                                key: const ValueKey('unchecked'),
-                                size: 25,
-                                color: colorScheme.outline,
-                              ),
-                      ),
-              )
-            else
-              Artwork(url: playlist.coverUrl, size: 50, borderRadius: 8),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    playlist.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 15,
-                      height: 1.3,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    playlist.songCount == null
-                        ? (playlist.subtitle ?? '歌单')
-                        : '${playlist.songCount} 首歌',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontSize: 12,
-                      color: colorScheme.onSurfaceVariant,
-                      height: 1.2,
-                    ),
-                  ),
-                ],
+    final isFeatured = playlist.isLikedPlaylist && !multiSelectMode;
+    final isStaggered = staggered && !multiSelectMode;
+    final coverIndent = (!isStaggered || isFeatured)
+        ? 0.0
+        : (index.clamp(0, 3) * 4.0);
+
+    final cover = Container(
+      width: 48,
+      height: 48,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: UdPalette.vinylBody(context),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0x470F1228),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          ClipOval(
+            child: Artwork(url: playlist.coverUrl, size: 42, borderRadius: 21),
+          ),
+          IgnorePointer(
+            child: Container(
+              width: 5,
+              height: 5,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                border: Border.all(color: const Color(0x59000000), width: 1),
               ),
             ),
-            if (!multiSelectMode)
-              Icon(
-                LucideIcons.chevronRight,
-                size: 18,
-                color: colorScheme.outlineVariant,
+          ),
+        ],
+      ),
+    );
+
+    Widget meta = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          playlist.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+            fontSize: 14.5,
+            letterSpacing: -.2,
+            color: UdPalette.ink(context),
+            height: 1.3,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          playlist.songCount == null
+              ? (playlist.subtitle ?? '歌单')
+              : '${playlist.songCount} 首歌',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            fontSize: 11.5,
+            color: UdPalette.ink3(context),
+            height: 1.2,
+          ),
+        ),
+      ],
+    );
+    if (isStaggered && !isFeatured) {
+      meta = Transform.rotate(
+        angle: -10 * pi / 180,
+        alignment: Alignment.centerLeft,
+        child: meta,
+      );
+    }
+
+    final rowContent = Row(
+      children: [
+        if (multiSelectMode)
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: !selectable
+                ? Icon(
+                    Icons.lock_outline_rounded,
+                    size: 22,
+                    color: colorScheme.outline.withValues(alpha: .6),
+                  )
+                : AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 150),
+                    child: selected
+                        ? Icon(
+                            Icons.check_circle_rounded,
+                            key: const ValueKey('checked'),
+                            size: 25,
+                            color: colorScheme.primary,
+                          )
+                        : Icon(
+                            Icons.radio_button_unchecked_rounded,
+                            key: const ValueKey('unchecked'),
+                            size: 25,
+                            color: colorScheme.outline,
+                          ),
+                  ),
+          )
+        else
+          Padding(
+            padding: EdgeInsets.only(left: coverIndent),
+            child: cover,
+          ),
+        const SizedBox(width: 12),
+        Expanded(child: meta),
+        if (!multiSelectMode) ...[
+          if (isFeatured) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: UdPalette.lilacSoft(context),
+                borderRadius: BorderRadius.circular(999),
               ),
+              child: Text(
+                '默认',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  color: UdPalette.lilacFg(context),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
           ],
+          Icon(
+            Icons.chevron_right_rounded,
+            size: 16,
+            color: UdPalette.ink3(context),
+          ),
+        ],
+      ],
+    );
+
+    if (isFeatured) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(0, 4, 0, 6),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: UdPalette.cardShadow(context),
+          ),
+          child: Material(
+            color: UdPalette.cardBg(context),
+            borderRadius: BorderRadius.circular(999),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              onLongPress: onLongPress,
+              borderRadius: BorderRadius.circular(999),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+                child: rowContent,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (isStaggered) {
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          borderRadius: BorderRadius.circular(999),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 8, 10, 8),
+            child: rowContent,
+          ),
+        ),
+      );
+    }
+
+    final radius = BorderRadius.circular(22);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: UdPalette.cardShadow(context),
+      ),
+      child: Material(
+        color: UdPalette.cardBg(context),
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          borderRadius: radius,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(11, 10, 12, 10),
+            child: rowContent,
+          ),
         ),
       ),
     );

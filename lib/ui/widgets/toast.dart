@@ -171,56 +171,58 @@ class _ToastViewState extends State<_ToastView>
             opacity: _fade,
             child: SlideTransition(
               position: _slide,
-              child: Material(
-                color: Colors.transparent,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 24),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color:
-                          (isDark
-                                  ? const Color(0xFF1F242E)
-                                  : const Color(0xFFFFFFFF))
-                              .withValues(alpha: isDark ? .96 : .98),
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                      border: Border.all(
-                        color: accentColor.withValues(alpha: .28),
-                        width: 1,
+              child: IgnorePointer(
+                child: Material(
+                  color: Colors.transparent,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 24),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: isDark ? .45 : .14,
-                          ),
-                          blurRadius: 22,
-                          offset: const Offset(0, 8),
+                      decoration: BoxDecoration(
+                        color:
+                            (isDark
+                                    ? const Color(0xFF1F242E)
+                                    : const Color(0xFFFFFFFF))
+                                .withValues(alpha: isDark ? .96 : .98),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
+                        border: Border.all(
+                          color: accentColor.withValues(alpha: .28),
+                          width: 1,
                         ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(icon, size: 20, color: accentColor),
-                        const SizedBox(width: 10),
-                        Flexible(
-                          child: Text(
-                            widget.message,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: isDark
-                                      ? Colors.white
-                                      : const Color(0xFF1A1F2B),
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.35,
-                                ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(
+                              alpha: isDark ? .45 : .14,
+                            ),
+                            blurRadius: 22,
+                            offset: const Offset(0, 8),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(icon, size: 20, color: accentColor),
+                          const SizedBox(width: 10),
+                          Flexible(
+                            child: Text(
+                              widget.message,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: isDark
+                                        ? Colors.white
+                                        : const Color(0xFF1A1F2B),
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.35,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

@@ -330,7 +330,8 @@ class _KaMusicAppState extends State<KaMusicApp> with WidgetsBindingObserver {
   }
 
   void _ensureThemes() {
-    final seed = _theme.seedColor;
+    // 未自定义主题色时使用方案 D 雾紫主色；用户主动选择配色时仍尊重自定义 seed。
+    final seed = _theme.hasCustomSeedColor ? _theme.seedColor : null;
     final transparent = _theme.backgroundEnabled;
     if (_cachedLightTheme != null &&
         _cachedDarkTheme != null &&

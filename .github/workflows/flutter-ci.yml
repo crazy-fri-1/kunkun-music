@@ -1,9 +1,11 @@
 name: Flutter Analyze & Build Check
 
 # 本地与 CI 共用依赖、分析、测试和 APK 验证。签名配置在测试成功后才读取。
+# 推送 main/master 自动递增版本号并发布 GitHub Release（自动打 tag + 上传 APK）；
+# 也支持手动推送 v* 标签指定版本发布。GITHUB_TOKEN 自动推 tag 不会循环触发本 workflow。
 on:
   push:
-    # 主干分支为 main（兼容旧的 master）；打 v* 标签构建并发布 GitHub Release。
+    # 主干分支为 main（兼容旧的 master）自动发版；手动打 v* 标签按指定版本发布。
     branches:
       - main
       - master
@@ -29,6 +31,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: true
+          fetch-depth: 0
+          fetch-tags: true
 
       - uses: actions/setup-java@v4
         with:
@@ -81,6 +85,14 @@ jobs:
           restore-keys: |
             flutter-build-${{ runner.os }}-
 
+      # 必须在 check.sh（含 pub get --enforce-lockfile）之前写入新版本号：
+      # 既刷新 package_config.json 时间戳，保证后续 build --no-pub 不报错，
+      # 也让 analyze / test 直接验证即将发布的版本号常量。
+      - name: Compute and apply next version
+        if: github.event_name != 'pull_request'
+        id: version
+        run: bash tool/auto_version.sh >> "$GITHUB_OUTPUT"
+
       - name: Check dependencies, analyze and test
         run: bash tool/check.sh
 
@@ -126,7 +138,12 @@ jobs:
           key: android-debug-keystore-v1
 
       - name: Build release APK
-        run: flutter build apk --release --no-pub
+        run: |
+          ARGS=(--release --no-pub)
+          if [ -n "${{ steps.version.outputs.name }}" ]; then
+            ARGS+=(--build-name "${{ steps.version.outputs.name }}" --build-number "${{ steps.version.outputs.code }}")
+          fi
+          flutter build apk "${ARGS[@]}"
 
       - name: Verify APK signature and application ID
         run: bash tool/verify_apk.sh build/app/outputs/flutter-apk/app-release.apk
@@ -139,11 +156,29 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # 推送 v* 标签时自动创建 GitHub Release 并附带 APK；普通分支推送只上传 Artifacts。
-      - name: Publish GitHub Release (on v* tag)
-        if: startsWith(github.ref, 'refs/tags/v')
+      # 非 PR 构建成功后自动打 tag 并发布 Release 附带 APK，App 内「检查更新」即可发现。
+      # 使用 GITHUB_TOKEN 推送 tag，GitHub 不会因此再次触发 workflow（无死循环）。
+      - name: Create and push version tag
+        if: github.event_name != 'pull_request'
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "标签 $TAG 已存在，直接复用"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag "$TAG"
+            git push origin "refs/tags/$TAG"
+            echo "已自动推送版本标签 $TAG"
+          fi
+
+      - name: Publish GitHub Release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.version.outputs.tag }}
           files: build/app/outputs/flutter-apk/app-release.apk
           fail_on_unmatched_files: true
           generate_release_notes: true
+          body: |
+            本次版本由 CI 自动递增发布（versionCode 自动增长）。安卓用户可直接在 App 内「设置 → 检查更新」下载并覆盖安装（需保持签名证书一致）。

@@ -35,7 +35,7 @@ class DownloadFileVerifier {
       }
       // Windows 上原地改写再还原修改时间时，FileStat.changed 也可能不变。
       // 这时即使大小和时间都吻合，也要核对下载或重新关联时保存的摘要。
-      if ((kIsWeb || !Platform.isWindows) &&
+      if (!Platform.isWindows &&
           previous == before &&
           identical(_index.downloads[key], entry)) {
         return (matches: true, stamp: before);

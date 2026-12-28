@@ -11,6 +11,7 @@ import 'scroll_to_list_row.dart';
 import 'song_artwork.dart';
 import 'state_selector.dart';
 import 'toast.dart';
+import 'ud_icon.dart';
 
 void showPlayerQueue(
   BuildContext context, {
@@ -56,7 +57,7 @@ class PlaybackModeButton extends StatelessWidget {
       padding: EdgeInsets.zero,
       constraints: constraints,
       iconSize: iconSize,
-      icon: Icon(
+      icon: AppIcon(
         fm
             ? Icons.radio_rounded
             : switch (player.playbackMode) {
@@ -64,6 +65,8 @@ class PlaybackModeButton extends StatelessWidget {
                 PlaybackMode.shuffle => Icons.shuffle_rounded,
                 PlaybackMode.singleLoop => Icons.repeat_one_rounded,
               },
+        size: iconSize,
+        color: color,
       ),
       onPressed: fm
           ? null

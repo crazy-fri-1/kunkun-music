@@ -29,10 +29,10 @@ class AppSectionHeader extends StatelessWidget {
               Text(
                 title,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontSize: 19,
+                  fontSize: 18,
                   fontWeight: FontWeight.w800,
                   color: colorScheme.onSurface,
-                  letterSpacing: 0,
+                  letterSpacing: -.3,
                 ),
               ),
               if (subtitle != null) ...[

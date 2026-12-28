@@ -46,7 +46,7 @@ class SuperLyricService {
 
   /// 是否为支持的平台（仅 Android）。
   static bool get isSupportedPlatform {
-    return !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    return defaultTargetPlatform == TargetPlatform.android;
   }
 
   /// 重置注册失败退避（如应用重新回到前台时），允许模块后来启用后自愈。

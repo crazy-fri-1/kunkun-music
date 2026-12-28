@@ -9,13 +9,10 @@ import 'design_tokens.dart';
 /// 中性底色、胶囊分段、细描边和克制圆角。主题只提供视觉 token，
 /// 页面功能与导航关系仍由各自页面负责。
 class AppTheme {
-  static const blue = Color(0xFF2B6DE5);
-  static const musicRed = Color(0xFFFF2D55);
-  static const _lightAccent = Color(0xFF2B6DE5);
-  static const _darkAccent = Color(0xFFB7CEFF);
-
-  /// 全局界面字体：随应用打包，避免各平台系统字体回退造成字形与字重不一致。
-  static const fontFamily = 'HarmonyOS Sans SC';
+  static const blue = Color(0xFF6C63FF);
+  static const musicRed = Color(0xFFFF4D6D);
+  static const _lightAccent = Color(0xFF6C63FF);
+  static const _darkAccent = Color(0xFF857EFF);
 
   static ThemeData light({
     Color? seedColor,
@@ -65,36 +62,36 @@ class AppTheme {
       onSecondary: generatedScheme.onSecondary,
       tertiary: isDark ? const Color(0xFF9ED7B2) : const Color(0xFF287A4B),
       error: isDark ? const Color(0xFFFF8191) : const Color(0xFFD9455F),
-      surface: isDark ? const Color(0xFF0D0D0F) : Colors.white,
-      onSurface: isDark ? Colors.white : const Color(0xFF111216),
+      surface: isDark ? const Color(0xFF212330) : Colors.white,
+      onSurface: isDark ? const Color(0xFFF2F3FA) : const Color(0xFF171925),
       onSurfaceVariant: isDark
-          ? const Color(0xFF96969E)
-          : const Color(0xFF6F7178),
+          ? const Color(0xFFA6AABD)
+          : const Color(0xFF626779),
       surfaceContainerLowest: isDark
-          ? const Color(0xFF050506)
-          : const Color(0xFFF7F8FA),
+          ? const Color(0xFF161721)
+          : const Color(0xFFF6F7FB),
       surfaceContainerLow: isDark
-          ? const Color(0xFF111113)
-          : const Color(0xFFF0F2F5),
+          ? const Color(0xFF2B2D47)
+          : const Color(0xFFECEEFF),
       surfaceContainer: isDark
-          ? const Color(0xFF151517)
-          : const Color(0xFFE9ECF1),
+          ? const Color(0xFF2B2D47)
+          : const Color(0xFFECEEFF),
       surfaceContainerHigh: isDark
-          ? const Color(0xFF1B1B1E)
-          : const Color(0xFFE3E7ED),
+          ? const Color(0xFF353857)
+          : const Color(0xFFE2E4FF),
       surfaceContainerHighest: isDark
-          ? const Color(0xFF232327)
-          : const Color(0xFFDCE2EA),
-      outline: isDark ? const Color(0xFF52545C) : const Color(0xFFBFC5CF),
+          ? const Color(0xFF3E4166)
+          : const Color(0xFFD6D9FF),
+      outline: isDark ? const Color(0xFF52556E) : const Color(0xFFC5C8D8),
       outlineVariant: isDark
-          ? const Color(0xFF2B2C31)
-          : const Color(0xFFE3E7ED),
+          ? const Color(0x0EFFFFFF)
+          : const Color(0x0E181A2C),
       shadow: Colors.black,
       scrim: Colors.black,
       inverseSurface: isDark
-          ? const Color(0xFFF5F6F8)
-          : const Color(0xFF111216),
-      onInverseSurface: isDark ? const Color(0xFF111216) : Colors.white,
+          ? const Color(0xFFF2F3FA)
+          : const Color(0xFF1E2130),
+      onInverseSurface: isDark ? const Color(0xFF171925) : Colors.white,
       inversePrimary: isDark ? seedColor : _darkAccent,
     );
 
@@ -102,10 +99,9 @@ class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      fontFamily: fontFamily,
       scaffoldBackgroundColor: transparentBackground
           ? Colors.transparent
-          : (isDark ? const Color(0xFF050506) : const Color(0xFFF7F8FA)),
+          : (isDark ? const Color(0xFF161721) : const Color(0xFFF6F7FB)),
       canvasColor: scheme.surfaceContainerLowest,
       shadowColor: Colors.black.withValues(alpha: isDark ? .42 : .12),
       dividerColor: scheme.outlineVariant,
@@ -166,7 +162,6 @@ class AppTheme {
         .apply(
           bodyColor: scheme.onSurface,
           displayColor: scheme.onSurface,
-          fontFamily: fontFamily,
         );
 
     return base.copyWith(
@@ -189,8 +184,8 @@ class AppTheme {
           statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
           statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
           systemNavigationBarColor: isDark
-              ? const Color(0xFF050506)
-              : const Color(0xFFF7F8FA),
+              ? const Color(0xFF161721)
+              : const Color(0xFFF6F7FB),
           systemNavigationBarIconBrightness: isDark
               ? Brightness.light
               : Brightness.dark,
@@ -212,10 +207,22 @@ class AppTheme {
         margin: EdgeInsets.zero,
         color: scheme.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: BorderSide(color: scheme.outlineVariant),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return isDark ? const Color(0xFF212330) : Colors.white;
+          }
+          return isDark ? const Color(0xFFA6AABD) : Colors.white;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return isDark ? const Color(0xFF9AA2FF) : const Color(0xFF1E2130);
+          }
+          return isDark ? const Color(0xFF2B2D47) : const Color(0xFFE5E7F5);
+        }),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -247,26 +254,29 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? const Color(0xFF19191C) : const Color(0xFFF0F2F5),
+        fillColor: isDark ? const Color(0xFF2B2D47) : const Color(0xFFF4F5FA),
         hintStyle: TextStyle(color: scheme.onSurfaceVariant),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 13,
+          horizontal: 18,
+          vertical: 14,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: BorderSide(color: scheme.outlineVariant),
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: BorderSide(color: scheme.primary, width: 1.3),
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide(
+            color: isDark ? const Color(0xFFA3A9FF) : const Color(0xFF5660D8),
+            width: 1.4,
+          ),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide(color: scheme.error),
         ),
       ),
@@ -307,10 +317,7 @@ class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          side: BorderSide(color: scheme.outlineVariant),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: scheme.surfaceContainerLowest,
