@@ -118,15 +118,19 @@ void main() {
   group('GitHub Release 模型解析', () {
     test('解析 APK 附件、更新说明、强制更新标记与 SHA-256', () {
       final digest = 'a' * 64;
+      // 动态取比当前 AppConfig.appVersion 更高的版本，兼容 CI 先执行
+      // auto_version.sh 自动递增版本号（如 5.0.0 -> 5.0.1）的场景。
+      final parts = AppConfig.appVersion.split('.').map(int.parse).toList();
+      final nextVersion = '${parts[0]}.${parts[1]}.${parts[2] + 1}';
       final info = AppVersionInfo.fromGitHubRelease(
         releaseJson(
-          tag: 'v5.0.1',
+          tag: 'v$nextVersion',
           body: '- 新增应用内检查更新\n<!-- force-update -->',
           sha256: digest.toUpperCase(),
         ),
       );
-      expect(info.versionName, '5.0.1');
-      expect(info.tagName, 'v5.0.1');
+      expect(info.versionName, nextVersion);
+      expect(info.tagName, 'v$nextVersion');
       expect(info.assetName, 'app-release.apk');
       expect(info.hasDirectApkDownload, isTrue);
       expect(info.downloadUrl, info.apkDownloadUrl);
