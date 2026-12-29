@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import '../widgets/liquid_glass_ui.dart';
 import '../widgets/app_feedback.dart';
 import '../design_tokens.dart';
@@ -317,7 +318,7 @@ class _CloudHeader extends StatelessWidget {
                       color: colorScheme.primary.withValues(alpha: .18),
                     ),
                   ),
-                  child: Icon(
+                  child: AppIcon(
                     Icons.cloud_rounded,
                     size: 30,
                     color: colorScheme.primary,
@@ -426,7 +427,7 @@ class _Actions extends StatelessWidget {
           ),
           FilledButton.icon(
             onPressed: onPlay,
-            icon: const Icon(Icons.play_arrow_rounded),
+            icon: const AppIcon(Icons.play_arrow_rounded),
             label: const Text('播放全部'),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -611,7 +612,7 @@ class _CloudSongRow extends StatelessWidget {
                       ],
                     );
                   },
-                  icon: const Icon(Icons.more_horiz_rounded),
+                  icon: const AppIcon(Icons.more_horiz_rounded),
                 ),
               ],
             ),
@@ -698,7 +699,7 @@ class _CloudError extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline_rounded, size: 42),
+          const AppIcon(Icons.error_outline_rounded, size: 42),
           const SizedBox(height: 12),
           Text('云盘加载失败', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
@@ -711,7 +712,7 @@ class _CloudError extends StatelessWidget {
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const AppIcon(Icons.refresh_rounded),
             label: const Text('重试'),
           ),
         ],
@@ -743,7 +744,7 @@ class _LoadMoreFooter extends StatelessWidget {
         child: Center(
           child: TextButton.icon(
             onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const AppIcon(Icons.refresh_rounded),
             label: const Text('加载失败，点击重试'),
           ),
         ),

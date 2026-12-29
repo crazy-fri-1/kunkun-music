@@ -50,7 +50,7 @@ Future<void> main() async {
     builder: MusicAudioHandler.new,
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'kunkun_music.playback',
-      androidNotificationChannelName: '坤坤动听播放控制',
+      androidNotificationChannelName: 'Fono 播放控制',
       androidStopForegroundOnPause: false,
     ),
   );
@@ -90,7 +90,8 @@ class KunkunMusicApp extends StatefulWidget {
   State<KunkunMusicApp> createState() => _KunkunMusicAppState();
 }
 
-class _KunkunMusicAppState extends State<KunkunMusicApp> with WidgetsBindingObserver {
+class _KunkunMusicAppState extends State<KunkunMusicApp>
+    with WidgetsBindingObserver {
   late final ApiClient _client;
   late final MusicApi _api;
   late final CacheService _cacheService;

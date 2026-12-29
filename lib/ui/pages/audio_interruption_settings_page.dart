@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import '../design_tokens.dart';
 import '../widgets/app_section.dart';
 import 'package:flutter/services.dart';
@@ -49,7 +50,7 @@ class AudioInterruptionSettingsPage extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
+                      AppIcon(
                         Icons.info_outline_rounded,
                         size: 20,
                         color: colorScheme.primary,
@@ -117,7 +118,7 @@ class AudioInterruptionSettingsPage extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
+                      AppIcon(
                         Icons.phonelink_setup_rounded,
                         size: 20,
                         color: colorScheme.onSurfaceVariant,
@@ -176,7 +177,7 @@ class _InterruptionTile extends StatelessWidget {
               color: colorScheme.primary.withValues(alpha: .10),
               borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(icon, size: 19, color: colorScheme.primary),
+            child: AppIcon(icon, size: 19, color: colorScheme.primary),
           ),
           const SizedBox(width: 12),
           Expanded(

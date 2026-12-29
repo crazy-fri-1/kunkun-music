@@ -411,6 +411,7 @@ class PlayerController extends ChangeNotifier {
     _order.reset(songs);
     _cancelNextPrebuffer();
   }
+
   List<Song> get pendingSongs => _order.pending;
   bool isQueuedNext(Song song) => pendingSongs.any(song.matchesPlaybackTrack);
   bool get _shuffle =>
@@ -490,6 +491,7 @@ class PlayerController extends ChangeNotifier {
     _syncPlaybackTrackNotifier();
     super.notifyListeners();
   }
+
   Duration duration = Duration.zero;
   bool isPlaying = false;
   bool isBuffering = false;
@@ -562,8 +564,11 @@ class PlayerController extends ChangeNotifier {
     _activeDownloadPath = download?.filePath;
     _activePlaybackQuality = download?.quality ?? quality;
     _currentActualBr = resolved?.actualBr;
-    _currentActualFormat = resolved?.actualFormat ??
-        (download == null ? null : PlayUrl.formatFromUrl(download.filePath ?? ''));
+    _currentActualFormat =
+        resolved?.actualFormat ??
+        (download == null
+            ? null
+            : PlayUrl.formatFromUrl(download.filePath ?? ''));
   }
 
   /// 队列和系统切歌没有页面等待结果，由应用层负责显示失败原因。
@@ -574,8 +579,9 @@ class PlayerController extends ChangeNotifier {
 
   /// 播放界面徽标/选择器展示的音质：当前曲目已有实际播放音质时展示实际音质，
   /// 避免目标音质切换失败后界面误显示目标徽标；否则回退到偏好音质。
-  AudioQuality get displayAudioQuality =>
-      currentSong == null ? audioQuality : _activePlaybackQuality ?? audioQuality;
+  AudioQuality get displayAudioQuality => currentSong == null
+      ? audioQuality
+      : _activePlaybackQuality ?? audioQuality;
 
   bool get isPersonalFmActive => _isPersonalFmActive;
 
@@ -590,7 +596,8 @@ class PlayerController extends ChangeNotifier {
   bool adaptiveQualityEnabled = false;
 
   bool allowLosslessOnBluetooth = true;
-  bool get _hasQualityLimit => adaptiveQualityEnabled || !allowLosslessOnBluetooth;
+  bool get _hasQualityLimit =>
+      adaptiveQualityEnabled || !allowLosslessOnBluetooth;
 
   /// 网络类型探测（短 TTL 缓存，避免连续切歌重复查询）。
   final NetworkProbe _networkProbe;
@@ -666,6 +673,7 @@ class PlayerController extends ChangeNotifier {
       sleepTimerRemainingNotifier.value = value;
     }
   }
+
   Timer? _sleepTimer;
   DateTime? _sleepTimerEnd;
   bool _sleepFinishCurrentSong = false;
@@ -1085,9 +1093,7 @@ class PlayerController extends ChangeNotifier {
       if (local != null) {
         _prebuffer.cancelPrepared();
         url = local;
-        loadedQuality = song.source == SongSource.local
-            ? null
-            : plannedQuality;
+        loadedQuality = song.source == SongSource.local ? null : plannedQuality;
       } else if (song.source == SongSource.local) {
         _prebuffer.cancelPrepared();
         if (_requiresLocalFilePreflight(song) &&
@@ -1108,7 +1114,9 @@ class PlayerController extends ChangeNotifier {
           );
           if (requestSerial != _playRequestSerial) {
             if (claimedPrebuffer != null) {
-              _prebuffer.releaseActive(onlySessionId: claimedPrebuffer.sessionId);
+              _prebuffer.releaseActive(
+                onlySessionId: claimedPrebuffer.sessionId,
+              );
             }
             return;
           }
@@ -1343,7 +1351,9 @@ class PlayerController extends ChangeNotifier {
         _prebuffer.releaseActive(onlySessionId: claimedPrebuffer!.sessionId);
       }
       if (requestSerial != _playRequestSerial) return;
-      debugPrint('[KunkunMusic][playback] request=$requestSerial failed: $error');
+      debugPrint(
+        '[KunkunMusic][playback] request=$requestSerial failed: $error',
+      );
       errorMessage = error.toString();
       unawaited(_enginePause(userInitiated: false));
       notifyListeners();
@@ -1634,10 +1644,7 @@ class PlayerController extends ChangeNotifier {
         !_isPersonalFmActive &&
         playbackMode == PlaybackMode.singleLoop;
     if (hasUnconsumedCompletion && !singleLoop) {
-      final nextStep = _order.next(
-        shuffle: _shuffle,
-        fm: _isPersonalFmActive,
-      );
+      final nextStep = _order.next(shuffle: _shuffle, fm: _isPersonalFmActive);
       if (nextStep != null) {
         _completionConsumed = true;
         _completedPlayRequest = requestSerial;
@@ -1783,7 +1790,8 @@ class PlayerController extends ChangeNotifier {
       return QualityDecision(requested: requested, effective: requested);
     }
     final network = adaptiveQualityEnabled
-        ? await _networkProbe.current() : QualityNetworkKind.unknown;
+        ? await _networkProbe.current()
+        : QualityNetworkKind.unknown;
     final decision = decideQuality(
       requested: requested,
       network: network,
@@ -1839,7 +1847,9 @@ class PlayerController extends ChangeNotifier {
           return;
         }
         _warmCache.store(key, quality, url);
-        debugPrint('[KunkunMusic][prefetch] warm ${next.title} (${quality.badge})');
+        debugPrint(
+          '[KunkunMusic][prefetch] warm ${next.title} (${quality.badge})',
+        );
       } catch (error) {
         debugPrint('[KunkunMusic][prefetch] skip ${next.title}: $error');
       } finally {
@@ -2122,7 +2132,9 @@ class PlayerController extends ChangeNotifier {
           _warmCache.store(nextKey, planned, resolvedUrl, now: now);
           warmEntry = (url: resolvedUrl, at: now);
         } catch (error) {
-          debugPrint('[KunkunMusic][prebuffer] resolve skip ${next.title}: $error');
+          debugPrint(
+            '[KunkunMusic][prebuffer] resolve skip ${next.title}: $error',
+          );
           _prebufferAttemptedKey = attemptKey;
           return;
         } finally {
@@ -2177,7 +2189,9 @@ class PlayerController extends ChangeNotifier {
     // 预取命中：直接复用预热地址，省掉一次解析往返。
     final warm = _warmCache.take(songKey, planned);
     if (warm != null) {
-      debugPrint('[KunkunMusic][prefetch] hit ${song.title} (${planned.badge})');
+      debugPrint(
+        '[KunkunMusic][prefetch] hit ${song.title} (${planned.badge})',
+      );
       unawaited(
         _statsService.recordQualityOutcome(prefetchHits: 1).catchError((_) {}),
       );
@@ -2188,7 +2202,8 @@ class PlayerController extends ChangeNotifier {
     }
 
     return _api.resolveKugou(
-      song, planned,
+      song,
+      planned,
       allowFallback: smartQualityEnabled,
       hashOnly: _isPersonalFmActive && _order.selected?.temporary != true,
       cancelled: () => requestSerial != _playRequestSerial,
@@ -2247,7 +2262,9 @@ class PlayerController extends ChangeNotifier {
     final step = _order.mediaStep(index, currentIndex);
     if (step == null) return;
     final song = step.song;
-    if (published[index].id != (song.hash.isEmpty ? song.id : song.hash)) return;
+    if (published[index].id != (song.hash.isEmpty ? song.id : song.hash)) {
+      return;
+    }
     await _playStep(step, PlayOrigin.systemMedia);
   }
 
@@ -2798,10 +2815,7 @@ class PlayerController extends ChangeNotifier {
       lyrics = nextLines;
       notifyListeners();
     }
-    _syncLoadedLyricsOutputs(
-      song,
-      expectedLyricSession: expectedLyricSession,
-    );
+    _syncLoadedLyricsOutputs(song, expectedLyricSession: expectedLyricSession);
   }
 
   void _commitPendingLyrics(Song song, int lyricSession) {
@@ -2907,10 +2921,7 @@ class PlayerController extends ChangeNotifier {
         );
       }
     }
-    _syncLoadedLyricsOutputs(
-      song,
-      expectedLyricSession: expectedLyricSession,
-    );
+    _syncLoadedLyricsOutputs(song, expectedLyricSession: expectedLyricSession);
   }
 
   Future<void> togglePlay({PlayOrigin origin = PlayOrigin.userTap}) async {
@@ -3306,7 +3317,10 @@ class PlayerController extends ChangeNotifier {
   Future<void> retryOnlineQuality() =>
       _reloadCurrentSongForQuality(audioQuality, onlineOnly: true);
 
-  Future<void> _reloadCurrentSongForQuality(AudioQuality quality, {bool onlineOnly = false}) async {
+  Future<void> _reloadCurrentSongForQuality(
+    AudioQuality quality, {
+    bool onlineOnly = false,
+  }) async {
     final song = currentSong;
     if (song == null) {
       return;
@@ -3340,7 +3354,9 @@ class PlayerController extends ChangeNotifier {
       String url;
       String? networkUrl;
       PlayUrl? resolved;
-      final local = onlineOnly ? null : await downloadController?.localPathFor(song, planned);
+      final local = onlineOnly
+          ? null
+          : await downloadController?.localPathFor(song, planned);
       if (requestSerial != _playRequestSerial) return;
       final download = _matchingDownload(song, local);
       if (local != null) {
@@ -3361,7 +3377,8 @@ class PlayerController extends ChangeNotifier {
           playUrl = await _resolveNeteasePlayUrl(song, planned);
         } else {
           (playUrl, _) = await _api.resolveKugou(
-            song, planned,
+            song,
+            planned,
             allowFallback: false,
             hashOnly: _isPersonalFmActive && _order.selected?.temporary != true,
             cancelled: () => requestSerial != _playRequestSerial,
@@ -3815,7 +3832,7 @@ class PlayerController extends ChangeNotifier {
     if (song == null && !_desktopLyricsPreviewVisible) return;
     final lines = _desktopLines(activeLyricIndex);
     final shown = await _desktopLyrics.show(
-      title: song?.title ?? '坤坤动听桌面歌词预览',
+      title: song?.title ?? 'Fono 桌面歌词预览',
       artist: song?.artist ?? '',
       current: lines.current,
       next: lines.next,
@@ -3839,7 +3856,7 @@ class PlayerController extends ChangeNotifier {
   ({String current, String next}) _desktopLines(int index) {
     if (lyrics.isEmpty) {
       return _desktopLyricsPreviewVisible
-          ? (current: '坤坤动听桌面歌词样式预览', next: '调整字体、颜色与透明度实时生效')
+          ? (current: 'Fono 桌面歌词样式预览', next: '调整字体、颜色与透明度实时生效')
           : (current: '', next: '');
     }
     final current = index.clamp(0, lyrics.length - 1);
@@ -4089,7 +4106,9 @@ class PlayerController extends ChangeNotifier {
     final durationMs = lineDuration?.inMilliseconds ?? 0;
     if (durationMs <= 0 && line.words.isNotEmpty) return;
     final scaledDuration = durationMs > 0
-        ? Duration(milliseconds: (durationMs / playbackSpeed).round().clamp(1, 600000))
+        ? Duration(
+            milliseconds: (durationMs / playbackSpeed).round().clamp(1, 600000),
+          )
         : null;
     final elapsedMs = pos.inMilliseconds - line.time.inMilliseconds;
     _lastKaraokeIndex = index;
@@ -4098,7 +4117,9 @@ class PlayerController extends ChangeNotifier {
     _lastKaraokePlaying = isPlaying;
     unawaited(
       _desktopLyrics.updateKaraokeProgress(
-        progress: durationMs > 0 ? (elapsedMs / durationMs).clamp(0.0, 1.0) : 1.0,
+        progress: durationMs > 0
+            ? (elapsedMs / durationMs).clamp(0.0, 1.0)
+            : 1.0,
         lineDuration: scaledDuration,
         isPlaying: isPlaying,
       ),
@@ -4353,7 +4374,7 @@ class PlayerController extends ChangeNotifier {
     allowLosslessOnBluetooth = limitBluetooth != null
         ? !limitBluetooth
         : !adaptiveQualityEnabled ||
-            (prefs.getBool(_allowLosslessOnBluetoothSettingKey) ?? false);
+              (prefs.getBool(_allowLosslessOnBluetoothSettingKey) ?? false);
     autoPlayOnStartupEnabled =
         prefs.getBool(_autoPlayOnStartupSettingKey) ?? autoPlayOnStartupEnabled;
     resumeLastPlaylistOnStartupEnabled =
@@ -4743,8 +4764,7 @@ class PlayerController extends ChangeNotifier {
     if (!_isPersonalFmActive || current == null || _isLoadingPersonalFm) return;
     final song = _order.anchor < 0 ? current : _order.source[_order.anchor];
     final isOverplay =
-        origin == PlayOrigin.automatic ||
-        origin == PlayOrigin.trackTransition;
+        origin == PlayOrigin.automatic || origin == PlayOrigin.trackTransition;
     _isLoadingPersonalFm = true;
     final requestSerial = ++_personalFmRequestSerial;
     final intentSerial = _playbackIntentSerial;
@@ -5217,9 +5237,7 @@ class PlayerController extends ChangeNotifier {
       final download = _matchingDownload(song, local);
       if (local != null) {
         url = local;
-        loadedQuality = song.source == SongSource.local
-            ? null
-            : plannedQuality;
+        loadedQuality = song.source == SongSource.local ? null : plannedQuality;
       } else if (song.source == SongSource.local) {
         if (_requiresLocalFilePreflight(song) &&
             !await File(song.id).exists()) {
@@ -5254,7 +5272,8 @@ class PlayerController extends ChangeNotifier {
           requestSerial: requestSerial,
         );
         if (requestSerial != _playRequestSerial) return;
-        _isCurrentTrackNetworkStream = local == null && song.source != SongSource.local;
+        _isCurrentTrackNetworkStream =
+            local == null && song.source != SongSource.local;
         _loadedLyricSessionSerial = lyricSession;
         _recordLoadedQuality(loadedQuality, download, resolved);
         notifyListeners();

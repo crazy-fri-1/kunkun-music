@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -87,7 +88,7 @@ class _AboutPageState extends State<AboutPage> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('开源与版权声明'),
         content: const Text(
-          '坤坤动听仅供学习交流使用，请勿用于商业用途。\n\n'
+          'Fono 仅供学习交流使用，请勿用于商业用途。\n\n'
           '音乐数据与版权均归原平台及权利人所有，本应用不存储或分发任何音频版权文件。',
         ),
         actions: [
@@ -117,7 +118,7 @@ class _AboutPageState extends State<AboutPage> {
                 leading: IconButton(
                   tooltip: '返回',
                   onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(Icons.arrow_back_rounded),
+                  icon: const AppIcon(Icons.arrow_back_rounded),
                 ),
               ),
               SliverToBoxAdapter(
@@ -179,7 +180,10 @@ class _AboutPageState extends State<AboutPage> {
                             label: '当前版本',
                             value: AppConfig.appVersion,
                           ),
-                          const _InfoRow(label: '作者', value: AboutPage.authorName),
+                          const _InfoRow(
+                            label: '作者',
+                            value: AboutPage.authorName,
+                          ),
                           _InfoLinkRow(
                             label: 'GitHub 仓库',
                             value: AboutPage.repositoryLabel,
@@ -273,10 +277,11 @@ class _AppLogo extends StatelessWidget {
           cacheWidth: 256,
           cacheHeight: 256,
           fit: BoxFit.cover,
+          filterQuality: FilterQuality.medium,
           errorBuilder: (context, error, stackTrace) {
             return Container(
               color: colorScheme.primaryContainer,
-              child: Icon(
+              child: AppIcon(
                 Icons.music_note_rounded,
                 size: 38,
                 color: colorScheme.primary,
@@ -332,7 +337,7 @@ class _InfoLinkRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Icon(icon, size: 18, color: colorScheme.primary),
+            AppIcon(icon, size: 18, color: colorScheme.primary),
           ],
         ),
       ),
@@ -454,9 +459,8 @@ class _VersionCardState extends State<_VersionCard> {
                         child: Text(
                           version.date!,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colorScheme.onSurfaceVariant),
                         ),
                       ),
                     ],
@@ -464,7 +468,7 @@ class _VersionCardState extends State<_VersionCard> {
                     AnimatedRotation(
                       turns: _expanded ? 0.25 : 0,
                       duration: const Duration(milliseconds: 180),
-                      child: Icon(
+                      child: AppIcon(
                         Icons.chevron_right_rounded,
                         color: colorScheme.outline,
                       ),

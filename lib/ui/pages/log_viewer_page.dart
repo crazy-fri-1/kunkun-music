@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import 'package:flutter/services.dart';
 
 import '../../services/log_service.dart';
@@ -219,7 +220,7 @@ class _LogViewerPageState extends State<LogViewerPage> {
       builder: (dialogCtx) => AlertDialog(
         title: Row(
           children: [
-            const Icon(Icons.check_circle_rounded, color: Colors.green),
+            const AppIcon(Icons.check_circle_rounded, color: Colors.green),
             const SizedBox(width: 8),
             Text(isFull ? '全量日志导出成功' : '日志导出成功'),
           ],
@@ -264,7 +265,7 @@ class _LogViewerPageState extends State<LogViewerPage> {
               Clipboard.setData(ClipboardData(text: path));
               Toast.success('路径已复制到剪贴板');
             },
-            icon: const Icon(Icons.copy_rounded, size: 16),
+            icon: const AppIcon(Icons.copy_rounded, size: 16),
             label: const Text('复制路径'),
           ),
           FilledButton(
@@ -344,7 +345,7 @@ class _LogViewerPageState extends State<LogViewerPage> {
           actions: [
             IconButton(
               tooltip: _autoScroll ? '已开启自动滚动到底部' : '自动滚动已暂停',
-              icon: Icon(
+              icon: AppIcon(
                 _autoScroll
                     ? Icons.vertical_align_bottom_rounded
                     : Icons.pause_circle_outline_rounded,
@@ -354,7 +355,7 @@ class _LogViewerPageState extends State<LogViewerPage> {
             ),
             IconButton(
               tooltip: '清空日志',
-              icon: const Icon(Icons.delete_sweep_outlined),
+              icon: const AppIcon(Icons.delete_sweep_outlined),
               onPressed: _handleClearLogs,
             ),
           ],
@@ -377,10 +378,10 @@ class _LogViewerPageState extends State<LogViewerPage> {
                       controller: _searchController,
                       decoration: InputDecoration(
                         hintText: '搜索日志关键词...',
-                        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                        prefixIcon: const AppIcon(Icons.search_rounded, size: 20),
                         suffixIcon: _keyword.isNotEmpty
                             ? IconButton(
-                                icon: const Icon(Icons.clear_rounded, size: 18),
+                                icon: const AppIcon(Icons.clear_rounded, size: 18),
                                 onPressed: () {
                                   _searchController.clear();
                                   setState(() => _keyword = '');
@@ -480,7 +481,7 @@ class _LogViewerPageState extends State<LogViewerPage> {
                         children: [
                           OutlinedButton.icon(
                             onPressed: _handleCopyAll,
-                            icon: const Icon(Icons.copy_rounded, size: 16),
+                            icon: const AppIcon(Icons.copy_rounded, size: 16),
                             label: const Text('复制日志'),
                           ),
                           if (!kIsWeb) FilledButton.icon(
@@ -494,7 +495,7 @@ class _LogViewerPageState extends State<LogViewerPage> {
                                       strokeWidth: 2,
                                     ),
                                   )
-                                : const Icon(
+                                : const AppIcon(
                                     Icons.file_download_outlined,
                                     size: 16,
                                   ),

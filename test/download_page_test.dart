@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'support/find_app_icon.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -157,7 +158,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('旧歌'), findsOneWidget);
     expect(find.text('清空下载'), findsNothing);
-    for (final target in [find.text('旧歌'),find.byIcon(Icons.play_circle_fill_rounded)]) {
+    for (final target in [find.text('旧歌'),findAppIcon(Icons.play_circle_fill_rounded)]) {
       await tester.tap(target);
       await tester.pumpAndSettle();
       expect(player.playedQueue?.single.hash, '/old.mp3');
@@ -165,7 +166,7 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.tap(findAppIcon(Icons.more_vert_rounded));
     await tester.pumpAndSettle();
     expect(find.text('查看文件路径'), findsOneWidget);
     expect(find.text('删除下载'), findsNothing);
@@ -240,7 +241,7 @@ void main() {
     await tester.tap(find.byTooltip('重新扫描下载目录'));
     await tester.pumpAndSettle();
     expect(find.text('线上记录'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.tap(findAppIcon(Icons.more_vert_rounded));
     await tester.pumpAndSettle();
     expect(find.text('删除本地文件'), findsOneWidget);
     await tester.tap(find.text('移除下载记录'));
@@ -296,7 +297,7 @@ void main() {
     // 扫描器在已下载分组后还返回一首「目录中的音乐」。
     final last = find.widgetWithText(ListTile, '旧歌');
     expect(last.hitTestable(), findsOneWidget);
-    final bar = tester.getCenter(find.byIcon(Icons.skip_next_rounded)).dy;
+    final bar = tester.getCenter(findAppIcon(Icons.skip_next_rounded)).dy;
     expect(bar - tester.getBottomLeft(last).dy, inInclusiveRange(30, 50));
   });
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import '../design_tokens.dart';
 import '../widgets/app_section.dart';
 
@@ -418,7 +419,7 @@ class _SettingsIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(11),
       ),
       alignment: Alignment.center,
-      child: Icon(icon, size: 19, color: color),
+      child: AppIcon(icon, size: 19, color: color),
     );
   }
 }
@@ -482,7 +483,7 @@ class _ColorPickerTile extends StatelessWidget {
                       ),
                     ),
                     child: currentColor.toARGB32() == color.toARGB32()
-                        ? Icon(
+                        ? AppIcon(
                             Icons.check_rounded,
                             color: color.toARGB32() == Colors.black.toARGB32()
                                 ? Colors.white70

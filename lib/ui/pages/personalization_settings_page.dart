@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import '../design_tokens.dart';
 import '../widgets/app_section.dart';
 
@@ -250,7 +251,7 @@ class _ColorDot extends StatelessWidget {
               ],
             ),
             child: selected
-                ? const Icon(Icons.check_rounded, color: Colors.white, size: 21)
+                ? const AppIcon(Icons.check_rounded, color: Colors.white, size: 21)
                 : null,
           ),
           const SizedBox(height: 6),
@@ -313,7 +314,7 @@ class _BackgroundOpacitySliderState extends State<_BackgroundOpacitySlider> {
               color: colorScheme.primary.withValues(alpha: .10),
               borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(
+            child: AppIcon(
               Icons.opacity_rounded,
               size: 19,
               color: colorScheme.primary,
@@ -420,7 +421,7 @@ class _BackgroundPreviewCard extends StatelessWidget {
                   errorBuilder: (_, _, _) => Container(
                     color: colorScheme.surfaceContainerHighest,
                     child: const Center(
-                      child: Icon(Icons.broken_image_rounded, size: 40),
+                      child: AppIcon(Icons.broken_image_rounded, size: 40),
                     ),
                   ),
                 ),
@@ -638,7 +639,7 @@ class _SettingsTile extends StatelessWidget {
                 ),
                 if (onTap != null) ...[
                   const SizedBox(width: 8),
-                  Icon(
+                  AppIcon(
                     Icons.chevron_right_rounded,
                     size: 18,
                     color: colorScheme.outline,
@@ -734,7 +735,7 @@ class _SettingsIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(11),
       ),
       alignment: Alignment.center,
-      child: Icon(icon, size: 19, color: color),
+      child: AppIcon(icon, size: 19, color: color),
     );
   }
 }
@@ -836,7 +837,7 @@ class _ThemeModeOption extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
+              AppIcon(
                 icon,
                 size: 17,
                 color: selected

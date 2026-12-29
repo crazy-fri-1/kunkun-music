@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 import '../design_tokens.dart';
 
 import '../../controllers/player_controller.dart';
@@ -113,7 +114,7 @@ class _SleepTimerSheetState extends State<_SleepTimerSheet> {
             children: [
               Row(
                 children: [
-                  Icon(Icons.bedtime_rounded, color: colorScheme.primary),
+                  AppIcon(Icons.bedtime_rounded, color: colorScheme.primary),
                   const SizedBox(width: 10),
                   Text(
                     '定时播放',
@@ -210,7 +211,7 @@ class _SleepTimerSheetState extends State<_SleepTimerSheet> {
                         onPressed: canDecrease
                             ? () => _adjustSelected(-_kStepMinutes)
                             : null,
-                        icon: const Icon(Icons.remove_rounded),
+                        icon: const AppIcon(Icons.remove_rounded),
                       ),
                       Expanded(
                         child: Column(
@@ -243,7 +244,7 @@ class _SleepTimerSheetState extends State<_SleepTimerSheet> {
                         onPressed: canIncrease
                             ? () => _adjustSelected(_kStepMinutes)
                             : null,
-                        icon: const Icon(Icons.add_rounded),
+                        icon: const AppIcon(Icons.add_rounded),
                       ),
                     ],
                   ),
@@ -257,7 +258,7 @@ class _SleepTimerSheetState extends State<_SleepTimerSheet> {
                   key: const ValueKey('sleep_timer_start'),
                   onPressed: () =>
                       _setTimer(Duration(minutes: _selectedMinutes)),
-                  icon: const Icon(Icons.timer_outlined),
+                  icon: const AppIcon(Icons.timer_outlined),
                   label: Text(
                     '开始定时 · ${_formatSelectedMinutes(_selectedMinutes)}',
                   ),
@@ -335,7 +336,7 @@ class _ActiveTimerDisplay extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
+                  AppIcon(
                     Icons.timer_outlined,
                     size: 18,
                     color: colorScheme.onPrimaryContainer,

@@ -195,7 +195,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
+                                AppIcon(
                                   Icons.music_note_rounded,
                                   size: 48,
                                   color: Colors.white.withValues(alpha: .42),
@@ -1199,7 +1199,7 @@ class _LandscapeHeaderButton extends StatelessWidget {
             padding: EdgeInsets.zero,
             constraints: BoxConstraints.tightFor(width: size, height: size),
             onPressed: onPressed,
-            icon: Icon(
+            icon: AppIcon(
               icon,
               color: onPressed == null
                   ? iconColor.withValues(alpha: .4)
@@ -3116,7 +3116,7 @@ Widget _withLyricSelection({
                                       ),
                                     ),
                                     const SizedBox(width: 2),
-                                    Icon(
+                                    AppIcon(
                                       Icons.play_arrow_rounded,
                                       size: compact ? 15 : 17,
                                       color: pillFg,

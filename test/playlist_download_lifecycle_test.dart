@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'support/find_app_icon.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -340,7 +341,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.download_rounded).hitTestable());
+    await tester.tap(findAppIcon(Icons.download_rounded).hitTestable());
     await tester.pumpAndSettle();
     expect(transfers.sources, {
       'a': (AudioQuality.lossless, 'https://example.invalid/a.flac'),
@@ -402,7 +403,7 @@ void main() {
           await tester.pumpAndSettle();
           await tester.tap(find.text('下载(1)'));
         } else {
-          await tester.tap(find.byIcon(Icons.download_rounded).hitTestable());
+          await tester.tap(findAppIcon(Icons.download_rounded).hitTestable());
         }
         await tester.pump();
       }
@@ -415,7 +416,7 @@ void main() {
         api.resolve.completeError(StateError('解析失败'));
         await tester.pumpAndSettle();
         expect(find.textContaining('失败 ${expected.length} 首'), findsOneWidget);
-        expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+        expect(findAppIcon(Icons.error_outline_rounded), findsOneWidget);
         expect(message, findsNothing);
         expect(transfers.started, isEmpty);
       } else {

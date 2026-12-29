@@ -8,12 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../config/app_config.dart';
 
-enum LogLevel {
-  debug,
-  info,
-  warning,
-  error,
-}
+enum LogLevel { debug, info, warning, error }
 
 class LogStats {
   const LogStats({
@@ -149,7 +144,7 @@ class LogService {
     if (_logDir != null && _pendingWriteBuffer.isNotEmpty) {
       _scheduleFlush();
     }
-    record('=== 坤坤动听 Log Session Started (v${AppConfig.appVersion}) ===');
+    record('=== Fono Log Session Started (v${AppConfig.appVersion}) ===');
   }
 
   void _hookGlobalPrintsAndErrors() {
@@ -174,10 +169,7 @@ class LogService {
     };
 
     PlatformDispatcher.instance.onError = (error, stack) {
-      record(
-        '[UncaughtError] $error\n$stack',
-        level: LogLevel.error,
-      );
+      record('[UncaughtError] $error\n$stack', level: LogLevel.error);
       return false;
     };
   }
@@ -196,11 +188,7 @@ class LogService {
   }
 
   /// 记录一条日志。
-  void record(
-    String message, {
-    LogLevel level = LogLevel.info,
-    String? tag,
-  }) {
+  void record(String message, {LogLevel level = LogLevel.info, String? tag}) {
     final entry = LogEntry(
       timestamp: DateTime.now(),
       level: level,
@@ -211,10 +199,7 @@ class LogService {
     // 内存环形缓存
     _recentEntries.add(entry);
     if (_recentEntries.length > maxMemoryEntries) {
-      _recentEntries.removeRange(
-        0,
-        _recentEntries.length - maxMemoryEntries,
-      );
+      _recentEntries.removeRange(0, _recentEntries.length - maxMemoryEntries);
     }
 
     if (!_streamController.isClosed) {
@@ -330,7 +315,9 @@ class LogService {
     final targetName = 'app_$dateStr.log';
 
     if (_currentFile == null || !_currentFile!.path.endsWith(targetName)) {
-      _currentFile = File('${_logDir!.path}${Platform.pathSeparator}$targetName');
+      _currentFile = File(
+        '${_logDir!.path}${Platform.pathSeparator}$targetName',
+      );
       if (!await _currentFile!.exists()) {
         await _currentFile!.create(recursive: true);
         final headerBytes = utf8.encode('${_buildSystemInfoHeader()}\n');
@@ -379,10 +366,12 @@ class LogService {
   String _buildSystemInfoHeader({bool isFull = true}) {
     final buffer = StringBuffer();
     buffer.writeln('==================================================');
-    buffer.writeln('坤坤动听 Diagnostics Log${isFull ? ' (Full Logs)' : ''}');
+    buffer.writeln('Fono Diagnostics Log${isFull ? ' (Full Logs)' : ''}');
     buffer.writeln('App Version : ${AppConfig.appVersion}');
     buffer.writeln('Base URL    : ${AppConfig.effectiveBaseUrl}');
-    buffer.writeln('OS Platform : ${Platform.operatingSystem} ${Platform.operatingSystemVersion}');
+    buffer.writeln(
+      'OS Platform : ${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+    );
     buffer.writeln('Created At  : ${DateTime.now().toIso8601String()}');
     buffer.writeln('==================================================');
     return buffer.toString();
@@ -438,12 +427,13 @@ class LogService {
 
     if (_logDir != null && _logDir!.existsSync()) {
       try {
-        final files = _logDir!
-            .listSync()
-            .whereType<File>()
-            .where((f) => f.path.endsWith('.log'))
-            .toList()
-          ..sort((a, b) => compareLogFileNames(a.path, b.path));
+        final files =
+            _logDir!
+                .listSync()
+                .whereType<File>()
+                .where((f) => f.path.endsWith('.log'))
+                .toList()
+              ..sort((a, b) => compareLogFileNames(a.path, b.path));
 
         if (maxLines != null) {
           // 仅需末尾 maxLines 行时从最新文件倒序读取，凑满即停，避免载入全部历史日志。
@@ -556,14 +546,16 @@ class LogService {
     bool fullLogs = true,
     String? customContent,
   }) async {
-    final text = customContent ?? await exportLogsText(maxLines: fullLogs ? null : 2000);
+    final text =
+        customContent ?? await exportLogsText(maxLines: fullLogs ? null : 2000);
     final fileName = buildExportFileName(
       fullLogs: fullLogs,
       isFiltered: customContent != null,
     );
 
     Directory targetDir;
-    if (customDestinationDir != null && customDestinationDir.trim().isNotEmpty) {
+    if (customDestinationDir != null &&
+        customDestinationDir.trim().isNotEmpty) {
       targetDir = Directory(customDestinationDir.trim());
     } else {
       targetDir = await _resolvePublicExportDirectory();
@@ -573,7 +565,9 @@ class LogService {
       await targetDir.create(recursive: true);
     }
 
-    final exportFile = File('${targetDir.path}${Platform.pathSeparator}$fileName');
+    final exportFile = File(
+      '${targetDir.path}${Platform.pathSeparator}$fileName',
+    );
     await exportFile.writeAsString(text, flush: true);
     return exportFile.path;
   }
@@ -581,7 +575,9 @@ class LogService {
   Future<Directory> _resolvePublicExportDirectory() async {
     if (Platform.isAndroid) {
       try {
-        final publicDownload = Directory('/storage/emulated/0/Download/坤坤动听/logs');
+        final publicDownload = Directory(
+          '/storage/emulated/0/Download/坤坤动听/logs',
+        );
         if (!publicDownload.existsSync()) {
           await publicDownload.create(recursive: true);
         }
@@ -598,7 +594,9 @@ class LogService {
     try {
       final downloadsDir = await getDownloadsDirectory();
       if (downloadsDir != null && downloadsDir.existsSync()) {
-        final subDir = Directory('${downloadsDir.path}${Platform.pathSeparator}坤坤动听 Logs');
+        final subDir = Directory(
+          '${downloadsDir.path}${Platform.pathSeparator}坤坤动听 Logs',
+        );
         if (!subDir.existsSync()) {
           await subDir.create(recursive: true);
         }
@@ -608,7 +606,9 @@ class LogService {
 
     try {
       final docsDir = await getApplicationDocumentsDirectory();
-      final subDir = Directory('${docsDir.path}${Platform.pathSeparator}坤坤动听 Logs');
+      final subDir = Directory(
+        '${docsDir.path}${Platform.pathSeparator}坤坤动听 Logs',
+      );
       if (!subDir.existsSync()) {
         await subDir.create(recursive: true);
       }

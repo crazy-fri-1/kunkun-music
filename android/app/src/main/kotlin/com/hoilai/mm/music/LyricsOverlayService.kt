@@ -615,7 +615,7 @@ class LyricsOverlayService : Service() {
             Notification.Builder(this)
         }
 
-        builder.setContentTitle("坤坤动听桌面歌词")
+        builder.setContentTitle("Fono 桌面歌词")
         builder.setContentText(
             if (isLocked) "桌面歌词已锁定，点击下方按钮可解锁" else "桌面歌词显示中"
         )

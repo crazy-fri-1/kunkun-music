@@ -99,7 +99,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.xl),
           ),
-          icon: Icon(
+          icon: AppIcon(
             Icons.error_outline_rounded,
             color: colorScheme.error,
             size: 38,
@@ -150,7 +150,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                 Clipboard.setData(ClipboardData(text: message));
                 Toast.success('已复制错误信息到剪贴板');
               },
-              icon: const Icon(Icons.copy_rounded, size: 16),
+              icon: const AppIcon(Icons.copy_rounded, size: 16),
               label: const Text('复制错误信息'),
             ),
             FilledButton(
@@ -617,7 +617,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                           shape: BoxShape.circle,
                           boxShadow: UdPalette.cardShadow(context),
                         ),
-                        child: const Center(child: UdIcon('server', size: 24)),
+                        child: Center(child: AppIcon(Icons.dns_rounded, size: 22, color: UdPalette.ink(context))),
                       ),
                     ),
                   ),
@@ -919,7 +919,7 @@ class _AccountOptionTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Icon(
+              AppIcon(
                 Icons.arrow_forward_ios_rounded,
                 size: 16,
                 color: colorScheme.onSurfaceVariant,
@@ -1268,7 +1268,7 @@ class _QrLoginForm extends StatelessWidget {
                   color: colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
-                child: Icon(
+                child: AppIcon(
                   Icons.qr_code_2_rounded,
                   size: 80,
                   color: colorScheme.onSurfaceVariant,
@@ -1359,7 +1359,7 @@ class _QrImage extends StatelessWidget {
         color: fallbackColor,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
-      child: Icon(Icons.qr_code_2_rounded, size: 80, color: iconColor),
+      child: AppIcon(Icons.qr_code_2_rounded, size: 80, color: iconColor),
     );
 
     final uri = Uri.tryParse(imageUrl);

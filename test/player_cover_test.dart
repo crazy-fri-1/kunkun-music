@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'support/find_app_icon.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -201,7 +202,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(CrossfadeArtwork),
-            matching: find.byIcon(Icons.music_note_rounded),
+            matching: findAppIcon(Icons.music_note_rounded),
           ),
           findsOneWidget,
         );

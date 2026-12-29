@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 
 import '../../controllers/auth_controller.dart';
 import '../../controllers/player_controller.dart';
@@ -264,7 +265,7 @@ class _ArtistAlbumsPageState extends State<ArtistAlbumsPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.album_outlined, size: 48, color: color),
+            AppIcon(Icons.album_outlined, size: 48, color: color),
             const SizedBox(height: 12),
             Text('暂无专辑', style: TextStyle(color: color)),
           ],

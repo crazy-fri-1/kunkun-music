@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 import 'package:flutter/services.dart';
 
 import '../../controllers/theme_controller.dart';
@@ -89,7 +90,7 @@ class _FloatingGlassButtonState extends State<FloatingGlassButton> {
         border: Border.all(color: borderColor, width: 1.0),
       ),
       child: Center(
-        child: Icon(
+        child: AppIcon(
           widget.icon,
           size: widget.iconSize,
           color: enabled

@@ -190,7 +190,7 @@ abstract class BaseMusicWidgetProvider : AppWidgetProvider() {
             )
             views.setTextViewText(
                 R.id.widget_artist,
-                if (state.hasSong) state.artist else "轻点打开坤坤动听",
+                if (state.hasSong) state.artist else "轻点打开 Fono",
             )
             if (hasExtendedViews) {
                 views.setTextViewText(R.id.widget_album, state.album)

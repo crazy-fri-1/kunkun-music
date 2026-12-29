@@ -156,7 +156,7 @@ class SettingsTile extends StatelessWidget {
                 ],
                 if (onTap != null) ...[
                   const SizedBox(width: 4),
-                  Icon(
+                  AppIcon(
                     Icons.chevron_right_rounded,
                     size: 16,
                     color: _settingsChevronColor(context),

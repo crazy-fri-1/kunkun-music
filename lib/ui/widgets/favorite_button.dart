@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 
 import '../../controllers/auth_controller.dart';
+import '../design_tokens.dart';
 import '../../models/music_models.dart';
 import '../../services/music_api.dart';
 import 'state_selector.dart';
@@ -90,10 +92,11 @@ class FavoriteIconButton extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             constraints: BoxConstraints.tightFor(width: size, height: size),
             padding: EdgeInsets.zero,
-            icon: Icon(
+            icon: AppIcon(
               liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+              liked: liked,
               color: liked
-                  ? Colors.redAccent
+                  ? UdPalette.heart
                   : colorScheme.onSurfaceVariant.withValues(alpha: .78),
             ),
           ),
@@ -155,13 +158,14 @@ class FavoriteBadge extends StatelessWidget {
               child: SizedBox.square(
                 dimension: size,
                 child: Center(
-                  child: Icon(
+                  child: AppIcon(
                     liked
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
+                    liked: liked,
                     size: size * .62,
                     color: liked
-                        ? Colors.redAccent
+                        ? UdPalette.heart
                         : (enabled
                               ? colorScheme.onSurfaceVariant
                               : colorScheme.onSurfaceVariant.withValues(

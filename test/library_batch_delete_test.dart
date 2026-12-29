@@ -232,27 +232,12 @@ void main() {
     return (player, downloads);
   }
 
-  testWidgets('已下载卡片始终取第一首已下载歌曲的封面，首曲无图时保留占位', (tester) async {
-    final (_, downloads) = await openLibrary(tester);
-    const url = 'https://cover.invalid/second.jpg';
-    const first = DownloadEntry(
-      song: Song(id: '1', title: '无封面', artist: '歌手', hash: 'A'),
-      quality: AudioQuality.standard,
-      status: DownloadStatus.downloaded,
-    );
-    const second = DownloadEntry(
-      song: Song(id: '2', title: '有封面', artist: '歌手', hash: 'B', coverUrl: url),
-      quality: AudioQuality.standard,
-      status: DownloadStatus.downloaded,
-    );
-    final cover = find.byWidgetPredicate((w) => w is Artwork && w.url == url);
-    downloads.show([first, second]);
-    await tester.pumpAndSettle();
-    expect(find.text('2 首'), findsOneWidget);
-    expect(cover, findsNothing);
-    downloads.show([second, first]);
-    await tester.pumpAndSettle();
-    expect(cover, findsOneWidget);
+  testWidgets('本地音乐与已下载入口收进顶部图标栏，下方不再显示紧凑胶囊', (tester) async {
+    await openLibrary(tester);
+    expect(find.byTooltip('本地音乐'), findsOneWidget);
+    expect(find.byTooltip('已下载'), findsOneWidget);
+    expect(find.text('mine'), findsNothing);
+    expect(find.textContaining(' 首'), findsNothing);
   });
 
   testWidgets('LibraryPage 最近卡片封面以真实播放历史为准，点播失败不提前覆盖', (tester) async {

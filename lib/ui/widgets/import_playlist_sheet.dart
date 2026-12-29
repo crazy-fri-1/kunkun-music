@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 
 import '../../controllers/auth_controller.dart';
 import '../../models/music_models.dart';
@@ -122,7 +123,7 @@ class _ImportPlaylistSheetState extends State<ImportPlaylistSheet> {
     final result = _result;
     if (result == null) return;
     if (!widget.auth.isLoggedIn) {
-      setState(() => _error = '请先登录坤坤动听的酷狗账号，再导入歌单');
+      setState(() => _error = '请先登录Fono的酷狗账号，再导入歌单');
       return;
     }
     if (_selectedListId == _newPlaylist &&
@@ -286,7 +287,7 @@ class _ImportPlaylistSheetState extends State<ImportPlaylistSheet> {
                       color: colors.primary.withValues(alpha: .10),
                       borderRadius: BorderRadius.circular(11),
                     ),
-                    child: Icon(
+                    child: AppIcon(
                       Icons.playlist_add_rounded,
                       size: 21,
                       color: colors.primary,
@@ -338,7 +339,7 @@ class _ImportPlaylistSheetState extends State<ImportPlaylistSheet> {
                 const SizedBox(height: 14),
                 FilledButton.icon(
                   onPressed: _step == _ImportStep.parsing ? null : _parse,
-                  icon: const Icon(Icons.link_rounded),
+                  icon: const AppIcon(Icons.link_rounded),
                   label: Text(_step == _ImportStep.parsing ? '解析中…' : '解析歌单'),
                 ),
               ] else if (result != null) ...[
@@ -412,7 +413,7 @@ class _ImportPlaylistSheetState extends State<ImportPlaylistSheet> {
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: _import,
-                    icon: const Icon(Icons.playlist_add_rounded),
+                    icon: const AppIcon(Icons.playlist_add_rounded),
                     label: const Text('开始导入'),
                   ),
                   TextButton(
@@ -458,14 +459,18 @@ class _ImportPlaylistSheetState extends State<ImportPlaylistSheet> {
                       ExpansionTile(
                         title: Text('写入待确认 ${_progress.unconfirmed.length} 首'),
                         subtitle: const Text('请先刷新目标歌单，核对后再导入'),
-                        children: [SelectableText(_progress.unconfirmed.join('\n'))],
+                        children: [
+                          SelectableText(_progress.unconfirmed.join('\n')),
+                        ],
                       ),
                     if (_progress.failed.isNotEmpty)
                       ExpansionTile(
                         title: const Text('请求失败的歌曲（可重新导入）'),
                         children: [SelectableText(_progress.failed.join('\n'))],
                       ),
-                    if (_progress.failed.isNotEmpty || _progress.unconfirmed.isNotEmpty || _cancelRequested)
+                    if (_progress.failed.isNotEmpty ||
+                        _progress.unconfirmed.isNotEmpty ||
+                        _cancelRequested)
                       TextButton(
                         onPressed: _import,
                         child: const Text('重新导入（跳过已有歌曲）'),

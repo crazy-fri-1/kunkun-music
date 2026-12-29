@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'support/find_app_icon.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kunkun_music/controllers/auth_controller.dart';
@@ -113,7 +114,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final serial = player.playRequestSerial;
-    await tester.tap(find.byIcon(Icons.queue_music_rounded));
+    await tester.tap(findAppIcon(Icons.queue_music_rounded));
     await tester.pumpAndSettle();
     await tester.tap(find.text('清空'));
     await tester.pumpAndSettle();
@@ -194,7 +195,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('待播 · 2 首'), findsOneWidget);
-    final handles = find.byIcon(Icons.drag_handle_rounded);
+    final handles = findAppIcon(Icons.drag_handle_rounded);
     final start = tester.getCenter(handles.first);
     final end = tester.getCenter(handles.last);
     await tester.dragFrom(start, (end - start) * .8);

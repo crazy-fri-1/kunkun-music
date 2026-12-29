@@ -214,13 +214,13 @@ Future<void> showSongActionSheet({
                       ),
                       IconButton(
                         tooltip: '分享歌曲',
-                        icon: const Icon(Icons.share_outlined),
+                        icon: const AppIcon(Icons.share_outlined),
                         onPressed: () {
                           Navigator.of(sheetContext).pop();
                           final shareText =
                               '🎵 推荐歌曲：《${song.title}》 - ${song.artist}'
                               '${song.albumName != null && song.albumName!.isNotEmpty ? '（专辑：${song.albumName}）' : ''}\n'
-                              '来自坤坤动听';
+                              '来自 Fono';
                           Clipboard.setData(ClipboardData(text: shareText));
                           Toast.success('已复制歌曲分享信息到剪贴板');
                         },
@@ -483,7 +483,7 @@ class _SongActionTile extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final color = action.danger ? colorScheme.error : colorScheme.onSurface;
     return ListTile(
-      leading: Icon(action.icon, color: color),
+      leading: AppIcon(action.icon, color: color),
       title: Text(action.title, style: TextStyle(color: color)),
       subtitle: action.subtitle == null ? null : Text(action.subtitle!),
       onTap: () => Navigator.of(context).pop(action),
@@ -509,7 +509,7 @@ Widget _buildCarActionDialogContent(
             children: [
               IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close_rounded),
+                icon: const AppIcon(Icons.close_rounded),
                 style: IconButton.styleFrom(
                   backgroundColor: colorScheme.surfaceContainerHighest
                       .withValues(alpha: 0.5),
@@ -587,7 +587,7 @@ class _CarGridActionItem extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(action.icon, color: color, size: 22),
+              AppIcon(action.icon, color: color, size: 22),
               const SizedBox(height: 6),
               Text(
                 action.title,

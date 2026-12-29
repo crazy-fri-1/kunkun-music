@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="lib/assets/logo_app.png" alt="坤坤动听 Logo" width="112" height="112" />
+  <img src="lib/assets/logo_app.png" alt="Fono Logo" width="112" height="112" />
 </p>
 
-<h1 align="center">坤坤动听</h1>
+<h1 align="center">Fono</h1>
 
 <p align="center">
   <strong>基于 Flutter 构建的 Android 第三方音乐客户端</strong>
@@ -19,7 +19,7 @@
 
 ## 📖 简介
 
-坤坤动听是一个仅支持 **Android 端** 的音乐播放器，数据来自第三方音乐 API，支持音乐搜索与推荐、在线播放、多音质、歌词、歌单管理、跨平台歌单导入、下载与本地音乐、云盘等功能。
+Fono是一个仅支持 **Android 端** 的音乐播放器，数据来自第三方音乐 API，支持音乐搜索与推荐、在线播放、多音质、歌词、歌单管理、跨平台歌单导入、下载与本地音乐、云盘等功能。
 
 > 该项目通过第三方 API 获取音乐数据，仅供学习交流使用，请勿用于商业用途。
 
@@ -147,6 +147,6 @@ lib/
 
 ### 开源引用与致谢
 
-本项目「坤坤动听」现已独立演进，早期版本基于开源项目 [kgka_Music_hl（KA Music）](https://github.com/umr-xiaomai/kgka_Music_hl) 二次开发，并参考了该仓库在音频焦点、播放打断恢复与防意外外放方面的设计（[PR #175](https://github.com/umr-xiaomai/kgka_Music_hl/pull/175)、[PR #190](https://github.com/umr-xiaomai/kgka_Music_hl/pull/190)）。感谢原作者 `umr-xiaomai` 及社区贡献者提供的代码基础与设计参考。
+本项目「Fono」现已独立演进，早期版本基于开源项目 [kgka_Music_hl（KA Music）](https://github.com/umr-xiaomai/kgka_Music_hl) 二次开发，并参考了该仓库在音频焦点、播放打断恢复与防意外外放方面的设计（[PR #175](https://github.com/umr-xiaomai/kgka_Music_hl/pull/175)、[PR #190](https://github.com/umr-xiaomai/kgka_Music_hl/pull/190)）。感谢原作者 `umr-xiaomai` 及社区贡献者提供的代码基础与设计参考。
 
 上游仓库未附带开源许可证；本项目保留上述来源说明，界面、图标与交互已独立设计与实现。

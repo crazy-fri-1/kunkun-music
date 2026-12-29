@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import '../design_tokens.dart';
 
 import '../../controllers/auth_controller.dart';
@@ -198,7 +199,7 @@ class _VipInfoPageState extends State<VipInfoPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
+          AppIcon(
             Icons.cloud_off_rounded,
             size: 56,
             color: colorScheme.onSurfaceVariant.withValues(alpha: .5),
@@ -212,7 +213,7 @@ class _VipInfoPageState extends State<VipInfoPage> {
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: _load,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const AppIcon(Icons.refresh_rounded),
             label: const Text('重试'),
           ),
         ],
@@ -242,7 +243,7 @@ class _VipStatusCard extends StatelessWidget {
       color: isVip ? colorScheme.primaryContainer : null,
       child: Row(
         children: [
-          Icon(
+          AppIcon(
             Icons.workspace_premium_rounded,
             size: 44,
             color: isVip ? colorScheme.primary : colorScheme.onSurfaceVariant,
@@ -315,7 +316,7 @@ class _DailyVipCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
+              AppIcon(
                 Icons.card_giftcard_rounded,
                 color: colorScheme.primary,
                 size: 32,
@@ -366,7 +367,7 @@ class _DailyVipCard extends StatelessWidget {
           const Divider(height: 24),
           Row(
             children: [
-              Icon(
+              AppIcon(
                 Icons.autorenew_rounded,
                 color: colorScheme.primary,
                 size: 22,
@@ -426,7 +427,7 @@ class _BusiVipTile extends StatelessWidget {
       borderRadius: AppRadius.md,
       child: Row(
         children: [
-          Icon(
+          AppIcon(
             info.isVip ? Icons.verified_rounded : Icons.verified_outlined,
             color: info.isVip
                 ? colorScheme.primary

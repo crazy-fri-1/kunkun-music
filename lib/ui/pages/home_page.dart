@@ -361,24 +361,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
-  void _openTopAlbum(TopAlbumItem album) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => PlaylistDetailPage(
-          api: widget.api,
-          auth: widget.auth,
-          player: widget.player,
-          playlist: PlaylistSummary(
-            id: album.id,
-            title: album.name,
-            subtitle: album.singerName,
-            coverUrl: album.coverUrl,
-          ),
-        ),
-      ),
-    );
-  }
-
   void _openRecommendedSongCard(RecommendedSongCard card) {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -412,7 +394,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           player: widget.player,
           playlist: PlaylistSummary(
             id: 'daily-recommend',
-            title: '潮流尝鲜',
+            title: '每日推荐',
             subtitle: '每日推荐 · 为你精选',
             coverUrl: songs.first.coverUrl,
             songCount: songs.length,
@@ -639,6 +621,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           ),
                         ),
                       ),
+                      const SliverToBoxAdapter(
+                        child: SizedBox(height: AppSpacing.xl),
+                      ),
                       SliverToBoxAdapter(
                         child: _HomeFrame(
                           child: _RecommendContentView(
@@ -653,7 +638,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                             ),
                             onViewArtist: _openArtist,
                             onOpenPlaylist: _openPlaylist,
-                            onOpenTopAlbum: _openTopAlbum,
                             onOpenRecommendedSongCard: _openRecommendedSongCard,
                             onOpenDailyAll: _openDailyAll,
                           ),
@@ -822,6 +806,7 @@ class _RecommendHeader extends StatelessWidget {
                       cacheWidth: 128,
                       cacheHeight: 128,
                       fit: BoxFit.cover,
+                      filterQuality: FilterQuality.medium,
                     ),
                   ),
                   const Spacer(),
@@ -1053,7 +1038,7 @@ class _FeatureShelf extends StatelessWidget {
                                   child: const Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(
+                                      AppIcon(
                                         Icons.auto_awesome_rounded,
                                         color: Colors.white,
                                         size: 15,
@@ -1145,7 +1130,9 @@ class _FeatureShelf extends StatelessWidget {
                           ).colorScheme.surfaceContainerHigh,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.local_fire_department_rounded),
+                        child: const AppIcon(
+                          Icons.local_fire_department_rounded,
+                        ),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
@@ -1181,7 +1168,7 @@ class _FeatureShelf extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       else
-                        const Icon(Icons.play_arrow_rounded),
+                        const AppIcon(Icons.play_arrow_rounded),
                     ],
                   ),
                 ),
@@ -1239,7 +1226,7 @@ class _HeroPlayButton extends StatelessWidget {
                 color: Colors.black87,
               ),
             )
-          : Icon(icon, color: Colors.black87, size: 28),
+          : AppIcon(icon, color: Colors.black87, size: 28),
     );
   }
 }
@@ -1253,7 +1240,6 @@ class _RecommendContentView extends StatelessWidget {
     required this.onLikeTap,
     required this.onViewArtist,
     required this.onOpenPlaylist,
-    required this.onOpenTopAlbum,
     required this.onOpenRecommendedSongCard,
     required this.onOpenDailyAll,
   });
@@ -1265,7 +1251,6 @@ class _RecommendContentView extends StatelessWidget {
   final ValueChanged<Song> onLikeTap;
   final ValueChanged<Song> onViewArtist;
   final ValueChanged<PlaylistSummary> onOpenPlaylist;
-  final ValueChanged<TopAlbumItem> onOpenTopAlbum;
   final ValueChanged<RecommendedSongCard> onOpenRecommendedSongCard;
   final ValueChanged<List<Song>> onOpenDailyAll;
 
@@ -1282,43 +1267,15 @@ class _RecommendContentView extends StatelessWidget {
           onViewArtist: onViewArtist,
           onOpenAll: () => onOpenDailyAll(data.daily.songs),
         ),
-        const SizedBox(height: AppSpacing.xxl),
-      ],
-      if (data.topAlbums.isNotEmpty) ...[
-        _DiscoveryBanner(
-          title: data.topAlbums.first.name,
-          subtitle: data.topAlbums.first.singerName ?? '',
-          coverUrl: data.topAlbums.first.coverUrl,
-          onTap: () => onOpenTopAlbum(data.topAlbums.first),
-        ),
-        const SizedBox(height: AppSpacing.xxl),
-      ] else if (data.playlists.isNotEmpty) ...[
-        _DiscoveryBanner(
-          title: data.playlists.first.title,
-          subtitle: data.playlists.first.subtitle ?? '精选歌单',
-          coverUrl: data.playlists.first.coverUrl,
-          onTap: () => onOpenPlaylist(data.playlists.first),
-        ),
-        const SizedBox(height: AppSpacing.xxl),
+        const SizedBox(height: AppSpacing.xl),
       ],
     ];
 
     final leftChildren = <Widget>[
       if (data.playlists.isNotEmpty)
         _PlaylistRail(playlists: data.playlists, onTap: onOpenPlaylist),
-      if (data.playlists.isNotEmpty && data.topSongs.isNotEmpty)
-        const SizedBox(height: AppSpacing.xxl),
-      if (data.topSongs.isNotEmpty)
-        _TopSongRail(
-          songs: data.topSongs,
-          onPlay: (song) => onPlay(song, data.topSongs),
-        ),
     ];
     final rightChildren = <Widget>[
-      if (data.topAlbums.isNotEmpty)
-        _TopAlbumRail(albums: data.topAlbums, onTap: onOpenTopAlbum),
-      if (data.topAlbums.isNotEmpty && data.recommendedSongCards.isNotEmpty)
-        const SizedBox(height: AppSpacing.xxl),
       if (data.recommendedSongCards.isNotEmpty)
         _RecommendedSongCardRail(
           cards: data.recommendedSongCards,
@@ -1404,19 +1361,19 @@ class _DiscoverySongSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: 4, top: 4, bottom: 8),
+              padding: const EdgeInsets.only(bottom: 12),
               child: Row(
                 children: [
                   Text(
-                    '潮流尝鲜',
-                    style: TextStyle(
-                      fontSize: 22,
-                      color: UdPalette.ink(context),
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -.4,
+                    '每日推荐',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Theme.of(context).colorScheme.onSurface,
+                      letterSpacing: -.3,
                     ),
                   ),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: 8),
                   Tooltip(
                     message: '播放全部',
                     child: Material(
@@ -1425,8 +1382,8 @@ class _DiscoverySongSection extends StatelessWidget {
                         customBorder: const CircleBorder(),
                         onTap: () => onPlay(songs.first, songs),
                         child: Container(
-                          width: 32,
-                          height: 32,
+                          width: 28,
+                          height: 28,
                           decoration: BoxDecoration(
                             color: UdPalette.cardBg(context),
                             shape: BoxShape.circle,
@@ -1675,261 +1632,6 @@ class _DiscoverySongRow extends StatelessWidget {
   }
 }
 
-/// 首页大幅推荐卡片：封面 + 标题 + 圆形加号按钮。
-class _DiscoveryBanner extends StatelessWidget {
-  const _DiscoveryBanner({
-    required this.title,
-    required this.subtitle,
-    required this.coverUrl,
-    required this.onTap,
-  });
-
-  final String title;
-  final String subtitle;
-  final String? coverUrl;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 1.95,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(28),
-          onTap: onTap,
-          child: Ink(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              boxShadow: UdPalette.cardShadow(context),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (coverUrl != null)
-                    Image.network(
-                      coverUrl!,
-                      fit: BoxFit.cover,
-                      cacheWidth: 480,
-                      cacheHeight: 480,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.black.withValues(alpha: .05),
-                          Colors.black.withValues(alpha: .58),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (subtitle.trim().isNotEmpty) ...[
-                                Text(
-                                  subtitle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: .82),
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                              ],
-                              Text(
-                                title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.w900,
-                                  height: 1.1,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFFFE3D0),
-                            shape: BoxShape.circle,
-                          ),
-                          alignment: Alignment.center,
-                          child: const UdIcon('plus', size: 28, hideBlob: true),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 新歌速递横向区块。
-class _TopSongRail extends StatelessWidget {
-  const _TopSongRail({required this.songs, required this.onPlay});
-
-  final List<Song> songs;
-  final ValueChanged<Song> onPlay;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppHorizontalRail<Song>(
-      title: '新歌速递',
-      items: songs,
-      height: 188,
-      itemWidth: 136,
-      topPadding: 0,
-      padding: EdgeInsets.zero,
-      headerPadding: EdgeInsets.zero,
-      itemBuilder: (context, song) =>
-          _TopSongCard(song: song, onTap: () => onPlay(song)),
-    );
-  }
-}
-
-class _TopSongCard extends StatelessWidget {
-  const _TopSongCard({required this.song, required this.onTap});
-
-  final Song song;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final size = constraints.maxWidth.isFinite
-            ? constraints.maxWidth
-            : 136.0;
-        return InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Artwork(url: song.coverUrl, size: size, borderRadius: 20),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                song.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                song.artist,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// 新碟上架横向区块。
-class _TopAlbumRail extends StatelessWidget {
-  const _TopAlbumRail({required this.albums, required this.onTap});
-
-  final List<TopAlbumItem> albums;
-  final ValueChanged<TopAlbumItem> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    if (albums.isEmpty) return const SizedBox.shrink();
-    return AppHorizontalRail<TopAlbumItem>(
-      title: '新碟上架',
-      items: albums,
-      height: 188,
-      itemWidth: 136,
-      topPadding: 0,
-      padding: EdgeInsets.zero,
-      headerPadding: EdgeInsets.zero,
-      itemBuilder: (context, album) =>
-          _TopAlbumCard(album: album, onTap: () => onTap(album)),
-    );
-  }
-}
-
-class _TopAlbumCard extends StatelessWidget {
-  const _TopAlbumCard({required this.album, required this.onTap});
-
-  final TopAlbumItem album;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final size = constraints.maxWidth.isFinite
-            ? constraints.maxWidth
-            : 136.0;
-        return InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Artwork(url: album.coverUrl, size: size, borderRadius: 20),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                album.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                album.singerName ?? '',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
 /// 探索发现中的 6 组推荐歌曲。
 class _RecommendedSongCardRail extends StatelessWidget {
   const _RecommendedSongCardRail({required this.cards, required this.onTap});
@@ -2000,56 +1702,27 @@ class _RecommendedSongCardTile extends StatelessWidget {
   }
 }
 
-class _PlaylistRail extends StatefulWidget {
+class _PlaylistRail extends StatelessWidget {
   const _PlaylistRail({required this.playlists, required this.onTap});
 
   final List<PlaylistSummary> playlists;
   final ValueChanged<PlaylistSummary> onTap;
 
   @override
-  State<_PlaylistRail> createState() => _PlaylistRailState();
-}
-
-class _PlaylistRailState extends State<_PlaylistRail> {
-  static const _collapsedCount = 6;
-  bool _expanded = false;
-
-  @override
   Widget build(BuildContext context) {
-    final playlists = widget.playlists;
     if (playlists.isEmpty) {
       return const SizedBox.shrink();
     }
-
-    final visible = _expanded
-        ? playlists
-        : playlists.take(_collapsedCount).toList();
-
     return AppHorizontalRail<PlaylistSummary>(
       title: '推荐歌单',
-      items: visible,
+      items: playlists,
       height: 224,
       itemWidth: 148,
       topPadding: 0,
       padding: EdgeInsets.zero,
       headerPadding: EdgeInsets.zero,
-      action: playlists.length > _collapsedCount
-          ? TextButton.icon(
-              onPressed: () => setState(() => _expanded = !_expanded),
-              icon: AppIcon(
-                _expanded
-                    ? Icons.expand_less_rounded
-                    : Icons.expand_more_rounded,
-                size: 20,
-                color: UdPalette.lilacFg(context),
-              ),
-              label: Text(_expanded ? '收起' : '展开全部'),
-            )
-          : null,
-      itemBuilder: (context, playlist) => _PlaylistCard(
-        playlist: playlist,
-        onTap: () => widget.onTap(playlist),
-      ),
+      itemBuilder: (context, playlist) =>
+          _PlaylistCard(playlist: playlist, onTap: () => onTap(playlist)),
     );
   }
 }
@@ -2393,7 +2066,7 @@ class _PillCard extends StatelessWidget {
               color: colorScheme.primaryContainer,
               shape: BoxShape.circle,
             ),
-            child: Icon(
+            child: AppIcon(
               Icons.graphic_eq_rounded,
               color: colorScheme.onPrimaryContainer,
               size: 18,

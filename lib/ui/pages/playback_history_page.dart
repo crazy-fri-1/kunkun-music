@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import '../widgets/liquid_glass_ui.dart';
 import '../widgets/favorite_button.dart';
 import '../design_tokens.dart';
@@ -245,7 +246,7 @@ class _PlaybackHistoryPageState extends State<PlaybackHistoryPage> {
         IconButton(
           tooltip: '清空',
           onPressed: count > 0 ? _confirmClear : null,
-          icon: const Icon(Icons.delete_sweep_outlined),
+          icon: const AppIcon(Icons.delete_sweep_outlined),
         ),
       ],
     );
@@ -447,7 +448,7 @@ class _HistorySongRow extends StatelessWidget {
                       ],
                     );
                   },
-                  icon: const Icon(Icons.more_horiz_rounded),
+                  icon: const AppIcon(Icons.more_horiz_rounded),
                 ),
               ],
             ),
@@ -477,7 +478,7 @@ class _EmptyOrError extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
+          AppIcon(
             icon,
             size: 56,
             color: colorScheme.onSurfaceVariant.withValues(alpha: .5),

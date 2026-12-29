@@ -524,7 +524,7 @@ class SettingsPage extends StatelessWidget {
                 for (final item in options) ...[
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(
+                    leading: AppIcon(
                       item.$1 == current
                           ? Icons.radio_button_checked_rounded
                           : Icons.radio_button_off_rounded,
@@ -962,7 +962,7 @@ class _CacheManagementSheetState extends State<_CacheManagementSheet> {
         Widget option(bool titleFirst, String title, String sample) {
           final checked = titleFirst == selected;
           return ListTile(
-            leading: Icon(
+            leading: AppIcon(
               checked
                   ? Icons.radio_button_checked_rounded
                   : Icons.radio_button_off_rounded,
@@ -1076,7 +1076,7 @@ class _CacheManagementSheetState extends State<_CacheManagementSheet> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
+                    AppIcon(
                       Icons.drive_file_rename_outline_rounded,
                       size: 22,
                       color: Theme.of(context).colorScheme.primary,
@@ -1127,7 +1127,7 @@ class _CacheManagementSheetState extends State<_CacheManagementSheet> {
                 children: [
                   Row(
                     children: [
-                      Icon(
+                      AppIcon(
                         Icons.folder_outlined,
                         size: 20,
                         color: Theme.of(context).colorScheme.primary,
@@ -1214,7 +1214,7 @@ class _CacheManagementSheetState extends State<_CacheManagementSheet> {
               ),
               child: Row(
                 children: [
-                  Icon(
+                  AppIcon(
                     Icons.rule_rounded,
                     size: 22,
                     color: Theme.of(context).colorScheme.primary,
@@ -1290,7 +1290,7 @@ class _CacheItem extends StatelessWidget {
               color: colorScheme.primary.withValues(alpha: .10),
               borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(icon, size: 19, color: colorScheme.primary),
+            child: AppIcon(icon, size: 19, color: colorScheme.primary),
           ),
           const SizedBox(width: 12),
           Expanded(

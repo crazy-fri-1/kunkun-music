@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'support/find_app_icon.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -258,7 +259,7 @@ void main() {
       addTearDown(downloads.dispose);
       if (outcome == 'complete') {
         player.downloadController = downloads;
-        await tester.tap(find.byIcon(Icons.download_rounded).hitTestable());
+        await tester.tap(findAppIcon(Icons.download_rounded).hitTestable());
         await tester.pump();
         expect(downloads.submitted, isEmpty);
       }

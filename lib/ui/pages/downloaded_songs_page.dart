@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import 'package:flutter/services.dart';
 
 import '../../controllers/auth_controller.dart';
@@ -151,7 +152,7 @@ class _DownloadedSongsPageState extends State<DownloadedSongsPage>
                             dimension: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.refresh_rounded),
+                        : const AppIcon(Icons.refresh_rounded),
                   );
                 },
               ),
@@ -270,7 +271,7 @@ class _DownloadedList extends StatelessWidget {
             if (downloads.relinkableCount > 0)
               SliverToBoxAdapter(
                 child: ListTile(
-                  leading: const Icon(Icons.link_rounded),
+                  leading: const AppIcon(Icons.link_rounded),
                   title: Text('${downloads.relinkableCount} 首旧下载可核对'),
                   subtitle: Text(
                     downloads.scanning ? '正在校验文件…' : '恢复关联后可从原歌单离线播放',
@@ -284,7 +285,7 @@ class _DownloadedList extends StatelessWidget {
             else if (downloads.partialScan)
               SliverToBoxAdapter(
                 child: ListTile(
-                  leading: const Icon(Icons.info_outline_rounded),
+                  leading: const AppIcon(Icons.info_outline_rounded),
                   title: Text(
                     downloads.hasReplacedDownloads
                         ? '扫描不完整，部分文件与下载记录不一致'
@@ -518,12 +519,12 @@ class _DownloadedSongRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.play_circle_fill_rounded),
+                  icon: const AppIcon(Icons.play_circle_fill_rounded),
                   color: colorScheme.primary,
                   onPressed: play,
                 ),
                 IconButton(
-                  icon: const Icon(Icons.more_vert_rounded),
+                  icon: const AppIcon(Icons.more_vert_rounded),
                   onPressed: () => _showActions(context),
                 ),
               ],
@@ -647,7 +648,7 @@ class _DownloadedSongRow extends StatelessWidget {
           children: [
             for (final action in _removalActions(context))
               ListTile(
-                leading: Icon(action.icon),
+                leading: AppIcon(action.icon),
                 title: Text(action.title),
                 subtitle: action.subtitle == null
                     ? null
@@ -665,7 +666,7 @@ class _DownloadedSongRow extends StatelessWidget {
               ),
             if (filePath != null && filePath.isNotEmpty) ...[
               ListTile(
-                leading: const Icon(Icons.folder_open_rounded),
+                leading: const AppIcon(Icons.folder_open_rounded),
                 title: const Text('打开文件夹'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -673,7 +674,7 @@ class _DownloadedSongRow extends StatelessWidget {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.info_outline_rounded),
+                leading: const AppIcon(Icons.info_outline_rounded),
                 title: const Text('查看文件路径'),
                 subtitle: Text(
                   filePath,
@@ -761,7 +762,7 @@ class _DownloadingRow extends StatelessWidget {
           IconButton(
             tooltip: '取消下载',
             onPressed: () => downloads.cancelDownload(song),
-            icon: const Icon(Icons.close_rounded),
+            icon: const AppIcon(Icons.close_rounded),
           ),
         ],
       ),
@@ -796,13 +797,13 @@ class _FailedRow extends StatelessWidget {
         children: [
           IconButton(
             tooltip: '重新下载',
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const AppIcon(Icons.refresh_rounded),
             color: colorScheme.primary,
             onPressed: () => downloads.download(song, entry.quality),
           ),
           IconButton(
             tooltip: '移除',
-            icon: const Icon(Icons.close_rounded),
+            icon: const AppIcon(Icons.close_rounded),
             onPressed: () => downloads.removeFailed(song),
           ),
         ],
@@ -880,7 +881,7 @@ class _PlayCacheList extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline_rounded),
+                    icon: const AppIcon(Icons.delete_outline_rounded),
                     onPressed: () async {
                       try {
                         await downloads.deletePlayCache(
@@ -941,7 +942,7 @@ Widget _emptyState(BuildContext context, String title, String subtitle) {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          AppIcon(
             Icons.download_done_rounded,
             size: 64,
             color: colorScheme.outline,

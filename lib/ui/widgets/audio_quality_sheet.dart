@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 
 import '../../controllers/player_controller.dart';
 import '../../models/music_models.dart';
@@ -141,7 +142,7 @@ Future<AudioQuality?> showAudioQualitySheet({
                 ],
                 if (retry != null)
                   TextButton.icon(
-                    icon: const Icon(Icons.refresh_rounded),
+                    icon: const AppIcon(Icons.refresh_rounded),
                     label: const Text('重新获取所选在线音质'),
                     onPressed: () {
                       Navigator.of(sheetContext).pop();
@@ -158,11 +159,11 @@ Future<AudioQuality?> showAudioQualitySheet({
                       for (final quality in AudioQuality.values) ...[
                         ListTile(
                           onTap: () => Navigator.of(sheetContext).pop(quality),
-                          leading: Icon(_iconForQuality(quality)),
+                          leading: AppIcon(_iconForQuality(quality)),
                           title: Text(quality.label),
                           subtitle: Text(quality.badge),
                           trailing: selected == quality
-                              ? Icon(
+                              ? AppIcon(
                                   Icons.check_rounded,
                                   color: colorScheme.primary,
                                 )

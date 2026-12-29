@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 
 import '../../controllers/auth_controller.dart';
 import '../../controllers/player_controller.dart';
@@ -90,7 +91,7 @@ Future<void> openArtistDetail({
                       ? null
                       : NetworkImage(artist.avatarUrl!),
                   child: artist.avatarUrl == null
-                      ? const Icon(Icons.person_rounded)
+                      ? const AppIcon(Icons.person_rounded)
                       : null,
                 ),
                 title: Text(

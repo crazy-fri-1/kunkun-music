@@ -73,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final initial = calls.singleWhere((c) => c.method == 'show');
-    expect((initial.arguments as Map)['current'], '坤坤动听桌面歌词样式预览');
+    expect((initial.arguments as Map)['current'], 'Fono 桌面歌词样式预览');
     expect((initial.arguments as Map)['next'], '调整字体、颜色与透明度实时生效');
     expect((initial.arguments as Map)['isPlaying'], isFalse);
     player.setAppForeground(false);
@@ -95,7 +95,7 @@ void main() {
     );
     await tester.pump();
     final update = calls.singleWhere((c) => c.method == 'updateLyrics');
-    expect((update.arguments as Map)['current'], '坤坤动听桌面歌词样式预览');
+    expect((update.arguments as Map)['current'], 'Fono 桌面歌词样式预览');
     calls.clear();
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

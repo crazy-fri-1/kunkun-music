@@ -21,43 +21,63 @@ void main() {
     } catch (_) {}
   });
 
-  test('LogEntry formats correctly with timestamp, level, tag, and message', () {
-    final entry = LogEntry(
-      timestamp: DateTime(2026, 10, 26, 12, 34, 56, 789),
-      level: LogLevel.info,
-      message: 'Test message',
-      tag: 'Player',
-    );
+  test(
+    'LogEntry formats correctly with timestamp, level, tag, and message',
+    () {
+      final entry = LogEntry(
+        timestamp: DateTime(2026, 10, 26, 12, 34, 56, 789),
+        level: LogLevel.info,
+        message: 'Test message',
+        tag: 'Player',
+      );
 
-    final formatted = entry.format();
-    expect(formatted, contains('[2026-10-26 12:34:56.789]'));
-    expect(formatted, contains('[INFO ]'));
-    expect(formatted, contains('[Player]'));
-    expect(formatted, contains('Test message'));
-  });
+      final formatted = entry.format();
+      expect(formatted, contains('[2026-10-26 12:34:56.789]'));
+      expect(formatted, contains('[INFO ]'));
+      expect(formatted, contains('[Player]'));
+      expect(formatted, contains('Test message'));
+    },
+  );
 
   test('LogService records entries into memory and notifies stream', () async {
     final entriesFromStream = <LogEntry>[];
     final sub = LogService.instance.logStream.listen(entriesFromStream.add);
 
-    LogService.instance.record('Hello log test', level: LogLevel.info, tag: 'Test');
+    LogService.instance.record(
+      'Hello log test',
+      level: LogLevel.info,
+      tag: 'Test',
+    );
     LogService.instance.record('An error occurred', level: LogLevel.error);
 
     await Future<void>.delayed(const Duration(milliseconds: 50));
     await sub.cancel();
 
-    expect(LogService.instance.recentEntries.any((e) => e.message == 'Hello log test'), isTrue);
-    expect(LogService.instance.recentEntries.any((e) => e.message == 'An error occurred'), isTrue);
+    expect(
+      LogService.instance.recentEntries.any(
+        (e) => e.message == 'Hello log test',
+      ),
+      isTrue,
+    );
+    expect(
+      LogService.instance.recentEntries.any(
+        (e) => e.message == 'An error occurred',
+      ),
+      isTrue,
+    );
     expect(entriesFromStream.any((e) => e.message == 'Hello log test'), isTrue);
   });
 
-  test('LogService exports log text with system info header and full content', () async {
-    LogService.instance.record('Log before export', level: LogLevel.info);
-    final text = await LogService.instance.exportLogsText();
+  test(
+    'LogService exports log text with system info header and full content',
+    () async {
+      LogService.instance.record('Log before export', level: LogLevel.info);
+      final text = await LogService.instance.exportLogsText();
 
-    expect(text, contains('坤坤动听 Diagnostics Log (Full Logs)'));
-    expect(text, contains('Log before export'));
-  });
+      expect(text, contains('Fono Diagnostics Log (Full Logs)'));
+      expect(text, contains('Log before export'));
+    },
+  );
 
   test('LogService returns valid LogStats', () async {
     LogService.instance.record('Stats testing entry');
@@ -70,9 +90,14 @@ void main() {
   });
 
   test('LogService exports full log to file in specified directory', () async {
-    final exportDir = await Directory.systemTemp.createTemp('ka_log_export_test_');
+    final exportDir = await Directory.systemTemp.createTemp(
+      'ka_log_export_test_',
+    );
     try {
-      LogService.instance.record('File export log entry', level: LogLevel.warning);
+      LogService.instance.record(
+        'File export log entry',
+        level: LogLevel.warning,
+      );
       final filePath = await LogService.instance.exportLogsToFile(
         customDestinationDir: exportDir.path,
         fullLogs: true,
@@ -85,7 +110,7 @@ void main() {
 
       final content = await file.readAsString();
       expect(content, contains('File export log entry'));
-      expect(content, contains('坤坤动听 Diagnostics Log (Full Logs)'));
+      expect(content, contains('Fono Diagnostics Log (Full Logs)'));
     } finally {
       if (exportDir.existsSync()) {
         exportDir.deleteSync(recursive: true);
@@ -94,7 +119,9 @@ void main() {
   });
 
   test('LogService exports custom filtered content to file', () async {
-    final exportDir = await Directory.systemTemp.createTemp('ka_log_export_filter_');
+    final exportDir = await Directory.systemTemp.createTemp(
+      'ka_log_export_filter_',
+    );
     try {
       final filePath = await LogService.instance.exportLogsToFile(
         customDestinationDir: exportDir.path,
@@ -107,7 +134,10 @@ void main() {
       expect(file.existsSync(), isTrue);
 
       final content = await file.readAsString();
-      expect(content, equals('[2026-10-26 12:00:00.000] [ERROR] Only filtered error'));
+      expect(
+        content,
+        equals('[2026-10-26 12:00:00.000] [ERROR] Only filtered error'),
+      );
     } finally {
       if (exportDir.existsSync()) {
         exportDir.deleteSync(recursive: true);
@@ -122,7 +152,10 @@ void main() {
     await LogService.instance.clearLogs();
     // After clear, only the reset session message exists in recentEntries
     expect(LogService.instance.recentEntries.length, equals(1));
-    expect(LogService.instance.recentEntries.first.message, contains('Log cleared and new session started'));
+    expect(
+      LogService.instance.recentEntries.first.message,
+      contains('Log cleared and new session started'),
+    );
   });
 
   test('LogService 滚动日志文件按时间正序导出且并发 flush 不提前漏刷', () async {

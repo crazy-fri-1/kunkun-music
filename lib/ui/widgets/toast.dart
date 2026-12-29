@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 import '../design_tokens.dart';
 
 /// Toast 类型，决定图标与配色。
@@ -206,7 +207,7 @@ class _ToastViewState extends State<_ToastView>
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(icon, size: 20, color: accentColor),
+                          AppIcon(icon, size: 20, color: accentColor),
                           const SizedBox(width: 10),
                           Flexible(
                             child: Text(

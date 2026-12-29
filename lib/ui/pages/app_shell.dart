@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 
 import '../design_tokens.dart';
 
@@ -652,7 +654,7 @@ class _AppShellState extends State<AppShell>
               ),
               child: Row(
                 children: [
-                  Icon(
+                  AppIcon(
                     Icons.search_rounded,
                     color: colorScheme.onSurfaceVariant,
                     size: 22, // Increased from 20
@@ -730,7 +732,7 @@ class _AppShellState extends State<AppShell>
           IconButton(
             tooltip: '设置',
             iconSize: 28, // Increased iconSize from default (24)
-            icon: const Icon(Icons.settings_rounded),
+            icon: const AppIcon(Icons.settings_rounded),
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -870,6 +872,7 @@ class _KaNavigationRail extends StatelessWidget {
                     cacheWidth: 128,
                     cacheHeight: 128,
                     fit: BoxFit.cover,
+                    filterQuality: FilterQuality.medium,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -923,7 +926,7 @@ class _KaNavigationRail extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Tooltip(
-                  message: profile?.nickname ?? '坤坤动听用户',
+                  message: profile?.nickname ?? 'Fono 用户',
                   child: Artwork(
                     url: profile?.avatarUrl,
                     size: 40,
@@ -979,7 +982,7 @@ class _KaRailDestination extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
+                AppIcon(
                   selected ? selectedIcon : icon,
                   color: selected
                       ? colorScheme.onSurface
@@ -1063,15 +1066,9 @@ class _KaBottomDock extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  _DockCircleButton(
-                    tooltip: onMine ? '首页' : '我的',
-                    semanticLabel: onMine ? '首页' : '我的',
+                  _HomeMineSwitchButton(
+                    showHome: onMine,
                     onTap: () => onTap(onMine ? 0 : 3),
-                    child: _DockGlyphIcon(
-                      glyph: onMine ? _DockGlyph.home : _DockGlyph.user,
-                      color: ink,
-                      size: 25,
-                    ),
                   ),
                 ],
               ),
@@ -1127,9 +1124,161 @@ class _DockCircleButton extends StatelessWidget {
   }
 }
 
+/// 首页 / 我的创意切换钮：unDraw 授权插画裁切（向日葵花冠 ⇄ 戴耳机听歌的人），
+/// 切换时做 3D 立体翻转 + 弹性缩放 + 品牌色扩散光环，保持无底栏文字标签。
+class _HomeMineSwitchButton extends StatefulWidget {
+  const _HomeMineSwitchButton({required this.showHome, required this.onTap});
+
+  /// true 表示图标画「首页」（当前在「我的」页，点击回首页）；
+  /// false 表示图标画「我的」（当前在首页，点击进「我的」）。
+  final bool showHome;
+  final VoidCallback onTap;
+
+  @override
+  State<_HomeMineSwitchButton> createState() => _HomeMineSwitchButtonState();
+}
+
+class _HomeMineSwitchButtonState extends State<_HomeMineSwitchButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late bool _previousShowHome;
+
+  @override
+  void initState() {
+    super.initState();
+    _previousShowHome = widget.showHome;
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 620),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _HomeMineSwitchButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.showHome != widget.showHome) {
+      _previousShowHome = oldWidget.showHome;
+      _ctrl.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _handleTap() {
+    unawaited(HapticFeedback.selectionClick());
+    widget.onTap();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final label = widget.showHome ? '首页' : '我的';
+
+    return Semantics(
+      button: true,
+      label: label,
+      child: Tooltip(
+        message: label,
+        child: SizedBox(
+          width: 58,
+          height: 58,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _ctrl,
+                    builder: (context, _) {
+                      final t = _ctrl.value;
+                      if (t <= 0 || t >= 1) return const SizedBox.shrink();
+                      final fade = (1 - t) * (1 - t);
+                      return Transform.scale(
+                        scale: 0.94 + t * 0.6,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: accent.withValues(alpha: .6 * fade),
+                              width: 2.6 - 1.6 * t,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: UdPalette.cardShadow(context),
+                ),
+                child: Material(
+                  // 浅色插画衬底托出花冠/耳机人物的紫与墨细节，深浅主题下一致清晰。
+                  color: isDark ? const Color(0xFFF1EFFB) : Colors.white,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: _handleTap,
+                    customBorder: const CircleBorder(),
+                    child: Center(
+                      child: AnimatedBuilder(
+                        animation: _ctrl,
+                        builder: (context, _) {
+                          final raw = _ctrl.value;
+                          final angle =
+                              Curves.easeInOutCubic.transform(raw) * math.pi;
+                          final isSecondHalf = angle >= math.pi / 2;
+                          final faceShowHome = isSecondHalf
+                              ? widget.showHome
+                              : _previousShowHome;
+                          final localAngle = isSecondHalf
+                              ? angle - math.pi
+                              : angle;
+                          final pop = 1.0 + 0.14 * math.sin(raw * math.pi);
+                          final matrix = Matrix4.identity()
+                            ..setEntry(3, 0, 0.0018)
+                            ..rotateY(localAngle);
+                          return Transform(
+                            alignment: Alignment.center,
+                            transform: matrix,
+                            child: Transform.scale(
+                              scale: pop,
+                              child: _DockGlyphIcon(
+                                glyph: faceShowHome
+                                    ? _DockGlyph.home
+                                    : _DockGlyph.user,
+                                color: UdPalette.ink(context),
+                                size: 25,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 enum _DockGlyph { home, user, queue }
 
-/// 细线条几何图标（干净圆角描边，不叠色块）。
+/// 最初的细线几何底栏图标：24 网格、1.85 描边，不叠色块。
 class _DockGlyphIcon extends StatelessWidget {
   const _DockGlyphIcon({
     required this.glyph,
@@ -1280,6 +1429,7 @@ class _LiteMiniPlayerPill extends StatelessWidget {
                                 width: 48,
                                 height: 48,
                                 fit: BoxFit.cover,
+                                filterQuality: FilterQuality.medium,
                               ),
                             ),
                     ),
@@ -1328,7 +1478,7 @@ class _LiteMiniPlayerPill extends StatelessWidget {
                           onPressed: player.isPreparing
                               ? null
                               : () => unawaited(player.togglePlay()),
-                          icon: Icon(
+                          icon: AppIcon(
                             isPlaying
                                 ? Icons.pause_rounded
                                 : Icons.play_arrow_rounded,

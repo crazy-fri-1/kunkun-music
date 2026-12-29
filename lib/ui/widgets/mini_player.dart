@@ -235,7 +235,7 @@ class MiniPlayer extends StatelessWidget {
                                       onPressed: player.isPreparing
                                           ? null
                                           : () => unawaited(player.next()),
-                                      icon: const Icon(
+                                      icon: const AppIcon(
                                         Icons.skip_next_rounded,
                                         size: 23,
                                       ),

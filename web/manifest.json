@@ -1,11 +1,11 @@
 {
-    "name": "坤坤动听",
-    "short_name": "坤坤动听",
+    "name": "Fono",
+    "short_name": "Fono",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "坤坤动听 · Flutter 音乐播放器。",
+    "description": "Fono · Flutter 音乐播放器。",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

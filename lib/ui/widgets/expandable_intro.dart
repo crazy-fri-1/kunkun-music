@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 
 import '../design_tokens.dart';
 
@@ -56,7 +57,7 @@ class _ExpandableIntroCardState extends State<ExpandableIntroCard> {
                         ),
                       ),
                     ),
-                    Icon(
+                    AppIcon(
                       _expanded
                           ? Icons.keyboard_arrow_up_rounded
                           : Icons.keyboard_arrow_down_rounded,

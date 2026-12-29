@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 
 import '../design_tokens.dart' show AppSpacing;
 
@@ -28,7 +29,7 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            AppIcon(
               icon,
               size: 56,
               color: colorScheme.onSurfaceVariant.withValues(alpha: .5),
@@ -88,7 +89,7 @@ class AppErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: colorScheme.primary),
+            AppIcon(icon, size: 48, color: colorScheme.primary),
             const SizedBox(height: AppSpacing.md),
             Text(
               title,
@@ -107,7 +108,7 @@ class AppErrorView extends StatelessWidget {
               const SizedBox(height: AppSpacing.lg),
               FilledButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded),
+                icon: const AppIcon(Icons.refresh_rounded),
                 label: const Text('重试'),
               ),
             ],

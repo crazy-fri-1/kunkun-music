@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import '../widgets/app_feedback.dart';
 import '../design_tokens.dart';
 import '../widgets/app_section.dart';
@@ -85,7 +86,7 @@ class _PlaybackStatsPageState extends State<PlaybackStatsPage> {
               return IconButton(
                 tooltip: '清空统计',
                 onPressed: hasStats ? _confirmClear : null,
-                icon: const Icon(Icons.delete_sweep_outlined),
+                icon: const AppIcon(Icons.delete_sweep_outlined),
               );
             },
           ),
@@ -289,7 +290,7 @@ class _StatRow extends StatelessWidget {
               color: iconColor.withValues(alpha: .10),
               borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(icon, size: 19, color: iconColor),
+            child: AppIcon(icon, size: 19, color: iconColor),
           ),
           const SizedBox(width: 12),
           Expanded(

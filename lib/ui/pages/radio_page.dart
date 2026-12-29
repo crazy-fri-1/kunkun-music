@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 
 import '../../controllers/player_controller.dart';
 import '../../controllers/theme_controller.dart';
@@ -219,7 +220,7 @@ class _RadioSectionState extends State<_RadioSection> {
                     action: IconButton.filledTonal(
                       tooltip: '刷新',
                       onPressed: _refresh,
-                      icon: const Icon(Icons.refresh_rounded),
+                      icon: const AppIcon(Icons.refresh_rounded),
                       style: IconButton.styleFrom(
                         fixedSize: const Size.square(42),
                         shape: const CircleBorder(),
@@ -277,7 +278,7 @@ class _RadioSectionState extends State<_RadioSection> {
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),
                     child: AppSectionHeader(
                       title: group.name,
-                      action: Icon(
+                      action: AppIcon(
                         Icons.radio_rounded,
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -306,7 +307,7 @@ class _RadioSectionState extends State<_RadioSection> {
                 action: IconButton.filledTonal(
                   tooltip: '刷新',
                   onPressed: _refresh,
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const AppIcon(Icons.refresh_rounded),
                   style: IconButton.styleFrom(
                     fixedSize: const Size.square(42),
                     shape: const CircleBorder(),
@@ -332,7 +333,7 @@ class _RadioSectionState extends State<_RadioSection> {
                 const SizedBox(height: AppSpacing.xxl),
                 AppSectionHeader(
                   title: group.name,
-                  action: Icon(
+                  action: AppIcon(
                     Icons.radio_rounded,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
@@ -614,7 +615,7 @@ class _RadioPlayBadge extends StatelessWidget {
                 ),
               ),
             )
-          : Icon(
+          : AppIcon(
               Icons.play_arrow_rounded,
               color: Colors.white,
               size: compact ? 22 : 30,
@@ -678,7 +679,7 @@ class _RadioEmpty extends StatelessWidget {
       child: Center(
         child: Column(
           children: [
-            Icon(
+            AppIcon(
               Icons.radio_rounded,
               size: 42,
               color: colorScheme.primary.withValues(alpha: .72),
@@ -709,7 +710,7 @@ class _RadioUnsupported extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
+          AppIcon(
             Icons.radio_rounded,
             size: 42,
             color: colorScheme.primary.withValues(alpha: .72),

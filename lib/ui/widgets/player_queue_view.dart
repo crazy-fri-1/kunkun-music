@@ -231,7 +231,7 @@ class _PlayerQueueViewState extends State<PlayerQueueView> {
                     IconButton(
                       tooltip: '清空播放队列',
                       onPressed: canClear ? widget.onClear ?? _clear : null,
-                      icon: const Icon(Icons.clear_all_rounded),
+                      icon: const AppIcon(Icons.clear_all_rounded),
                     )
                   else
                     TextButton(
@@ -242,7 +242,7 @@ class _PlayerQueueViewState extends State<PlayerQueueView> {
                     IconButton(
                       tooltip: '定位到待播歌曲',
                       onPressed: () => _scrollController.jumpTo(0),
-                      icon: const Icon(Icons.playlist_play_rounded),
+                      icon: const AppIcon(Icons.playlist_play_rounded),
                     ),
                   IconButton(
                     tooltip: '定位到当前歌曲',
@@ -253,7 +253,7 @@ class _PlayerQueueViewState extends State<PlayerQueueView> {
                             listKey: _listKey,
                             index: currentIndex,
                           ),
-                    icon: const Icon(Icons.my_location_rounded, size: 20),
+                    icon: const AppIcon(Icons.my_location_rounded, size: 20),
                   ),
                 ],
               ),
@@ -433,14 +433,14 @@ class _QueueRow extends StatelessWidget {
                             index: index,
                             child: const SizedBox(
                               height: 48,
-                              child: Icon(
+                              child: AppIcon(
                                 Icons.drag_handle_rounded,
                                 semanticLabel: '拖动排序',
                               ),
                             ),
                           )
                         : active
-                        ? Icon(
+                        ? AppIcon(
                             isPlaying
                                 ? Icons.graphic_eq_rounded
                                 : Icons.pause_rounded,
@@ -493,7 +493,7 @@ class _QueueRow extends StatelessWidget {
                     tooltip: '移除',
                     visualDensity: compact ? VisualDensity.compact : null,
                     iconSize: 20,
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const AppIcon(Icons.close_rounded),
                     onPressed: onRemove,
                   ),
               ],

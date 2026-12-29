@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/music_models.dart';
@@ -111,7 +112,7 @@ class _CommentPageState extends State<CommentPage> {
             IconButton(
               tooltip: '刷新',
               onPressed: _supported ? _refresh : null,
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const AppIcon(Icons.refresh_rounded),
             ),
           ],
         ),
@@ -314,7 +315,7 @@ class _CommentTabState extends State<_CommentTab> {
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: () => _load(_page),
-                icon: const Icon(Icons.refresh_rounded, size: 18),
+                icon: const AppIcon(Icons.refresh_rounded, size: 18),
                 label: const Text('重试'),
               ),
             ],
@@ -328,7 +329,7 @@ class _CommentTabState extends State<_CommentTab> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            AppIcon(
               Icons.comment_outlined,
               size: 48,
               color: Theme.of(
@@ -503,7 +504,7 @@ class _CommentTile extends StatelessWidget {
                     ),
                     if (liked != null && liked > 0) ...[
                       const SizedBox(width: 8),
-                      Icon(
+                      AppIcon(
                         Icons.thumb_up_alt_outlined,
                         size: 12,
                         color: scheme.primary.withValues(alpha: .72),
@@ -604,7 +605,7 @@ class _CommentImages extends StatelessWidget {
                   width: 96,
                   height: 96,
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  child: Icon(
+                  child: AppIcon(
                     Icons.broken_image_outlined,
                     size: 20,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -703,7 +704,7 @@ class _ZoomableCommentImageState extends State<_ZoomableCommentImage> {
             fit: BoxFit.contain,
             cacheWidth: widget.cacheWidth,
             placeholderBuilder: (context) => const Center(
-              child: Icon(
+              child: AppIcon(
                 Icons.broken_image_outlined,
                 color: Colors.white54,
                 size: 48,
@@ -959,7 +960,7 @@ class _RepliesSheetState extends State<_RepliesSheet> {
               const SizedBox(height: 10),
               FilledButton.icon(
                 onPressed: _loadMore,
-                icon: const Icon(Icons.refresh_rounded, size: 18),
+                icon: const AppIcon(Icons.refresh_rounded, size: 18),
                 label: const Text('重试'),
               ),
             ],
@@ -988,7 +989,7 @@ class _RepliesSheetState extends State<_RepliesSheet> {
               child: Center(
                 child: TextButton.icon(
                   onPressed: _loadMore,
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  icon: const AppIcon(Icons.refresh_rounded, size: 18),
                   label: const Text('加载失败，点击重试'),
                 ),
               ),
@@ -1031,7 +1032,7 @@ class _RepliesSheetState extends State<_RepliesSheet> {
                           ),
                         ),
                         if ((reply.likedCount ?? 0) > 0) ...[
-                          Icon(
+                          AppIcon(
                             Icons.thumb_up_alt_outlined,
                             size: 11,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -1081,7 +1082,7 @@ class _UserAvatar extends StatelessWidget {
       width: size,
       height: size,
       color: scheme.surfaceContainerHighest,
-      child: Icon(
+      child: AppIcon(
         Icons.person_rounded,
         size: size * .55,
         color: scheme.onSurfaceVariant,

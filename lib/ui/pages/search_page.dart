@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import 'package:http/http.dart' as http;
 import '../widgets/liquid_glass_ui.dart';
 import '../widgets/app_section.dart';
@@ -367,7 +368,7 @@ class _SearchPageState extends State<SearchPage> {
       children: [
         IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+          icon: const AppIcon(Icons.arrow_back_ios_new_rounded),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -399,7 +400,7 @@ class _SearchPageState extends State<SearchPage> {
                       minWidth: 46,
                       minHeight: 46,
                     ),
-                    prefixIcon: Icon(
+                    prefixIcon: AppIcon(
                       Icons.search_rounded,
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -409,7 +410,7 @@ class _SearchPageState extends State<SearchPage> {
                     ),
                     suffixIcon: _controller.text.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.close_rounded),
+                            icon: const AppIcon(Icons.close_rounded),
                             padding: EdgeInsets.zero,
                             onPressed: () {
                               _controller.clear();
@@ -543,7 +544,7 @@ class _SearchPageState extends State<SearchPage> {
                       // 搜索按钮：点一下即用当前输入主动发起搜索，
                       // 与键盘上的「搜索」键、回车行为一致。
                       prefixIcon: IconButton(
-                        icon: Icon(
+                        icon: AppIcon(
                           Icons.search_rounded,
                           color: colorScheme.onSurfaceVariant,
                           size: 20,
@@ -563,7 +564,7 @@ class _SearchPageState extends State<SearchPage> {
                       ),
                       suffixIcon: _controller.text.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(Icons.close_rounded, size: 18),
+                              icon: const AppIcon(Icons.close_rounded, size: 18),
                               padding: EdgeInsets.zero,
                               splashRadius: 16,
                               constraints: const BoxConstraints(
@@ -742,7 +743,7 @@ class _SearchPageState extends State<SearchPage> {
                       Toast.show('已清空搜索历史', type: ToastType.info);
                     }
                   },
-                  icon: const Icon(Icons.delete_outline_rounded),
+                  icon: const AppIcon(Icons.delete_outline_rounded),
                 ),
               ),
               const SizedBox(height: 12),
@@ -803,7 +804,7 @@ class _SearchPageState extends State<SearchPage> {
                     Toast.show('已清空搜索历史', type: ToastType.info);
                   }
                 },
-                icon: const Icon(Icons.delete_outline_rounded),
+                icon: const AppIcon(Icons.delete_outline_rounded),
               ),
             ),
             const SizedBox(height: 12),
@@ -899,7 +900,7 @@ class _SuggestionList extends StatelessWidget {
       itemBuilder: (context, index) {
         if (index == 0) {
           return ListTile(
-            leading: Icon(Icons.search_rounded, color: colorScheme.primary),
+            leading: AppIcon(Icons.search_rounded, color: colorScheme.primary),
             title: Text.rich(
               TextSpan(
                 children: [
@@ -922,7 +923,7 @@ class _SuggestionList extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            trailing: Icon(
+            trailing: AppIcon(
               Icons.arrow_forward_rounded,
               size: 18,
               color: colorScheme.onSurfaceVariant,
@@ -932,7 +933,7 @@ class _SuggestionList extends StatelessWidget {
         }
         final item = items[index - 1];
         return ListTile(
-          leading: Icon(
+          leading: AppIcon(
             Icons.search_rounded,
             color: colorScheme.onSurfaceVariant,
           ),
@@ -1424,7 +1425,7 @@ class _AlbumResults extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Icon(Icons.chevron_right_rounded, color: colorScheme.outline),
+                AppIcon(Icons.chevron_right_rounded, color: colorScheme.outline),
               ],
             ),
           ),
@@ -1602,7 +1603,7 @@ class _SearchResults extends StatelessWidget {
                               final liked = isLiked(song);
                               return IconButton(
                                 onPressed: () => onLikeTap(song),
-                                icon: Icon(
+                                icon: AppIcon(
                                   liked
                                       ? Icons.favorite_rounded
                                       : Icons.favorite_border_rounded,
@@ -1680,7 +1681,7 @@ class _SearchResults extends StatelessWidget {
                               ],
                             );
                           },
-                          icon: const Icon(Icons.more_horiz_rounded),
+                          icon: const AppIcon(Icons.more_horiz_rounded),
                           visualDensity: VisualDensity.compact,
                         ),
                       ],
@@ -1709,7 +1710,7 @@ class _SearchFeedback extends StatelessWidget {
       child: Column(
         children: [
           if (!compact) ...[
-            Icon(
+            AppIcon(
               onRetry == null
                   ? Icons.search_off_rounded
                   : Icons.error_outline_rounded,
@@ -1729,7 +1730,7 @@ class _SearchFeedback extends StatelessWidget {
           if (onRetry != null)
             TextButton.icon(
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const AppIcon(Icons.refresh_rounded),
               label: const Text('重试'),
             )
           else
@@ -1766,7 +1767,7 @@ class _HistoryChip extends StatelessWidget {
       label: Text(keyword),
       onPressed: onTap,
       onDeleted: onDelete,
-      deleteIcon: Icon(
+      deleteIcon: AppIcon(
         Icons.close_rounded,
         size: 16,
         color: colorScheme.onSurfaceVariant,

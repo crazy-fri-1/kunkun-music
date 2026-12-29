@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 import 'package:flutter/services.dart';
 
 import '../../controllers/player_controller.dart';
@@ -65,7 +66,7 @@ class _AudioEffectsPageState extends State<AudioEffectsPage> {
           leading: IconButton(
             tooltip: '关闭',
             onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close_rounded),
+            icon: const AppIcon(Icons.close_rounded),
           ),
           title: const Text('自定义音效'),
           actions: [
@@ -285,10 +286,10 @@ class _EqualizerPanel extends StatelessWidget {
               itemBuilder: (context, index) {
                 final preset = PlayerController.equalizerPresets[index];
                 return ListTile(
-                  leading: const Icon(Icons.tune_rounded),
+                  leading: const AppIcon(Icons.tune_rounded),
                   title: Text(preset.name),
                   trailing: player.equalizerPresetName == preset.name
-                      ? Icon(
+                      ? AppIcon(
                           Icons.check_rounded,
                           color: Theme.of(context).colorScheme.primary,
                         )
@@ -403,7 +404,7 @@ class _EnhancePanel extends StatelessWidget {
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          secondary: Icon(Icons.speaker_rounded, color: colorScheme.primary),
+          secondary: AppIcon(Icons.speaker_rounded, color: colorScheme.primary),
           title: const Text('低音增强'),
           subtitle: Text(player.bassBoostEnabled ? 'Bass $bassPercent%' : '关闭'),
           value: player.bassBoostEnabled,
@@ -525,7 +526,7 @@ class _UnsupportedView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            AppIcon(
               Icons.info_outline_rounded,
               size: 42,
               color: colorScheme.primary,

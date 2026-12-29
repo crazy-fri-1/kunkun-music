@@ -125,17 +125,19 @@ class UserProfile {
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(
-      nickname: asString(json['nickname']) ?? '坤坤动听用户',
+      nickname: asString(json['nickname']) ?? 'Fono 用户',
       avatarUrl: normalizeImageUrl(asString(json['pic'])),
     );
   }
 
-  Map<String, dynamic> toCache() =>
-      {'nickname': nickname, 'avatarUrl': avatarUrl};
+  Map<String, dynamic> toCache() => {
+    'nickname': nickname,
+    'avatarUrl': avatarUrl,
+  };
 
   factory UserProfile.fromCache(Map<String, dynamic> json) {
     return UserProfile(
-      nickname: asString(json['nickname']) ?? '坤坤动听用户',
+      nickname: asString(json['nickname']) ?? 'Fono 用户',
       avatarUrl: asString(json['avatarUrl']),
     );
   }
@@ -374,10 +376,7 @@ class PlaylistSummary {
   factory PlaylistSummary.fromDetail(Map<String, dynamic> json) {
     final globalCollectionId = asString(json['global_collection_id']);
     return PlaylistSummary(
-      id:
-          globalCollectionId ??
-          asString(json['listid']) ??
-          '',
+      id: globalCollectionId ?? asString(json['listid']) ?? '',
       title: asString(json['name']) ?? '歌单',
       subtitle:
           asString(json['list_create_username']) ?? asString(json['intro']),
@@ -482,8 +481,10 @@ class PlaylistSummary {
 enum SongSource {
   /// 酷狗音乐（默认）
   kugou,
+
   /// 网易云音乐
   netease,
+
   /// 本地音乐
   local,
 }
@@ -531,11 +532,14 @@ class Song {
         final value = asString(row[key])?.trim();
         if (value != null && value.isNotEmpty) return value;
       }
-      final nested = asString(asMap(row[lossless ? 'SQ' : 'HQ'])['Hash'])?.trim();
+      final nested = asString(
+        asMap(row[lossless ? 'SQ' : 'HQ'])['Hash'],
+      )?.trim();
       if (nested != null && nested.isNotEmpty) return nested;
     }
     return null;
   }
+
   final String? albumId;
   final String? albumAudioId;
   final String? albumName;
@@ -679,9 +683,7 @@ class Song {
         asString(json['audio_id']) ?? asString(json['album_audio_id']);
     final author = asString(json['author_name']) ?? '未知艺人';
     final rawTitle =
-        asString(json['songname']) ??
-        asString(json['filename']) ??
-        '未知歌曲';
+        asString(json['songname']) ?? asString(json['filename']) ?? '未知歌曲';
     return Song(
       highHash: _variant(json, false),
       losslessHash: _variant(json, true),
@@ -692,9 +694,7 @@ class Song {
       albumId: asString(json['album_id']),
       albumAudioId: asString(json['album_audio_id']),
       albumName: asString(json['album_name']),
-      coverUrl: normalizeImageUrl(
-        asString(json['album_sizable_cover']),
-      ),
+      coverUrl: normalizeImageUrl(asString(json['album_sizable_cover'])),
       duration: durationFromMilliseconds(json['timelength']),
       releaseDate: releaseDateFromSongJson(json),
       artists: parseArtists(json, fallbackName: author),
@@ -765,15 +765,13 @@ class Song {
       artist: resolvedArtist,
       hash: hash,
       albumId: asString(json['album_id']),
-      albumAudioId:
-          asString(json['album_audio_id']) ??
-          mixSongId ??
-          songId,
+      albumAudioId: asString(json['album_audio_id']) ?? mixSongId ?? songId,
       albumName: asString(json['album_name']),
       coverUrl: normalizeImageUrl(asString(json['sizable_cover'])),
       artists: artists,
       // /top/card 的 time_length 是带小数的秒数（如 259.16）。
-      duration: durationFromTopCardSeconds(json['time_length']) ??
+      duration:
+          durationFromTopCardSeconds(json['time_length']) ??
           durationFromSeconds(json['time_length']) ??
           durationFromMilliseconds(json['timelen']),
       releaseDate: releaseDateFromSongJson(json),
@@ -1053,32 +1051,28 @@ class Song {
   }
 
   Map<String, dynamic> toCache() => {
-        'id': id,
-        'title': title,
-        'artist': artist,
-        'hash': hash,
-        if (highHash != null) 'highHash': highHash,
-        if (losslessHash != null) 'losslessHash': losslessHash,
-        'albumId': albumId,
-        'albumAudioId': albumAudioId,
-        'albumName': albumName,
-        'coverUrl': coverUrl,
-        'durationMs': duration?.inMilliseconds,
-        // 发行日期必须持久化：否则重启后从缓存恢复的歌曲会显示「未知」
-        'releaseDate': releaseDate?.toIso8601String(),
-        'artists': artists
-            .map((a) => {
-                  'id': a.id,
-                  'name': a.name,
-                  'avatarUrl': a.avatarUrl,
-                })
-            .toList(),
-        if (isCloudDrive) 'isCloudDrive': true,
-        // 音源必须持久化：否则重启后网易云/本地歌曲会被当成酷狗歌曲，
-        // 恢复队列后点「下一首」拿不到播放地址，表现为无法切歌。
-        'source': source.name,
-        if (needsVip) 'needsVip': true,
-      };
+    'id': id,
+    'title': title,
+    'artist': artist,
+    'hash': hash,
+    if (highHash != null) 'highHash': highHash,
+    if (losslessHash != null) 'losslessHash': losslessHash,
+    'albumId': albumId,
+    'albumAudioId': albumAudioId,
+    'albumName': albumName,
+    'coverUrl': coverUrl,
+    'durationMs': duration?.inMilliseconds,
+    // 发行日期必须持久化：否则重启后从缓存恢复的歌曲会显示「未知」
+    'releaseDate': releaseDate?.toIso8601String(),
+    'artists': artists
+        .map((a) => {'id': a.id, 'name': a.name, 'avatarUrl': a.avatarUrl})
+        .toList(),
+    if (isCloudDrive) 'isCloudDrive': true,
+    // 音源必须持久化：否则重启后网易云/本地歌曲会被当成酷狗歌曲，
+    // 恢复队列后点「下一首」拿不到播放地址，表现为无法切歌。
+    'source': source.name,
+    if (needsVip) 'needsVip': true,
+  };
 
   factory Song.fromCache(Map<String, dynamic> json) {
     final cachedSource = asString(json['source']);
@@ -1097,11 +1091,13 @@ class Song {
       releaseDate: _releaseDateFromCache(json),
       artists: asList(json['artists'])
           .whereType<Map<String, dynamic>>()
-          .map((a) => ArtistRef(
-                id: asString(a['id']) ?? '',
-                name: asString(a['name']) ?? '',
-                avatarUrl: asString(a['avatarUrl']),
-              ))
+          .map(
+            (a) => ArtistRef(
+              id: asString(a['id']) ?? '',
+              name: asString(a['name']) ?? '',
+              avatarUrl: asString(a['avatarUrl']),
+            ),
+          )
           .where((artist) => artist.name.isNotEmpty)
           .toList(),
       isCloudDrive: json['isCloudDrive'] == true,
@@ -1318,8 +1314,7 @@ String stripArtistNamePrefix(String title, String artistName) {
       .toList();
   final candidates = <String>[
     RegExp.escape(artistName.trim()),
-    if (names.isNotEmpty)
-      names.map(RegExp.escape).join(r'\s*[/、&_,，–—-]?\s*'),
+    if (names.isNotEmpty) names.map(RegExp.escape).join(r'\s*[/、&_,，–—-]?\s*'),
   ];
   for (final candidate in candidates) {
     final match = RegExp(
@@ -1507,7 +1502,13 @@ List<ArtistRef> parseArtists(
     );
   }
 
-  for (final key in const ['singerinfo', 'authors', 'author', 'singers', 'Singers']) {
+  for (final key in const [
+    'singerinfo',
+    'authors',
+    'author',
+    'singers',
+    'Singers',
+  ]) {
     final value = json[key];
     if (value is List) {
       for (final item in value.whereType<Map<String, dynamic>>()) {
@@ -1559,11 +1560,11 @@ class DailyRecommend {
   }
 
   Map<String, dynamic> toCache() => {
-        'title': title,
-        'subtitle': subtitle,
-        'coverUrl': coverUrl,
-        'songs': songs.map((s) => s.toCache()).toList(),
-      };
+    'title': title,
+    'subtitle': subtitle,
+    'coverUrl': coverUrl,
+    'songs': songs.map((s) => s.toCache()).toList(),
+  };
 
   factory DailyRecommend.fromCache(Map<String, dynamic> json) {
     return DailyRecommend(
@@ -1621,14 +1622,14 @@ class AlbumShopItem {
   }
 
   Map<String, dynamic> toCache() => {
-        'albumName': albumName,
-        'singerName': singerName,
-        'mediaId': mediaId,
-        'topicId': topicId,
-        'pic': pic,
-        'price': price,
-        'buyNum': buyNum,
-      };
+    'albumName': albumName,
+    'singerName': singerName,
+    'mediaId': mediaId,
+    'topicId': topicId,
+    'pic': pic,
+    'price': price,
+    'buyNum': buyNum,
+  };
 
   factory AlbumShopItem.fromCache(Map<String, dynamic> json) {
     return AlbumShopItem(
@@ -1663,8 +1664,9 @@ class PlayUrl {
   final String? actualFormat;
 
   /// 根据实际码率推断人类可读的音质档位。
-  String get actualQualityLabel =>
-      actualBr == null ? '' : qualityLabelFor(br: actualBr, format: actualFormat, requested: null);
+  String get actualQualityLabel => actualBr == null
+      ? ''
+      : qualityLabelFor(br: actualBr, format: actualFormat, requested: null);
 
   /// 无损格式不按码率降档，缺少格式时不由码率推断编码。
   String labelFor(AudioQuality requested) =>
@@ -1702,7 +1704,8 @@ class PlayUrl {
     return fmt == 'mp3' || fmt == 'aac' ? fmt!.toUpperCase() : '';
   }
 
-  bool get isLossy => const {'mp3', 'aac'}.contains(actualFormat?.toLowerCase());
+  bool get isLossy =>
+      const {'mp3', 'aac'}.contains(actualFormat?.toLowerCase());
 
   /// 部分地址只标注码率。明确的无损格式即使码率很低也保留。
   bool get isStandardBitrate =>
@@ -1742,14 +1745,17 @@ class PlayUrl {
   factory PlayUrl.fromJson(Map<String, dynamic> json) {
     final urls = asList(json['url']).whereType<String>().toList();
     final url = urls.isNotEmpty ? urls.first : '';
-    final declared = asString(json['ext'] ?? json['format'] ?? json['type'])?.toLowerCase();
+    final declared = asString(
+      json['ext'] ?? json['format'] ?? json['type'],
+    )?.toLowerCase();
     return PlayUrl(
       url: url,
       hash: asString(json['hash']) ?? '',
       actualBr: asInt(json['br'] ?? json['bitrate']),
       actualFormat:
           const {'flac', 'ape', 'mp3', 'wav', 'aac', 'm4a'}.contains(declared)
-              ? declared : formatFromUrl(url),
+          ? declared
+          : formatFromUrl(url),
     );
   }
 }
@@ -1799,13 +1805,13 @@ class LyricLine {
   }
 
   Map<String, dynamic> toCache() => {
-        'timeMs': time.inMilliseconds,
-        'text': text,
-        'durationMs': duration?.inMilliseconds,
-        'translation': translation,
-        'romanization': romanization,
-        'words': words.map((w) => w.toCache()).toList(),
-      };
+    'timeMs': time.inMilliseconds,
+    'text': text,
+    'durationMs': duration?.inMilliseconds,
+    'translation': translation,
+    'romanization': romanization,
+    'words': words.map((w) => w.toCache()).toList(),
+  };
 
   factory LyricLine.fromCache(Map<String, dynamic> json) {
     return LyricLine(
@@ -1834,10 +1840,10 @@ class LyricWord {
   final String text;
 
   Map<String, dynamic> toCache() => {
-        'timeMs': time.inMilliseconds,
-        'durationMs': duration.inMilliseconds,
-        'text': text,
-      };
+    'timeMs': time.inMilliseconds,
+    'durationMs': duration.inMilliseconds,
+    'text': text,
+  };
 
   factory LyricWord.fromCache(Map<String, dynamic> json) {
     return LyricWord(
@@ -2202,20 +2208,13 @@ class SearchHotCategory {
 }
 
 class QrCodeInfo {
-  const QrCodeInfo({
-    required this.key,
-    required this.imageUrl,
-    this.sessionId,
-  });
+  const QrCodeInfo({required this.key, required this.imageUrl, this.sessionId});
 
   final String key;
   final String imageUrl;
   final String? sessionId;
 
-  factory QrCodeInfo.fromJson(
-    Map<String, dynamic> json, {
-    String? sessionId,
-  }) {
+  factory QrCodeInfo.fromJson(Map<String, dynamic> json, {String? sessionId}) {
     return QrCodeInfo(
       key: asString(json['qrcode']) ?? '',
       imageUrl: asString(json['qrcode_img']) ?? '',
@@ -2347,7 +2346,8 @@ DateTime? releaseDateFromSongJson(Map<String, dynamic> json) {
   // 专辑信息里可能带日期
   final albumInfo = json['albuminfo'];
   if (albumInfo is Map) {
-    final albumDate = releaseDateFromString(albumInfo['publish_time']) ??
+    final albumDate =
+        releaseDateFromString(albumInfo['publish_time']) ??
         releaseDateFromMillis(albumInfo['publish_time'], allowSeconds: true) ??
         releaseDateFromString(albumInfo['publish_date']);
     if (albumDate != null) return albumDate;
@@ -2435,7 +2435,12 @@ String? normalizeImageUrl(String? url, {int size = 480}) {
 ///
 /// 酷狗的 `cover` / `img` 字段有时只有文件名，拼不出可用地址；
 /// 这里跳过这类裸文件名，避免把 URL 传给 Image 后必然加载失败。
-String? _firstUrl(Object? first, [Object? second, Object? third, Object? fourth]) {
+String? _firstUrl(
+  Object? first, [
+  Object? second,
+  Object? third,
+  Object? fourth,
+]) {
   for (final value in [first, second, third, fourth]) {
     final text = asString(value);
     if (text == null) continue;
@@ -2521,7 +2526,9 @@ class CloudDriveSongMeta {
 
   factory CloudDriveSongMeta.fromJson(Map<String, dynamic> json) {
     final albumInfo = asMap(json['album_info']);
-    final authorsRaw = asList(json['authors']).whereType<Map<String, dynamic>>();
+    final authorsRaw = asList(
+      json['authors'],
+    ).whereType<Map<String, dynamic>>();
     final artists = authorsRaw
         .map(
           (item) => ArtistRef(
@@ -2545,11 +2552,13 @@ class CloudDriveSongMeta {
 
     // 云盘歌曲的 name 字段通常是上传时的文件名（如 "xxx.mp3"），这里移除后缀。
     final ext = asString(json['ext']);
-    final rawName = asString(json['name']) ?? asString(json['audio_name']) ?? '';
+    final rawName =
+        asString(json['name']) ?? asString(json['audio_name']) ?? '';
     final cleanName = _stripCloudFileExtension(rawName, ext);
 
     final song = Song(
-      id: asString(json['audio_id']) ??
+      id:
+          asString(json['audio_id']) ??
           asString(json['album_audio_id']) ??
           asString(json['hash']) ??
           '',
@@ -2705,7 +2714,11 @@ class NetEaseAlbum {
 }
 
 class ExternalPlaylistTrack {
-  const ExternalPlaylistTrack({required this.title, this.artist = '', this.duration});
+  const ExternalPlaylistTrack({
+    required this.title,
+    this.artist = '',
+    this.duration,
+  });
 
   final String title;
   final String artist;
@@ -2786,8 +2799,7 @@ class ArtistAlbum {
           json['img'],
         ),
       ),
-      authorName:
-          asString(json['author_name']) ?? asString(json['singer']),
+      authorName: asString(json['author_name']) ?? asString(json['singer']),
       publishDate:
           asString(json['publish_date']) ?? asString(json['publish_time']),
       intro: asString(json['intro']),
@@ -2837,11 +2849,7 @@ class AlbumDetail {
       id: asString(json['album_id']) ?? asString(json['id']) ?? '',
       name: asString(json['album_name']) ?? '未知专辑',
       coverUrl: normalizeImageUrl(
-        _firstUrl(
-          json['sizable_cover'],
-          json['cover'],
-          json['flexible_cover'],
-        ),
+        _firstUrl(json['sizable_cover'], json['cover'], json['flexible_cover']),
       ),
       authorName: asString(json['author_name']),
       publishDate: asString(json['publish_date']),
@@ -2880,13 +2888,13 @@ class BusiVipInfo {
   }
 
   Map<String, dynamic> toCache() => {
-        'is_vip': isVip ? 1 : 0,
-        'product_type': productType,
-        'busi_type': busiType,
-        'vip_begin_time': vipBeginTime,
-        'vip_end_time': vipEndTime,
-        'vip_clearday': vipClearday,
-      };
+    'is_vip': isVip ? 1 : 0,
+    'product_type': productType,
+    'busi_type': busiType,
+    'vip_begin_time': vipBeginTime,
+    'vip_end_time': vipEndTime,
+    'vip_clearday': vipClearday,
+  };
 }
 
 /// 当前登录用户 VIP 信息（/user/vip/detail）。
@@ -2908,12 +2916,10 @@ class UserVipInfo {
   final bool isConceptVip;
 
   bool get hasActiveConceptVip =>
-      isConceptVip ||
-      busiVip.any((b) => b.isVip && b.busiType == 'concept');
+      isConceptVip || busiVip.any((b) => b.isVip && b.busiType == 'concept');
 
   bool get hasActiveSuperVip =>
-      isSuperVip ||
-      busiVip.any((b) => b.isVip && b.productType == 'svip');
+      isSuperVip || busiVip.any((b) => b.isVip && b.productType == 'svip');
 
   bool get hasActiveVip =>
       isVip == 1 ||
@@ -2964,13 +2970,13 @@ class UserVipInfo {
   }
 
   Map<String, dynamic> toCache() => {
-        'userid': userId,
-        'is_vip': isVip,
-        'vip_type': vipType,
-        'busi_vip': busiVip.map((e) => e.toCache()).toList(),
-        'isSuperVip': isSuperVip,
-        'isConceptVip': isConceptVip,
-      };
+    'userid': userId,
+    'is_vip': isVip,
+    'vip_type': vipType,
+    'busi_vip': busiVip.map((e) => e.toCache()).toList(),
+    'isSuperVip': isSuperVip,
+    'isConceptVip': isConceptVip,
+  };
 }
 
 /// 歌曲高潮片段信息（/song/climax）。
@@ -3109,12 +3115,12 @@ class RecommendedSongCard {
   }
 
   Map<String, dynamic> toCache() => {
-        'cardId': cardId,
-        'title': title,
-        'description': description,
-        'coverUrl': coverUrl,
-        'songs': songs.map((song) => song.toCache()).toList(),
-      };
+    'cardId': cardId,
+    'title': title,
+    'description': description,
+    'coverUrl': coverUrl,
+    'songs': songs.map((song) => song.toCache()).toList(),
+  };
 
   factory RecommendedSongCard.fromCache(Map<String, dynamic> json) {
     return RecommendedSongCard(

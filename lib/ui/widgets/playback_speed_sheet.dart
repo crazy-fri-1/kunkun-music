@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 
 import '../../controllers/player_controller.dart';
 
@@ -149,7 +150,7 @@ class _PlaybackSpeedSheetState extends State<_PlaybackSpeedSheet> {
                         setState(() => _speed = 1.0);
                         widget.player.setPlaybackSpeed(1.0);
                       },
-                icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                icon: const AppIcon(Icons.restart_alt_rounded, size: 18),
                 label: const Text('恢复默认'),
               ),
             ),

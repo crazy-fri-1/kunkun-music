@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'support/find_app_icon.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:kunkun_music/core/api_client.dart';
 import 'package:kunkun_music/models/music_models.dart';
 import 'package:kunkun_music/services/cache_service.dart';
 import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/ui/design_tokens.dart';
 import 'package:kunkun_music/ui/widgets/favorite_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -121,9 +123,9 @@ void main() {
     await tester.tap(find.byTooltip('收藏'));
     await tester.pump();
     final selectedHeart = tester.widget<Icon>(
-      find.byIcon(Icons.favorite_rounded),
+      findAppIcon(Icons.favorite_rounded),
     );
-    expect(selectedHeart.color, Colors.redAccent);
+    expect(selectedHeart.color, UdPalette.heart);
     expect(
       tester.widget<IconButton>(find.byType(IconButton)).onPressed,
       isNull,

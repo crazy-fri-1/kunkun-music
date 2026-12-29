@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture, kIsWeb;
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 import 'package:flutter/services.dart';
 
 import '../../services/cover_service.dart';
@@ -101,7 +102,7 @@ class Artwork extends StatelessWidget {
 
   Widget _playerPlaceholder() => ColoredBox(
     color: const Color(0x1FFFFFFF),
-    child: Center(child: Icon(icon, color: Colors.white54, size: 48)),
+    child: Center(child: AppIcon(icon, color: Colors.white54, size: 48)),
   );
 
   Widget _withPreview(String url, int full, int pixels) {
@@ -271,7 +272,7 @@ class _Fallback extends StatelessWidget {
           ],
         ),
       ),
-      child: Icon(icon, color: Colors.white, size: 28),
+      child: AppIcon(icon, color: Colors.white, size: 28),
     );
   }
 }

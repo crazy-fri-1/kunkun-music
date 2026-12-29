@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'support/find_app_icon.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kunkun_music/controllers/player_controller.dart';
 import 'package:kunkun_music/core/api_client.dart';
@@ -133,18 +134,18 @@ void main() {
     for (var i = 0; i < 12; i++) {
       final minus = tester.widget<IconButton>(
         find.ancestor(
-          of: find.byIcon(Icons.remove_rounded),
+          of: findAppIcon(Icons.remove_rounded),
           matching: find.byType(IconButton),
         ),
       );
       if (minus.onPressed == null) break;
-      await tester.tap(find.byIcon(Icons.remove_rounded));
+      await tester.tap(findAppIcon(Icons.remove_rounded));
       await tester.pump();
     }
     expect(_selectedLabel(tester), '5 分钟');
     final disabledMinus = tester.widget<IconButton>(
       find.ancestor(
-        of: find.byIcon(Icons.remove_rounded),
+        of: findAppIcon(Icons.remove_rounded),
         matching: find.byType(IconButton),
       ),
     );

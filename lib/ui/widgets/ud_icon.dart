@@ -65,6 +65,9 @@ class AppIcon extends StatelessWidget {
     this.hideBlob = false,
     this.liked,
     this.vars = const {},
+    this.semanticLabel,
+    this.textDirection,
+    this.shadows,
   });
 
   final IconData icon;
@@ -73,6 +76,9 @@ class AppIcon extends StatelessWidget {
   final bool hideBlob;
   final bool? liked;
   final Map<String, Color> vars;
+  final String? semanticLabel;
+  final TextDirection? textDirection;
+  final List<Shadow>? shadows;
 
   static const _filledHeart = Icons.favorite_rounded;
   static const _filledHeartPlain = Icons.favorite;
@@ -82,7 +88,14 @@ class AppIcon extends StatelessWidget {
     final mapping = udIconNameFor(icon);
     final effectiveSize = size ?? 24;
     if (mapping == null) {
-      return Icon(icon, size: effectiveSize, color: color);
+      return Icon(
+        icon,
+        size: effectiveSize,
+        color: color,
+        semanticLabel: semanticLabel,
+        textDirection: textDirection,
+        shadows: shadows,
+      );
     }
     final resolved = <String, Color>{...vars};
     // 单前景/线条图标允许沿用调用方 color（例如白底紫心播放钮、深色描边 chevron）。
@@ -111,12 +124,15 @@ class AppIcon extends StatelessWidget {
         resolved.putIfAbsent('--h-c', () => UdPalette.heart);
       }
     }
-    return UdIcon(
+    final udIcon = UdIcon(
       mapping,
       size: effectiveSize,
       hideBlob: hideBlob,
       vars: resolved,
     );
+    return semanticLabel == null
+        ? udIcon
+        : Semantics(label: semanticLabel!, child: udIcon);
   }
 
   static String? udIconNameFor(IconData icon) {

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 
 import '../adaptive_layout.dart';
 import '../widgets/liquid_glass_ui.dart';
@@ -60,7 +61,7 @@ class AppearanceSettingsPage extends StatelessWidget {
                   ListTile(
                     title: Text(scaleLabels[scale] ?? '${scale}x'),
                     trailing: theme.carModeScale == scale
-                        ? Icon(
+                        ? AppIcon(
                             Icons.check_rounded,
                             color: Theme.of(sheetContext).colorScheme.primary,
                           )
@@ -104,7 +105,7 @@ class AppearanceSettingsPage extends StatelessWidget {
                 for (final scale in ThemeController.fontScaleOptions) ...[
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(
+                    leading: AppIcon(
                       scale == theme.fontScale
                           ? Icons.radio_button_checked_rounded
                           : Icons.radio_button_off_rounded,
@@ -163,7 +164,7 @@ class AppearanceSettingsPage extends StatelessWidget {
                 for (final item in options) ...[
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(
+                    leading: AppIcon(
                       item.$1 == theme.themeMode
                           ? Icons.radio_button_checked_rounded
                           : Icons.radio_button_off_rounded,

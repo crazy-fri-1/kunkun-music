@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 
 import '../adaptive_layout.dart';
 import '../design_tokens.dart';
@@ -288,7 +289,7 @@ class _RankPageState extends State<RankPage> {
                             message: _boardsError!,
                             action: FilledButton.icon(
                               onPressed: _loadBoards,
-                              icon: const Icon(Icons.refresh_rounded),
+                              icon: const AppIcon(Icons.refresh_rounded),
                               label: const Text('重试'),
                             ),
                           ),
@@ -337,7 +338,7 @@ class _RankPageState extends State<RankPage> {
                                   final board = _selectedBoard;
                                   if (board != null) _loadSongs(board);
                                 },
-                                icon: const Icon(Icons.refresh_rounded),
+                                icon: const AppIcon(Icons.refresh_rounded),
                                 label: const Text('重试'),
                               ),
                             ),
@@ -422,7 +423,7 @@ class _RankPageState extends State<RankPage> {
           trailing: IconButton(
             tooltip: '刷新',
             onPressed: (_boardsLoading || _isRefreshing) ? null : _reloadAll,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const AppIcon(Icons.refresh_rounded),
           ),
         ),
       ),
@@ -599,7 +600,7 @@ class _RankActions extends StatelessWidget {
             subtitle: subtitle,
             action: FilledButton.icon(
               onPressed: onPlayAll,
-              icon: const Icon(Icons.play_arrow_rounded),
+              icon: const AppIcon(Icons.play_arrow_rounded),
               label: const Text('播放全部'),
             ),
           ),
@@ -820,7 +821,7 @@ class _RankSongRow extends StatelessWidget {
                         ],
                       );
                     },
-                    icon: const Icon(Icons.more_horiz_rounded),
+                    icon: const AppIcon(Icons.more_horiz_rounded),
                   ),
                 ],
               ),
@@ -854,7 +855,7 @@ class _RankEmpty extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            AppIcon(
               icon,
               size: 56,
               color: colorScheme.onSurfaceVariant.withValues(alpha: .5),

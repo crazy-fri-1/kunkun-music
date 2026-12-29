@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 
 import '../design_tokens.dart';
 import '../../models/app_version.dart';
@@ -305,7 +306,7 @@ class _AppUpdateDialogState extends State<_AppUpdateDialog> {
     return PopScope(
       canPop: canPop,
       child: AlertDialog(
-        icon: const Icon(Icons.system_update_alt_rounded),
+        icon: const AppIcon(Icons.system_update_alt_rounded),
         title: Text(
           widget.force
               ? '发现重要更新 ${version.versionName}'
@@ -380,13 +381,13 @@ class _AppUpdateDialogState extends State<_AppUpdateDialog> {
             if (_downloadedPath != null)
               FilledButton.icon(
                 onPressed: _installDownloaded,
-                icon: const Icon(Icons.install_mobile_rounded),
+                icon: const AppIcon(Icons.install_mobile_rounded),
                 label: const Text('立即安装'),
               )
             else
               FilledButton.icon(
                 onPressed: _startDownload,
-                icon: const Icon(Icons.download_rounded),
+                icon: const AppIcon(Icons.download_rounded),
                 label: Text(
                   _errorText != null
                       ? '重试'

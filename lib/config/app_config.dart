@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AppConfig {
   const AppConfig._();
 
-  static const appName = '坤坤动听';
+  static const appName = 'Fono';
   static const appVersion = '5.0.0';
   static const appVersionCode = '500';
 
@@ -109,8 +109,7 @@ class AppConfig {
     final normalized = (trimmed == null || trimmed.isEmpty)
         ? null
         : _normalizeBaseUrl(trimmed);
-    if (normalized == null ||
-        normalized == _normalizeBaseUrl(apiBaseUrl)) {
+    if (normalized == null || normalized == _normalizeBaseUrl(apiBaseUrl)) {
       _customBaseUrl = null;
       await prefs.remove(_customBaseUrlKey);
     } else {

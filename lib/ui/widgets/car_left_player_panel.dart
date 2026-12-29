@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'ud_icon.dart';
 import '../design_tokens.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/player_controller.dart';
@@ -238,7 +239,7 @@ class CarLeftPlayerPanel extends StatelessWidget {
                                             song,
                                           )
                                         : null,
-                                    icon: Icon(
+                                    icon: AppIcon(
                                       liked
                                           ? Icons.favorite_rounded
                                           : Icons.favorite_border_rounded,
@@ -288,7 +289,7 @@ class CarLeftPlayerPanel extends StatelessWidget {
                                           minWidth: buttonMinWidth,
                                           minHeight: buttonMinWidth,
                                         ),
-                                        icon: Icon(
+                                        icon: AppIcon(
                                           Icons.skip_previous_rounded,
                                           size: isSmallScreen ? 30 : 36,
                                           color: colorScheme.onSurface,
@@ -309,7 +310,7 @@ class CarLeftPlayerPanel extends StatelessWidget {
                                         ),
                                         child: IconButton(
                                           padding: EdgeInsets.zero,
-                                          icon: Icon(
+                                          icon: AppIcon(
                                             player.isPlaying
                                                 ? Icons.pause_rounded
                                                 : Icons.play_arrow_rounded,
@@ -330,7 +331,7 @@ class CarLeftPlayerPanel extends StatelessWidget {
                                           minWidth: buttonMinWidth,
                                           minHeight: buttonMinWidth,
                                         ),
-                                        icon: Icon(
+                                        icon: AppIcon(
                                           Icons.skip_next_rounded,
                                           size: isSmallScreen ? 30 : 36,
                                           color: colorScheme.onSurface,
@@ -346,7 +347,7 @@ class CarLeftPlayerPanel extends StatelessWidget {
                                           minWidth: buttonMinWidth,
                                           minHeight: buttonMinWidth,
                                         ),
-                                        icon: Icon(
+                                        icon: AppIcon(
                                           Icons.queue_music_rounded,
                                           size: isSmallScreen ? 24 : 28,
                                           color: colorScheme.onSurface,
@@ -383,7 +384,7 @@ class CarLeftPlayerPanel extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(color: colorScheme.outlineVariant),
           ),
-          child: Icon(
+          child: AppIcon(
             Icons.music_note_rounded,
             color: colorScheme.onSurface,
             size: 16,
@@ -391,7 +392,7 @@ class CarLeftPlayerPanel extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          '坤坤动听',
+          'Fono',
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
             fontWeight: FontWeight.w700,
             color: colorScheme.onSurface,
@@ -494,7 +495,9 @@ class _CarProgressBarState extends State<_CarProgressBar> {
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(
                   trackHeight: 2,
-                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 3),
+                  thumbShape: const RoundSliderThumbShape(
+                    enabledThumbRadius: 3,
+                  ),
                   overlayShape: const RoundSliderOverlayShape(overlayRadius: 9),
                   activeTrackColor: widget.colorScheme.onSurface,
                   inactiveTrackColor: widget.isDark

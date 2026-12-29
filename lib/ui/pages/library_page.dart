@@ -1,8 +1,6 @@
 import 'dart:math' show Random, pi;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-
 import '../design_tokens.dart';
 
 import '../../controllers/auth_controller.dart';
@@ -417,9 +415,7 @@ class _LibraryPageState extends State<LibraryPage> {
               shape: BoxShape.circle,
               boxShadow: UdPalette.cardShadow(context),
             ),
-            child: Center(
-              child: AppIcon(icon, size: 24),
-            ),
+            child: Center(child: AppIcon(icon, size: 24)),
           ),
         ),
       ),
@@ -504,82 +500,98 @@ class _LibraryPageState extends State<LibraryPage> {
           final scrollView = CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              // 1. 顶部诗意标题 + 右上简洁白圆功能钮
+              // 1. 顶部简洁白圆功能钮（含本地音乐与已下载入口）
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(22, 8, 18, 0),
                   child: SizedBox(
                     height: 52,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                'mine',
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: 29,
-                                  fontWeight: FontWeight.w900,
-                                  color: UdPalette.ink(context),
-                                  letterSpacing: -.6,
-                                  height: 1.1,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _topCircleButton(
+                            context,
+                            tooltip: '本地音乐',
+                            icon: Icons.library_music_outlined,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => LocalSongsPage(
+                                  player: widget.player,
+                                  localMusic: widget.localMusic,
+                                  auth: widget.auth,
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        _topCircleButton(
-                          context,
-                          tooltip: '我的云盘',
-                          icon: Icons.cloud_outlined,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => CloudDrivePage(
-                                api: widget.api,
-                                auth: widget.auth,
-                                player: widget.player,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        _topCircleButton(
-                          context,
-                          tooltip: '导入 QQ / 网易云歌单',
-                          icon: Icons.download_rounded,
-                          onTap: () => showImportPlaylistSheet(
-                            context: context,
-                            api: widget.api,
-                            auth: widget.auth,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        _topCircleButton(
-                          context,
-                          tooltip: '播放统计',
-                          icon: Icons.bar_chart_rounded,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  PlaybackStatsPage(player: widget.player),
-                            ),
-                          ),
-                        ),
-                        if (!(_isLandscape(context) &&
-                            widget.theme.carModeEnabled)) ...[
                           const SizedBox(width: 8),
                           _topCircleButton(
                             context,
-                            tooltip: '设置',
-                            icon: Icons.settings_outlined,
-                            onTap: _openSettings,
+                            tooltip: '已下载',
+                            icon: Icons.download_rounded,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => DownloadedSongsPage(
+                                  api: widget.api,
+                                  auth: widget.auth,
+                                  player: widget.player,
+                                  downloads: widget.downloads,
+                                ),
+                              ),
+                            ),
                           ),
+                          const SizedBox(width: 8),
+                          _topCircleButton(
+                            context,
+                            tooltip: '我的云盘',
+                            icon: Icons.cloud_outlined,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => CloudDrivePage(
+                                  api: widget.api,
+                                  auth: widget.auth,
+                                  player: widget.player,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _topCircleButton(
+                            context,
+                            tooltip: '导入 QQ / 网易云歌单',
+                            icon: Icons.playlist_add_rounded,
+                            onTap: () => showImportPlaylistSheet(
+                              context: context,
+                              api: widget.api,
+                              auth: widget.auth,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _topCircleButton(
+                            context,
+                            tooltip: '播放统计',
+                            icon: Icons.bar_chart_rounded,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    PlaybackStatsPage(player: widget.player),
+                              ),
+                            ),
+                          ),
+                          if (!(_isLandscape(context) &&
+                              widget.theme.carModeEnabled)) ...[
+                            const SizedBox(width: 8),
+                            _topCircleButton(
+                              context,
+                              tooltip: '设置',
+                              icon: Icons.settings_outlined,
+                              onTap: _openSettings,
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -601,14 +613,12 @@ class _LibraryPageState extends State<LibraryPage> {
                 ),
               ),
 
-              // 3. 喜欢 / 最近双白卡 + 本地/已下载紧凑入口
+              // 3. 喜欢 / 最近双白卡
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                   child: _LibraryQuickGrid(
                     auth: widget.auth,
-                    downloads: widget.downloads,
-                    localMusic: widget.localMusic,
                     recentCoverUrl: _recentCoverUrl,
                     recentCount: _recentCount,
                     onOpenLiked: widget.auth.likedPlaylist == null
@@ -626,25 +636,6 @@ class _LibraryPageState extends State<LibraryPage> {
                       );
                       _loadRecentCover();
                     },
-                    onOpenLocal: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => LocalSongsPage(
-                          player: widget.player,
-                          localMusic: widget.localMusic,
-                          auth: widget.auth,
-                        ),
-                      ),
-                    ),
-                    onOpenDownloads: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => DownloadedSongsPage(
-                          api: widget.api,
-                          auth: widget.auth,
-                          player: widget.player,
-                          downloads: widget.downloads,
-                        ),
-                      ),
-                    ),
                   ),
                 ),
               ),
@@ -696,7 +687,7 @@ class _LibraryPageState extends State<LibraryPage> {
                         onPressed: _multiSelectMode || _deletingPlaylists
                             ? null
                             : _showCreatePlaylistDialog,
-                        icon: Icon(
+                        icon: AppIcon(
                           Icons.add_circle_outline_rounded,
                           size: 24,
                           color: UdPalette.ink2(context),
@@ -712,7 +703,7 @@ class _LibraryPageState extends State<LibraryPage> {
                         onPressed: _multiSelectMode || _deletingPlaylists
                             ? null
                             : () => _showSortSheet(context),
-                        icon: Icon(
+                        icon: AppIcon(
                           Icons.sort_rounded,
                           size: 22,
                           color: UdPalette.ink2(context),
@@ -781,7 +772,7 @@ class _LibraryPageState extends State<LibraryPage> {
                                         ).withValues(alpha: .12),
                                         borderRadius: BorderRadius.circular(14),
                                       ),
-                                      child: Icon(
+                                      child: AppIcon(
                                         Icons.add_rounded,
                                         size: 26,
                                         color: UdPalette.ink2(context),
@@ -905,7 +896,7 @@ class _UserProfileHeader extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      profile?.nickname ?? '坤坤动听用户',
+                      profile?.nickname ?? 'Fono 用户',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -936,7 +927,7 @@ class _UserProfileHeader extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            const AppIcon(
                               Icons.bolt_rounded,
                               size: 12,
                               color: Colors.white,
@@ -980,7 +971,7 @@ class _UserProfileHeader extends StatelessWidget {
                                     color: UdPalette.primary,
                                   ),
                                 )
-                              : Icon(
+                              : AppIcon(
                                   Icons.refresh_rounded,
                                   size: 19,
                                   color: UdPalette.ink2(context),
@@ -1006,7 +997,7 @@ class _UserProfileHeader extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(
+                    AppIcon(
                       Icons.auto_awesome_rounded,
                       size: 23,
                       color: isDark
@@ -1057,98 +1048,46 @@ class _UserProfileHeader extends StatelessWidget {
   }
 }
 
-// --- 2. 喜欢 / 最近 双白卡与紧凑入口 ---
+// --- 2. 喜欢 / 最近 双白卡 ---
 
 class _LibraryQuickGrid extends StatelessWidget {
   const _LibraryQuickGrid({
     required this.auth,
-    required this.downloads,
-    required this.localMusic,
     required this.recentCoverUrl,
     required this.recentCount,
     required this.onOpenLiked,
     required this.onOpenRecent,
-    required this.onOpenLocal,
-    required this.onOpenDownloads,
   });
 
   final AuthController auth;
-  final DownloadController downloads;
-  final LocalMusicController localMusic;
   final String? recentCoverUrl;
   final int recentCount;
   final VoidCallback? onOpenLiked;
   final VoidCallback onOpenRecent;
-  final VoidCallback onOpenLocal;
-  final VoidCallback onOpenDownloads;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return Row(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _QuickStatCard(
-                label: '喜欢',
-                countText: '${auth.likedCount}',
-                coverUrl: auth.likedPlaylist?.coverUrl,
-                fallbackIcon: Icons.favorite_rounded,
-                onTap: onOpenLiked,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _QuickStatCard(
-                label: '最近',
-                countText: '$recentCount',
-                coverUrl: recentCoverUrl,
-                fallbackIcon: Icons.schedule_rounded,
-                onTap: onOpenRecent,
-              ),
-            ),
-          ],
-        ),
-        if (!kIsWeb) ...[
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _MiniHubChip(
-                  tooltip: '本地音乐',
-                  icon: Icons.phone_iphone_rounded,
-                  label: '本地',
-                  onTap: onOpenLocal,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ListenableSelector<({int count, String? coverUrl})>(
-                  listenable: downloads,
-                  selector: () {
-                    var count = 0;
-                    String? firstCover;
-                    for (final entry in downloads.downloadEntries) {
-                      if (entry.status == DownloadStatus.downloaded) {
-                        if (count == 0) firstCover = entry.song.coverUrl;
-                        count++;
-                      }
-                    }
-                    return (count: count, coverUrl: firstCover);
-                  },
-                  builder: (context, summary, _) => _MiniHubChip(
-                    tooltip: '已下载',
-                    coverUrl: summary.coverUrl,
-                    icon: Icons.download_rounded,
-                    label: '${summary.count} 首',
-                    onTap: onOpenDownloads,
-                  ),
-                ),
-              ),
-            ],
+        Expanded(
+          child: _QuickStatCard(
+            label: '喜欢',
+            countText: '${auth.likedCount}',
+            coverUrl: auth.likedPlaylist?.coverUrl,
+            fallbackIcon: Icons.favorite_rounded,
+            onTap: onOpenLiked,
           ),
-        ],
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _QuickStatCard(
+            label: '最近',
+            countText: '$recentCount',
+            coverUrl: recentCoverUrl,
+            fallbackIcon: Icons.schedule_rounded,
+            onTap: onOpenRecent,
+          ),
+        ),
       ],
     );
   }
@@ -1254,66 +1193,6 @@ class _QuickStatCard extends StatelessWidget {
   }
 }
 
-class _MiniHubChip extends StatelessWidget {
-  const _MiniHubChip({
-    required this.tooltip,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.coverUrl,
-  });
-
-  final String tooltip;
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final String? coverUrl;
-
-  @override
-  Widget build(BuildContext context) {
-    final url = coverUrl;
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: UdPalette.cardBg(context),
-        borderRadius: BorderRadius.circular(999),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(999),
-          child: SizedBox(
-            height: 40,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (url != null && url.isNotEmpty)
-                    Artwork(url: url, size: 24, borderRadius: 6)
-                  else
-                    Icon(icon, size: 16, color: UdPalette.ink2(context)),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: UdPalette.ink2(context),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 // --- 5. 排序选项条目 (Sort Option Tile) ---
 
 class _SortOptionTile extends StatelessWidget {
@@ -1346,7 +1225,11 @@ class _SortOptionTile extends StatelessWidget {
               ),
             ),
             if (selected)
-              Icon(Icons.check_rounded, size: 20, color: colorScheme.primary),
+              AppIcon(
+                Icons.check_rounded,
+                size: 20,
+                color: colorScheme.primary,
+              ),
           ],
         ),
       ),
@@ -1379,7 +1262,7 @@ class _MultiSelectBar extends StatelessWidget {
           IconButton(
             tooltip: '取消',
             onPressed: deleting ? null : onCancel,
-            icon: const Icon(Icons.close_rounded),
+            icon: const AppIcon(Icons.close_rounded),
           ),
           Expanded(
             child: Text(
@@ -1397,7 +1280,7 @@ class _MultiSelectBar extends StatelessWidget {
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.delete_outline_rounded, size: 18),
+                : const AppIcon(Icons.delete_outline_rounded, size: 18),
             label: Text(deleting ? '删除中' : '删除'),
             style: FilledButton.styleFrom(foregroundColor: colorScheme.error),
           ),
@@ -1421,7 +1304,7 @@ class _EmptyGroup extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            AppIcon(
               Icons.library_music_outlined,
               size: 42,
               color: colorScheme.outline,
@@ -1659,7 +1542,7 @@ class _PlaylistRow extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: !selectable
-                ? Icon(
+                ? AppIcon(
                     Icons.lock_outline_rounded,
                     size: 22,
                     color: colorScheme.outline.withValues(alpha: .6),
@@ -1667,13 +1550,13 @@ class _PlaylistRow extends StatelessWidget {
                 : AnimatedSwitcher(
                     duration: const Duration(milliseconds: 150),
                     child: selected
-                        ? Icon(
+                        ? AppIcon(
                             Icons.check_circle_rounded,
                             key: const ValueKey('checked'),
                             size: 25,
                             color: colorScheme.primary,
                           )
-                        : Icon(
+                        : AppIcon(
                             Icons.radio_button_unchecked_rounded,
                             key: const ValueKey('unchecked'),
                             size: 25,
@@ -1707,7 +1590,7 @@ class _PlaylistRow extends StatelessWidget {
             ),
             const SizedBox(width: 6),
           ],
-          Icon(
+          AppIcon(
             Icons.chevron_right_rounded,
             size: 16,
             color: UdPalette.ink3(context),

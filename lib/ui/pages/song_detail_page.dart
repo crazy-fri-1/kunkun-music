@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/music_models.dart';
@@ -254,7 +255,7 @@ class _InfoTile extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: Icon(icon, color: colorScheme.onSurfaceVariant, size: 20),
+      leading: AppIcon(icon, color: colorScheme.onSurfaceVariant, size: 20),
       title: Text(
         label,
         style: Theme.of(
@@ -271,7 +272,7 @@ class _InfoTile extends StatelessWidget {
         ),
       ),
       trailing: copyable
-          ? Icon(
+          ? AppIcon(
               Icons.copy_rounded,
               size: 18,
               color: colorScheme.onSurfaceVariant.withValues(alpha: .7),

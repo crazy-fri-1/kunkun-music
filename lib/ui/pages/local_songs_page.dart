@@ -1,5 +1,6 @@
 import '../../services/platform_file_dialog.dart';
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import '../../core/playback_queue.dart';
 import '../../models/music_models.dart';
 import '../widgets/liquid_glass_ui.dart';
@@ -164,7 +165,7 @@ class _LocalSongsPageState extends State<LocalSongsPage> {
                                 Navigator.of(sheetContext).pop();
                                 await _addDesktopFolder();
                               },
-                              icon: const Icon(Icons.create_new_folder_rounded, size: 18),
+                              icon: const AppIcon(Icons.create_new_folder_rounded, size: 18),
                               label: const Text('添加目录'),
                             ),
                           if (excludedCount > 0)
@@ -182,7 +183,7 @@ class _LocalSongsPageState extends State<LocalSongsPage> {
                         children: [
                           if (widget.localMusic.followsDownloads)
                             const ListTile(
-                              leading: Icon(Icons.download_done_rounded),
+                              leading: AppIcon(Icons.download_done_rounded),
                               title: Text('自动同步下载目录'),
                               subtitle: Text('更改下载目录后自动更新，无需重复添加。'),
                             ),
@@ -206,7 +207,7 @@ class _LocalSongsPageState extends State<LocalSongsPage> {
                                 contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 20,
                                 ),
-                                leading: Icon(
+                                leading: AppIcon(
                                   widget.localMusic.unavailableFolders.contains(
                                         root,
                                       )
@@ -238,7 +239,7 @@ class _LocalSongsPageState extends State<LocalSongsPage> {
                                 ),
                                 trailing: IconButton(
                                   tooltip: '移除目录',
-                                  icon: const Icon(
+                                  icon: const AppIcon(
                                     Icons.close_rounded,
                                     size: 18,
                                   ),
@@ -313,7 +314,7 @@ class _LocalSongsPageState extends State<LocalSongsPage> {
                                                 ),
                                       controlAffinity:
                                           ListTileControlAffinity.leading,
-                                      secondary: Icon(
+                                      secondary: AppIcon(
                                         excluded
                                             ? Icons.folder_off_rounded
                                             : Icons.folder_rounded,
@@ -409,12 +410,12 @@ class _LocalSongsPageState extends State<LocalSongsPage> {
                         IconButton(
                           tooltip: '添加音乐文件夹',
                           onPressed: _addDesktopFolder,
-                          icon: const Icon(Icons.create_new_folder_rounded),
+                          icon: const AppIcon(Icons.create_new_folder_rounded),
                         ),
                       IconButton(
                         tooltip: '扫描目录设置',
                         onPressed: _showFolderFilterSheet,
-                        icon: const Icon(Icons.rule_folder_rounded),
+                        icon: const AppIcon(Icons.rule_folder_rounded),
                       ),
                       IconButton(
                         tooltip: '重新扫描',
@@ -430,7 +431,7 @@ class _LocalSongsPageState extends State<LocalSongsPage> {
                             Toast.error('扫描失败，请检查目录权限后重试');
                           }
                         },
-                        icon: const Icon(Icons.refresh_rounded),
+                        icon: const AppIcon(Icons.refresh_rounded),
                       ),
                     ],
                   );
@@ -465,7 +466,7 @@ class _LocalSongsPageState extends State<LocalSongsPage> {
                     subtitle: '选择一个或多个包含 MP3 / FLAC / M4A 等音频的目录即可离线播放',
                     action: FilledButton.icon(
                       onPressed: _addDesktopFolder,
-                      icon: const Icon(Icons.create_new_folder_rounded),
+                      icon: const AppIcon(Icons.create_new_folder_rounded),
                       label: const Text('选择文件夹'),
                     ),
                   );
@@ -482,7 +483,7 @@ class _LocalSongsPageState extends State<LocalSongsPage> {
                     subtitle: '授予音频访问权限后，即可扫描并播放设备上的本地音乐',
                     action: FilledButton.icon(
                       onPressed: _requestPermission,
-                      icon: const Icon(Icons.security_rounded),
+                      icon: const AppIcon(Icons.security_rounded),
                       label: const Text('授予权限'),
                     ),
                   );
@@ -495,7 +496,7 @@ class _LocalSongsPageState extends State<LocalSongsPage> {
                   children: [
                     if (widget.localMusic.downloadScanIncomplete)
                       const ListTile(
-                        leading: Icon(Icons.warning_amber_rounded),
+                        leading: AppIcon(Icons.warning_amber_rounded),
                         title: Text('下载目录扫描不完整'),
                         subtitle: Text('请在「已下载」中检查文件与目录权限。'),
                       ),
@@ -514,7 +515,7 @@ class _LocalSongsPageState extends State<LocalSongsPage> {
                             ),
                             child: Row(
                               children: [
-                                Icon(
+                                AppIcon(
                                   Icons.warning_amber_rounded,
                                   size: 20,
                                   color: colorScheme.onErrorContainer,
@@ -585,12 +586,12 @@ class _LocalSongsPageState extends State<LocalSongsPage> {
                             controller: _searchController,
                             decoration: InputDecoration(
                               hintText: '检索本地音乐...',
-                              prefixIcon: const Icon(Icons.search_rounded),
+                              prefixIcon: const AppIcon(Icons.search_rounded),
                               suffixIcon: _searchQuery.isNotEmpty
                                   ? IconButton(
                                       onPressed: () =>
                                           _searchController.clear(),
-                                      icon: const Icon(Icons.clear_rounded),
+                                      icon: const AppIcon(Icons.clear_rounded),
                                     )
                                   : null,
                               filled: false,
@@ -688,7 +689,7 @@ class _LocalSongsPageState extends State<LocalSongsPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
+            AppIcon(
               icon,
               size: 72,
               color: colorScheme.onSurfaceVariant.withValues(alpha: .5),

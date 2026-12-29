@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/ud_icon.dart';
 import '../widgets/liquid_glass_ui.dart';
 import '../widgets/app_section.dart';
 import '../design_tokens.dart';
@@ -490,7 +491,7 @@ class _ArtistPosterFallback extends StatelessWidget {
           ],
         ),
       ),
-      child: Icon(
+      child: AppIcon(
         Icons.person_rounded,
         size: 88,
         color: colorScheme.onPrimaryContainer.withValues(alpha: .72),
@@ -554,7 +555,7 @@ class _SongSectionHeader extends StatelessWidget {
         subtitle: count == 0 ? null : '$count 首',
         action: TextButton.icon(
           onPressed: onPlayAll,
-          icon: const Icon(Icons.play_arrow_rounded),
+          icon: const AppIcon(Icons.play_arrow_rounded),
           label: const Text('播放'),
           style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
         ),
@@ -714,7 +715,7 @@ class _ArtistSongRow extends StatelessWidget {
                       ],
                     );
                   },
-                  icon: const Icon(Icons.more_horiz_rounded),
+                  icon: const AppIcon(Icons.more_horiz_rounded),
                 ),
               ],
             ),
@@ -837,7 +838,7 @@ class _ArtistLoadMoreFooter extends StatelessWidget {
         child: Center(
           child: TextButton.icon(
             onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const AppIcon(Icons.refresh_rounded),
             label: const Text('加载失败，点击重试'),
           ),
         ),
@@ -884,7 +885,7 @@ class _ArtistDetailError extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline_rounded, size: 42),
+          const AppIcon(Icons.error_outline_rounded, size: 42),
           const SizedBox(height: 12),
           Text('歌手页面加载失败', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
@@ -897,7 +898,7 @@ class _ArtistDetailError extends StatelessWidget {
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const AppIcon(Icons.refresh_rounded),
             label: const Text('重试'),
           ),
         ],
