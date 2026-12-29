@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/music_audio_handler.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/music_audio_handler.dart';
 
 /// 模拟 just_audio_windows 卡死的播放器：
 /// `setUrl` 永不返回（原生 MediaPlayer 停在 Opening），`stop` 可用。

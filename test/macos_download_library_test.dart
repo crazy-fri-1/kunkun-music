@@ -4,14 +4,14 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/download_controller.dart';
-import 'package:kgka_music_hl/controllers/local_music_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/download_ownership.dart';
-import 'package:kgka_music_hl/services/download_recovery.dart';
-import 'package:kgka_music_hl/services/download_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
+import 'package:kunkun_music/controllers/download_controller.dart';
+import 'package:kunkun_music/controllers/local_music_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/download_ownership.dart';
+import 'package:kunkun_music/services/download_recovery.dart';
+import 'package:kunkun_music/services/download_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _DelayedService extends DownloadService {
@@ -37,7 +37,7 @@ void main() {
     title: '测试',
     artist: '歌手',
   );
-  const key = 'ka_music_downloads_index';
+  const key = 'kunkun_music_downloads_index';
   const quality = AudioQuality.high;
   late Directory root;
   late Directory standard;
@@ -60,7 +60,7 @@ void main() {
   };
   setUp(() async {
     root = await Directory.systemTemp.createTemp('ka_download_roots_');
-    standard = Directory('${root.path}/Downloads/KA Music');
+    standard = Directory('${root.path}/Downloads/坤坤动听');
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
     const channel = MethodChannel('plugins.flutter.io/path_provider');
@@ -95,10 +95,10 @@ void main() {
 
   group('macOS 下载目录', () {
     test('首次启动自动读取默认、文档和自定义目录，跳过隐藏、缓存、符号链接及重复路径', () async {
-      final file = await audio('Downloads/KA Music/歌手/专辑/曲目.mp3');
-      final legacy = await audio('Documents/KA Music/旧版.flac');
-      await audio('Downloads/KA Music/.ka_pending_abc/song.mp3');
-      await audio('Downloads/KA Music/.hidden.mp3');
+      final file = await audio('Downloads/坤坤动听/歌手/专辑/曲目.mp3');
+      final legacy = await audio('Documents/坤坤动听/旧版.flac');
+      await audio('Downloads/坤坤动听/.ka_pending_abc/song.mp3');
+      await audio('Downloads/坤坤动听/.hidden.mp3');
       final outside = await audio('private/song.mp3');
       await Link('${standard.path}/loop').create(standard.path);
       await Link('${standard.path}/outside').create(outside.parent.path);
@@ -150,7 +150,7 @@ void main() {
       expect(restored.songs, hasLength(2));
       await downloads.setCustomDownloadDir(null);
       expect(restored.songs.single.id, b.path);
-      final fresh = await audio('Downloads/KA Music/子目录/新歌.mp3');
+      final fresh = await audio('Downloads/坤坤动听/子目录/新歌.mp3');
       expect(await restored.scanLocalMusic(), isTrue);
       expect(
         restored.songs.map((s) => s.id),
@@ -180,7 +180,7 @@ void main() {
     });
 
     test('父目录有别名时同一文件只算一个候选，切回默认根目录后不重复发现', () async {
-      final original = await audio('Downloads/KA Music/原名.mp3');
+      final original = await audio('Downloads/坤坤动听/原名.mp3');
       await prefs.setString(key, jsonEncode([await record(original)]));
       final album = await Directory('${standard.path}/专辑').create();
       final moved = await original.rename('${album.path}/新名.mp3');
@@ -189,7 +189,7 @@ void main() {
       ).create(standard.parent.path);
       await prefs.setString(
         'settings.custom_download_dir',
-        '${alias.path}/KA Music',
+        '${alias.path}/坤坤动听',
       );
       await downloads.initialize();
       final recovered = await downloads.localPathFor(track, quality);
@@ -202,7 +202,7 @@ void main() {
     });
 
     test('移动后文件大小相同但内容不同，不能按名称或大小恢复', () async {
-      final f = await audio('Downloads/KA Music/old.mp3');
+      final f = await audio('Downloads/坤坤动听/old.mp3');
       await prefs.setString(key, jsonEncode([await record(f)]));
       final moved = await f.rename('${standard.path}/new.mp3');
       final bytes = await moved.readAsBytes();
@@ -215,7 +215,7 @@ void main() {
       expect(moved.existsSync(), isTrue);
     });
     test('唯一摘要匹配时自动找回改名歌曲，重启仍能离线命中，清空保留文件和歌词', () async {
-      final original = await audio('Downloads/KA Music/original.mp3');
+      final original = await audio('Downloads/坤坤动听/original.mp3');
       await prefs.setString(key, jsonEncode([await record(original)]));
       final folder = await Directory('${standard.path}/专辑').create();
       final moved = await original.rename('${folder.path}/新文件名.mp3');
@@ -240,11 +240,11 @@ void main() {
     });
 
     test('缺少摘要、同摘要多副本和同摘要多条原记录均不能自动关联', () async {
-      final original = await audio('Downloads/KA Music/old.mp3');
+      final original = await audio('Downloads/坤坤动听/old.mp3');
       final row = await record(original);
       await original.delete();
-      final moved = await audio('Downloads/KA Music/moved.mp3');
-      final copy = await audio('Downloads/KA Music/copy.mp3');
+      final moved = await audio('Downloads/坤坤动听/moved.mp3');
+      final copy = await audio('Downloads/坤坤动听/copy.mp3');
       await prefs.setString(key, jsonEncode([row]));
       await downloads.initialize();
       expect(downloads.downloadEntries, hasLength(2));
@@ -272,7 +272,7 @@ void main() {
     });
 
     test('递归扫描忽略 known 中失效父目录的同名记录，合并去重符号链接别名并清理孤儿封面缓存', () async {
-      final songFile = await audio('Downloads/KA Music/sub/same.mp3');
+      final songFile = await audio('Downloads/坤坤动听/sub/same.mp3');
       final staleParentPath = '${root.path}/deleted_volume/same.mp3';
       final scan = await scanDownloadFiles(
         {standard.path},

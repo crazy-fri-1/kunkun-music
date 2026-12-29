@@ -60,7 +60,7 @@ class EqualizerConfig {
 }
 
 class AudioEffectsService {
-  static const _channel = MethodChannel('kgka_music_hl/audio_effects');
+  static const _channel = MethodChannel('kunkun_music/audio_effects');
 
   bool get isAudioEffectsSupported {
     return defaultTargetPlatform == TargetPlatform.android;
@@ -85,7 +85,7 @@ class AudioEffectsService {
       }
       return EqualizerConfig.fromMap(result);
     } on PlatformException catch (error) {
-      debugPrint('[KA Music][audio-effects] Equalizer config failed: $error');
+      debugPrint('[KunkunMusic][audio-effects] Equalizer config failed: $error');
       return null;
     } on MissingPluginException {
       return null;
@@ -109,7 +109,7 @@ class AudioEffectsService {
       });
       return result ?? false;
     } on PlatformException catch (error) {
-      debugPrint('[KA Music][audio-effects] Equalizer failed: $error');
+      debugPrint('[KunkunMusic][audio-effects] Equalizer failed: $error');
       return false;
     } on MissingPluginException {
       return false;
@@ -134,7 +134,7 @@ class AudioEffectsService {
       });
       return result ?? false;
     } on PlatformException catch (error) {
-      debugPrint('[KA Music][audio-effects] BassBoost failed: $error');
+      debugPrint('[KunkunMusic][audio-effects] BassBoost failed: $error');
       return false;
     } on MissingPluginException {
       return false;
@@ -156,7 +156,7 @@ class AudioEffectsService {
       });
       return result ?? false;
     } on PlatformException catch (error) {
-      debugPrint('[KA Music][audio-effects] VolumeNormalization failed: $error');
+      debugPrint('[KunkunMusic][audio-effects] VolumeNormalization failed: $error');
       return false;
     } on MissingPluginException {
       return false;

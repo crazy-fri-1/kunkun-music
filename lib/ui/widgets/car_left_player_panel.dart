@@ -391,7 +391,7 @@ class CarLeftPlayerPanel extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          'KA MUSIC',
+          '坤坤动听',
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
             fontWeight: FontWeight.w700,
             color: colorScheme.onSurface,

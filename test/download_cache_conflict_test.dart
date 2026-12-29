@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/download_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/download_index.dart';
-import 'package:kgka_music_hl/services/download_metadata_writer.dart';
-import 'package:kgka_music_hl/services/download_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
+import 'package:kunkun_music/controllers/download_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/download_index.dart';
+import 'package:kunkun_music/services/download_metadata_writer.dart';
+import 'package:kunkun_music/services/download_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _TestApi extends MusicApi {
@@ -233,7 +233,7 @@ void main() {
       expect(controller.playCacheEntries, isEmpty);
       final prefs = await SharedPreferences.getInstance();
       expect(
-        jsonDecode(prefs.getString('ka_music_play_cache_index') ?? '[]'),
+        jsonDecode(prefs.getString('kunkun_music_play_cache_index') ?? '[]'),
         isEmpty,
       );
 
@@ -448,7 +448,7 @@ void main() {
           '${downloadPath.split(Platform.pathSeparator).last}';
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
-        'ka_music_play_cache_index',
+        'kunkun_music_play_cache_index',
         jsonEncode([
           {
             'cacheKey': service.cacheKeyFor(songA, quality),
@@ -491,14 +491,14 @@ void main() {
 
       SharedPreferences.setMockInitialValues({
         'settings.custom_download_dir': realDir.path,
-        'ka_music_downloads_index': jsonEncode([
+        'kunkun_music_downloads_index': jsonEncode([
           {
             'song': songA.toCache(),
             'quality': quality.apiValue,
             'filePath': file.path,
           },
         ]),
-        'ka_music_play_cache_index': jsonEncode([
+        'kunkun_music_play_cache_index': jsonEncode([
           {
             'cacheKey': service.cacheKeyFor(songA, quality),
             'song': songA.toCache(),
@@ -817,8 +817,8 @@ void main() {
 
       SharedPreferences.setMockInitialValues({
         'settings.custom_download_dir': dlDir.path,
-        'ka_music_downloads_index': jsonEncode(downloadsJson),
-        'ka_music_play_cache_index': jsonEncode(cacheJson),
+        'kunkun_music_downloads_index': jsonEncode(downloadsJson),
+        'kunkun_music_play_cache_index': jsonEncode(cacheJson),
       });
 
       final service = _SharedDirDownloadService(
@@ -1100,7 +1100,7 @@ void main() {
 
       SharedPreferences.setMockInitialValues({
         'settings.custom_download_dir': sharedDir.path,
-        'ka_music_downloads_index': jsonEncode([
+        'kunkun_music_downloads_index': jsonEncode([
           {
             'song': upperSong.toCache(),
             'quality': quality.apiValue,
@@ -1109,7 +1109,7 @@ void main() {
             'downloadedAt': DateTime.now().toIso8601String(),
           },
         ]),
-        'ka_music_play_cache_index': jsonEncode([
+        'kunkun_music_play_cache_index': jsonEncode([
           {
             'cacheKey': '${upperSong.hash}_${quality.apiValue}',
             'song': lowerSong.toCache(),

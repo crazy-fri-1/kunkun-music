@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/theme_controller.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/ui/pages/player_page.dart';
-import 'package:kgka_music_hl/ui/widgets/baked_cover_image.dart';
+import 'package:kunkun_music/controllers/theme_controller.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/ui/pages/player_page.dart';
+import 'package:kunkun_music/ui/widgets/baked_cover_image.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 播放器背景模糊：设置值如何换算成 BakedCoverImage 的烘焙参数。

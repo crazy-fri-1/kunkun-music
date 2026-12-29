@@ -12,32 +12,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/controllers/download_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/controllers/theme_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/core/pinyin_utils.dart';
-import 'package:kgka_music_hl/core/playback_queue.dart';
-import 'package:kgka_music_hl/core/shuffle_cycle.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/cache_service.dart';
-import 'package:kgka_music_hl/services/cover_service.dart';
-import 'package:kgka_music_hl/services/download_metadata_writer.dart';
-import 'package:kgka_music_hl/services/download_service.dart';
-import 'package:kgka_music_hl/services/lyric_converter.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/music_audio_handler.dart';
-import 'package:kgka_music_hl/services/netease_image_provider.dart';
-import 'package:kgka_music_hl/services/playback_history_service.dart';
-import 'package:kgka_music_hl/services/playback_stats_service.dart';
-import 'package:kgka_music_hl/services/super_lyric_service.dart';
-import 'package:kgka_music_hl/services/widget_sync_service.dart';
-import 'package:kgka_music_hl/ui/widgets/blurred_lyric_view.dart';
-import 'package:kgka_music_hl/ui/widgets/favorite_button.dart';
-import 'package:kgka_music_hl/ui/widgets/marquee_text.dart';
-import 'package:kgka_music_hl/ui/widgets/scroll_to_top_button.dart';
-import 'package:kgka_music_hl/ui/widgets/state_selector.dart';
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/controllers/download_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/controllers/theme_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/core/pinyin_utils.dart';
+import 'package:kunkun_music/core/playback_queue.dart';
+import 'package:kunkun_music/core/shuffle_cycle.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/cache_service.dart';
+import 'package:kunkun_music/services/cover_service.dart';
+import 'package:kunkun_music/services/download_metadata_writer.dart';
+import 'package:kunkun_music/services/download_service.dart';
+import 'package:kunkun_music/services/lyric_converter.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/music_audio_handler.dart';
+import 'package:kunkun_music/services/netease_image_provider.dart';
+import 'package:kunkun_music/services/playback_history_service.dart';
+import 'package:kunkun_music/services/playback_stats_service.dart';
+import 'package:kunkun_music/services/super_lyric_service.dart';
+import 'package:kunkun_music/services/widget_sync_service.dart';
+import 'package:kunkun_music/ui/widgets/blurred_lyric_view.dart';
+import 'package:kunkun_music/ui/widgets/favorite_button.dart';
+import 'package:kunkun_music/ui/widgets/marquee_text.dart';
+import 'package:kunkun_music/ui/widgets/scroll_to_top_button.dart';
+import 'package:kunkun_music/ui/widgets/state_selector.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
@@ -304,7 +304,7 @@ void main() {
     test('未注册时 sendLyric 退避不反复打 Binder，sendStop 零 IPC，resetRetryBackoff 后允许重试', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       final calls = <String>[];
-      const channel = MethodChannel('kgka_music_hl/super_lyric');
+      const channel = MethodChannel('kunkun_music/super_lyric');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (call) async {
         calls.add(call.method);
@@ -536,7 +536,7 @@ void main() {
       );
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
-        const MethodChannel('kgka_music_hl/bluetooth_lyrics'),
+        const MethodChannel('kunkun_music/bluetooth_lyrics'),
         (_) async => true,
       );
       addTearDown(() {
@@ -547,7 +547,7 @@ void main() {
         );
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(
-          const MethodChannel('kgka_music_hl/bluetooth_lyrics'),
+          const MethodChannel('kunkun_music/bluetooth_lyrics'),
           null,
         );
       });

@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/download_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/download_service.dart';
-import 'package:kgka_music_hl/services/id3_tag_writer.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
+import 'package:kunkun_music/controllers/download_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/download_service.dart';
+import 'package:kunkun_music/services/id3_tag_writer.dart';
+import 'package:kunkun_music/services/music_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
@@ -26,14 +26,14 @@ class _RejectIndexWrites extends InMemorySharedPreferencesStore {
 
   @override
   Future<bool> setValue(String type, String key, Object value) =>
-      key == 'flutter.ka_music_downloads_index'
+      key == 'flutter.kunkun_music_downloads_index'
           ? Future.value(false)
           : super.setValue(type, key, value);
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const key = 'ka_music_downloads_index';
+  const key = 'kunkun_music_downloads_index';
   const track = Song(
     id: '1',
     title: '歌曲',
@@ -61,7 +61,7 @@ void main() {
   };
   setUp(() async {
     root = await Directory.systemTemp.createTemp('ka_library_');
-    dir = await Directory('${root.path}${Platform.pathSeparator}KA Music').create();
+    dir = await Directory('${root.path}${Platform.pathSeparator}坤坤动听').create();
     SharedPreferences.setMockInitialValues({
       'settings.custom_download_dir': dir.path,
     });

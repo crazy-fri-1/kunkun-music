@@ -27,7 +27,7 @@ import kotlin.math.min
  *
  * 交互：
  * - 点击整块 → 打开 App；
- * - 点击封面/标题 → 打开播放页（kgka://player）；
+ * - 点击封面/标题 → 打开播放页（kunkunmusic://player）；
  * - 上一首/播放暂停/下一首 → 发系统媒体按键，交给 audio_service 处理，
  *   自动继承 PlaybackGuard 的路由/焦点拦截规则；
  * - 收藏 → 后台 MediaSession 自定义动作 toggleFavorite（与系统媒体
@@ -255,7 +255,7 @@ abstract class BaseMusicWidgetProvider : AppWidgetProvider() {
             }
 
             // 点击整块小部件直达播放页（与封面/标题共用同一 PendingIntent）。
-            val openPlayerIntent = deepLinkIntent(context, "kgka://player", 1)
+            val openPlayerIntent = deepLinkIntent(context, "kunkunmusic://player", 1)
             views.setOnClickPendingIntent(R.id.widget_root, openPlayerIntent)
             views.setOnClickPendingIntent(R.id.widget_cover, openPlayerIntent)
             views.setOnClickPendingIntent(R.id.widget_title, openPlayerIntent)

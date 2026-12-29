@@ -154,12 +154,12 @@ class DownloadFileVerifier {
       return await _service.fileSize(path).timeout(timeout);
     } on TimeoutException {
       debugPrint(
-        '[KA Music][playback] local-file check timeout; use network source',
+        '[KunkunMusic][playback] local-file check timeout; use network source',
       );
       return null;
     } catch (error) {
       debugPrint(
-        '[KA Music][playback] local-file check failed; use network source: '
+        '[KunkunMusic][playback] local-file check failed; use network source: '
         '$error',
       );
       return null;

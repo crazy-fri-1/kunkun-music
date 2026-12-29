@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/cover_service.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/cover_service.dart';
 
 /// 封面补取的失败分类与重试行为。
 ///

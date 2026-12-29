@@ -4,16 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/controllers/download_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/controllers/theme_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/cache_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/search_history_service.dart';
-import 'package:kgka_music_hl/ui/pages/search_page.dart';
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/controllers/download_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/controllers/theme_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/cache_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/search_history_service.dart';
+import 'package:kunkun_music/ui/pages/search_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Downloads extends Fake implements DownloadController {

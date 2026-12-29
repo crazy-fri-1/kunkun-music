@@ -6,23 +6,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/controllers/download_controller.dart';
-import 'package:kgka_music_hl/controllers/local_music_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/controllers/theme_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/app_events.dart';
-import 'package:kgka_music_hl/services/cache_service.dart';
-import 'package:kgka_music_hl/services/deep_link_service.dart';
-import 'package:kgka_music_hl/services/download_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/music_audio_handler.dart';
-import 'package:kgka_music_hl/ui/pages/app_shell.dart';
-import 'package:kgka_music_hl/ui/pages/player_page.dart';
-import 'package:kgka_music_hl/ui/pages/search_page.dart';
-import 'package:kgka_music_hl/ui/widgets/toast.dart';
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/controllers/download_controller.dart';
+import 'package:kunkun_music/controllers/local_music_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/controllers/theme_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/app_events.dart';
+import 'package:kunkun_music/services/cache_service.dart';
+import 'package:kunkun_music/services/deep_link_service.dart';
+import 'package:kunkun_music/services/download_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/music_audio_handler.dart';
+import 'package:kunkun_music/ui/pages/app_shell.dart';
+import 'package:kunkun_music/ui/pages/player_page.dart';
+import 'package:kunkun_music/ui/pages/search_page.dart';
+import 'package:kunkun_music/ui/widgets/toast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/silent_audio_player.dart';
@@ -115,7 +115,7 @@ void main() {
     addTearDown(theme.dispose);
     addTearDown(() => AppEvents.pendingSearch.value = null);
     await DeepLinkService.handleLink(
-      'kgka://search?keyword=%20%E9%9B%A8%20',
+      'kunkunmusic://search?keyword=%20%E9%9B%A8%20',
       player: player,
       api: api,
       onOpenSearch: AppEvents.requestSearch,
@@ -148,20 +148,20 @@ void main() {
 
   test('DeepLink URI parsing and structure validation', () {
     final playUri = Uri.parse(
-      'kgka://play?keyword=%E5%91%A8%E6%9D%B0%E4%BC%A6',
+      'kunkunmusic://play?keyword=%E5%91%A8%E6%9D%B0%E4%BC%A6',
     );
-    expect(playUri.scheme, equals('kgka'));
+    expect(playUri.scheme, equals('kunkunmusic'));
     expect(playUri.host, equals('play'));
     expect(playUri.queryParameters['keyword'], equals('周杰伦'));
 
-    final controlUri = Uri.parse('kgka://control?action=next');
-    expect(controlUri.scheme, equals('kgka'));
+    final controlUri = Uri.parse('kunkunmusic://control?action=next');
+    expect(controlUri.scheme, equals('kunkunmusic'));
     expect(controlUri.host, equals('control'));
     expect(controlUri.queryParameters['action'], equals('next'));
   });
 
   for (final platform in [TargetPlatform.macOS, TargetPlatform.android]) {
-    test('$platform 外部 kgka://favorite 一律阻断，禁止绕过应用内收藏', () async {
+    test('$platform 外部 kunkunmusic://favorite 一律阻断，禁止绕过应用内收藏', () async {
       debugDefaultTargetPlatformOverride = platform;
       try {
         final client = ApiClient(
@@ -173,7 +173,7 @@ void main() {
         final player = _Player()..currentSong = song;
         addTearDown(player.dispose);
         await DeepLinkService.handleLink(
-          'kgka://favorite',
+          'kunkunmusic://favorite',
           player: player,
           api: MusicApi(client),
           auth: auth,
@@ -220,7 +220,7 @@ void main() {
       addTearDown(() => AppEvents.pendingSearch.value = null);
 
       await DeepLinkService.handleLink(
-        'kgka://player',
+        'kunkunmusic://player',
         player: player,
         api: api,
         onOpenPlayer: AppEvents.requestOpenPlayer,
@@ -279,7 +279,7 @@ void main() {
     }
   }
 
-  testWidgets('Android kgka://player 等待队列恢复并在二级页之上打开播放页', (tester) async {
+  testWidgets('Android kunkunmusic://player 等待队列恢复并在二级页之上打开播放页', (tester) async {
     await checkPlayerLink(tester, fromSearch: true);
   });
 

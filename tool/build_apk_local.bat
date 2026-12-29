@@ -24,7 +24,7 @@ echo [2/2] Copying versioned APK...
 set "VER=unknown"
 for /f "tokens=2 delims=: " %%a in ('findstr /b "version:" pubspec.yaml') do set "VER=%%a"
 set "OUT=build\app\outputs\flutter-apk"
-copy /y "%OUT%\app-release.apk" "%OUT%\kgka_music_v%VER%_release.apk" >nul
+copy /y "%OUT%\app-release.apk" "%OUT%\kunkun_music_v%VER%_release.apk" >nul
 echo.
-echo Done: %cd%\%OUT%\kgka_music_v%VER%_release.apk
+echo Done: %cd%\%OUT%\kunkun_music_v%VER%_release.apk
 endlocal

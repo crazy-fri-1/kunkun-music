@@ -74,7 +74,7 @@ class PlayerPage extends StatefulWidget {
 }
 
 class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
-  static const _screenChannel = MethodChannel('kgka_music_hl/screen');
+  static const _screenChannel = MethodChannel('kunkun_music/screen');
   Song? _currentSong;
   bool _isScreenOn = false;
   bool _isAppVisible = true;

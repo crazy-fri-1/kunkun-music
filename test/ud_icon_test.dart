@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/ui/widgets/ud_icon.dart';
-import 'package:kgka_music_hl/ui/widgets/ud_icon_data.dart';
+import 'package:kunkun_music/ui/widgets/ud_icon.dart';
+import 'package:kunkun_music/ui/widgets/ud_icon_data.dart';
 
 void main() {
   testWidgets('所有 unDraw 图标与 AppIcon 映射均可正常解析绘制', (tester) async {

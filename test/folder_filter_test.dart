@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/local_music_controller.dart';
-import 'package:kgka_music_hl/core/folder_filter.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
+import 'package:kunkun_music/controllers/local_music_controller.dart';
+import 'package:kunkun_music/core/folder_filter.dart';
+import 'package:kunkun_music/models/music_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Song _localSong(String path) => Song(

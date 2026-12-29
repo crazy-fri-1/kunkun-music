@@ -25,7 +25,7 @@ import kotlin.math.abs
 class LyricsOverlayService : Service() {
 
     companion object {
-        const val CHANNEL_ID = "kgka_music_hl.lyrics_overlay"
+        const val CHANNEL_ID = "kunkun_music.lyrics_overlay"
         const val NOTIFICATION_ID = 9001
 
         const val ACTION_SHOW = "com.hoilai.mm.music.SHOW_LYRICS"

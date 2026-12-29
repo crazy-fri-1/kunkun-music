@@ -94,11 +94,11 @@ flutter build apk --release
 ### 编译环境变量
 | 变量 | 说明 | 默认值 |
 |---|---|---|
-| `KA_MUSIC_API_BASE_URL` | 默认 API 地址 | `https://music.api.hoilai.cn` |
-| `KA_MUSIC_DEBUG_LYRICS` | 启用歌词调试日志 | `true` |
+| `KUNKUN_MUSIC_API_BASE_URL` | 默认 API 地址 | `https://music.api.hoilai.cn` |
+| `KUNKUN_MUSIC_DEBUG_LYRICS` | 启用歌词调试日志 | `true` |
 
 ```bash
-flutter run --dart-define=KA_MUSIC_API_BASE_URL=https://your-api.com
+flutter run --dart-define=KUNKUN_MUSIC_API_BASE_URL=https://your-api.com
 ```
 
 ### 本地质量检查
@@ -121,7 +121,7 @@ bash tool/check.sh --apk
 - **想手动指定版本**：
   - 升大/次版本：把 `pubspec.yaml` 的 `version:` 改成如 `5.1.0` 后推送 `main`，CI 会以它为起点继续自动递增；`lib/config/app_config.dart` 不用手改，CI 会自动同步。
   - 或手动推标签：`git tag v5.2.0 && git push origin v5.2.0`，CI 会直接按 `v5.2.0` 打包发布。
-- **产物位置**：非 PR 构建都会发布到仓库右侧 **Releases**（供 App 内检查更新使用），同时在该次 Actions 运行详情页底部保留 **Artifacts**（`kgka-music-release-apk`，30 天）；发起 PR 只做检查与打包，不发版。
+- **产物位置**：非 PR 构建都会发布到仓库右侧 **Releases**（供 App 内检查更新使用），同时在该次 Actions 运行详情页底部保留 **Artifacts**（`kunkun-music-release-apk`，30 天）；发起 PR 只做检查与打包，不发版。
 - **正式签名**：在仓库 Secrets 配置 `ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`（可选 `ANDROID_KEYSTORE_BASE64`）；未配置时自动回退 debug 签名。**要让 App 内「检查更新」下载的 APK 能直接覆盖安装**，必须保证 CI 与旧安装包签名一致（签名不同安卓会拒绝覆盖安装，需先卸载旧包）；若 Release 说明里包含 `<!-- force-update -->` 注释，App 会弹不可跳过的强制更新框。
 
 ## 📁 项目结构
@@ -144,3 +144,9 @@ lib/
 ## 📄 许可证与声明
 
 - 本项目仅供学习交流使用，请勿用于商业用途；音乐数据与版权归原平台及权利人所有。
+
+### 开源引用与致谢
+
+本项目「坤坤动听」现已独立演进，早期版本基于开源项目 [kgka_Music_hl（KA Music）](https://github.com/umr-xiaomai/kgka_Music_hl) 二次开发，并参考了该仓库在音频焦点、播放打断恢复与防意外外放方面的设计（[PR #175](https://github.com/umr-xiaomai/kgka_Music_hl/pull/175)、[PR #190](https://github.com/umr-xiaomai/kgka_Music_hl/pull/190)）。感谢原作者 `umr-xiaomai` 及社区贡献者提供的代码基础与设计参考。
+
+上游仓库未附带开源许可证；本项目保留上述来源说明，界面、图标与交互已独立设计与实现。

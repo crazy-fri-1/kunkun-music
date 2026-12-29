@@ -7,17 +7,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/controllers/download_controller.dart';
-import 'package:kgka_music_hl/controllers/local_music_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/controllers/theme_controller.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/cache_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/music_audio_handler.dart';
-import 'package:kgka_music_hl/services/playback_guard.dart';
-import 'package:kgka_music_hl/ui/pages/home_page.dart';
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/controllers/download_controller.dart';
+import 'package:kunkun_music/controllers/local_music_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/controllers/theme_controller.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/cache_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/music_audio_handler.dart';
+import 'package:kunkun_music/services/playback_guard.dart';
+import 'package:kunkun_music/ui/pages/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Session extends Fake implements AudioSession {
@@ -1318,7 +1318,7 @@ void _timedCases(TargetPlatform platform) {
     timedTest('Android LE Audio(TYPE_BLE_HEADSET=26) 与 SCO 共存时，曲终正常自动切下一首', (
       tester,
     ) async {
-      const deviceChannel = MethodChannel('kgka_music_hl/device');
+      const deviceChannel = MethodChannel('kunkun_music/device');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(deviceChannel, (call) async {

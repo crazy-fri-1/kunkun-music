@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/ui/widgets/toast.dart';
+import 'package:kunkun_music/ui/widgets/toast.dart';
 
 void main() {
   for (final timing in ['首帧前', '已显示', '后台完成', '后台替换']) {

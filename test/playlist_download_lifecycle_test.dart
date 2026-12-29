@@ -5,20 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/controllers/download_controller.dart';
-import 'package:kgka_music_hl/controllers/local_music_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/controllers/theme_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/cache_service.dart';
-import 'package:kgka_music_hl/services/download_recovery.dart';
-import 'package:kgka_music_hl/services/download_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/ui/pages/library_page.dart';
-import 'package:kgka_music_hl/ui/pages/playlist_detail_page.dart';
-import 'package:kgka_music_hl/ui/widgets/toast.dart';
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/controllers/download_controller.dart';
+import 'package:kunkun_music/controllers/local_music_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/controllers/theme_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/cache_service.dart';
+import 'package:kunkun_music/services/download_recovery.dart';
+import 'package:kunkun_music/services/download_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/ui/pages/library_page.dart';
+import 'package:kunkun_music/ui/pages/playlist_detail_page.dart';
+import 'package:kunkun_music/ui/widgets/toast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/no_disk_store.dart';
@@ -106,7 +106,7 @@ void main() {
     );
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      'ka_music_cached_playlists_default',
+      'kunkun_music_cached_playlists_default',
       jsonEncode([playlist.toCache()]),
     );
     final auth = AuthController(api, CacheService(store: NoDiskStore()))
@@ -164,7 +164,7 @@ void main() {
     expect(find.text('歌单列表'), findsOneWidget);
     expect(auth.playlists, isEmpty);
     expect(
-      jsonDecode(prefs.getString('ka_music_cached_playlists_default')!),
+      jsonDecode(prefs.getString('kunkun_music_cached_playlists_default')!),
       isEmpty,
     );
     await tester.pump(const Duration(seconds: 4));

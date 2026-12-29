@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/widget_sync_service.dart';
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/widget_sync_service.dart';
 
 class _Player extends Fake with ChangeNotifier implements PlayerController {
   Song? _song;
@@ -35,13 +35,13 @@ class _Auth extends Fake with ChangeNotifier implements AuthController {
 
 /// WidgetSyncService 通道契约测试。
 ///
-/// 验证 Dart 侧通道名与原生 MainActivity 注册一致（kgka_music_hl/widget），
+/// 验证 Dart 侧通道名与原生 MainActivity 注册一致（kunkun_music/widget），
 /// 避免 MissingPluginException 被静默吞掉导致小部件状态永远不更新。
 void main() {
   for (final platform in [TargetPlatform.macOS, TargetPlatform.android]) {
     testWidgets('$platform 仅 Android 启动小部件同步和定时刷新', (tester) async {
       debugDefaultTargetPlatformOverride = platform;
-      const channel = MethodChannel('kgka_music_hl/widget');
+      const channel = MethodChannel('kunkun_music/widget');
       final calls = <String>[];
       final player = _Player();
       final auth = _Auth();
@@ -79,7 +79,7 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     const widgetChannel = MethodChannel(WidgetSyncService.channelName);
-    const localChannel = MethodChannel('kgka_music_hl/local_music');
+    const localChannel = MethodChannel('kunkun_music/local_music');
     final tempDir = Directory.systemTemp.createTempSync('ka_widget_sync_');
     final updates = <Map<Object?, Object?>>[];
     final firstCoverCompleter = Completer<Uint8List?>();
@@ -231,7 +231,7 @@ void main() {
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     const widgetChannel = MethodChannel(WidgetSyncService.channelName);
-    const localChannel = MethodChannel('kgka_music_hl/local_music');
+    const localChannel = MethodChannel('kunkun_music/local_music');
     final tempDir = Directory.systemTemp.createTempSync('ka_widget_idle_');
     final updateCalls = <Map<Object?, Object?>>[];
     final updateDone = Completer<void>();

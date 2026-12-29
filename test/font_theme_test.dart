@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/ui/app_theme.dart';
+import 'package:kunkun_music/ui/app_theme.dart';
 
 void main() {
   test('浅色与深色主题不打包内置字体，使用平台默认字体', () {

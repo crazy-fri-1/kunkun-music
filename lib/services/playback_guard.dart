@@ -14,7 +14,7 @@ import 'audio_route_monitor.dart';
 ///   当前会话已在播放且未发生断连、用户暂停或强焦点丢失，因此不受
 ///   `isAmbiguous`（例如手表/车机 HFP 共存或未知输出类型）与 `ducked`
 ///   （提示音/导航短暂压低音量）阻断；断连、来电、永久失焦和用户暂停仍严格拦截。
-/// - [externalLink]：外部唤起的播放（kgka:// 深链、第三方 App 调起）。
+/// - [externalLink]：外部唤起的播放（kunkunmusic:// 深链、第三方 App 调起）。
 enum PlayOrigin {
   userTap,
   systemMedia,
@@ -190,11 +190,11 @@ class PlaybackGuard extends ChangeNotifier {
       // 当成「用户暂停」。若已建立断连挂起，直接忽略。
       if (_lastPause == PauseCause.disconnect) {
         debugPrint(
-          '[KA Music][gate] user pause ignored (disconnect hold active)',
+          '[KunkunMusic][gate] user pause ignored (disconnect hold active)',
         );
         return;
       }
-      debugPrint('[KA Music][gate] pause recorded: user');
+      debugPrint('[KunkunMusic][gate] pause recorded: user');
       _resumeAfterInterruption = false;
       _lastPause = cause;
       _lastPauseRecordedAt = now;
@@ -216,7 +216,7 @@ class PlaybackGuard extends ChangeNotifier {
               const Duration(seconds: 5);
       if (_lastPause == PauseCause.user && !recentUserPause) {
         debugPrint(
-          '[KA Music][gate] disconnect ignored (real user pause)',
+          '[KunkunMusic][gate] disconnect ignored (real user pause)',
         );
         return;
       }
@@ -234,7 +234,7 @@ class PlaybackGuard extends ChangeNotifier {
       if (!preserveInterruptionRoute) {
         _routeAtPause = currentRoute;
       }
-      debugPrint('[KA Music][gate] pause recorded: disconnect');
+      debugPrint('[KunkunMusic][gate] pause recorded: disconnect');
       notifyListeners();
       return;
     }
@@ -244,7 +244,7 @@ class PlaybackGuard extends ChangeNotifier {
       _lastPause = cause;
       _lastPauseRecordedAt = now;
       _routeAtPause = currentRoute;
-      debugPrint('[KA Music][gate] pause recorded: $cause');
+      debugPrint('[KunkunMusic][gate] pause recorded: $cause');
       notifyListeners();
     }
   }
@@ -329,7 +329,7 @@ class PlaybackGuard extends ChangeNotifier {
   PlayDecision decide(PlayOrigin origin, AudioRouteSnapshot route) {
     final decision = _decide(origin, route);
     debugPrint(
-      '[KA Music][gate] decide(${origin.name}, ${route.short}) '
+      '[KunkunMusic][gate] decide(${origin.name}, ${route.short}) '
       '-> ${decision.name} (focus=$_focus, lastPause=$_lastPause)',
     );
     return decision;

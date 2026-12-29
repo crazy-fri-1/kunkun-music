@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/theme_controller.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/ui/pages/personalization_settings_page.dart';
-import 'package:kgka_music_hl/ui/widgets/song_action_sheets.dart';
+import 'package:kunkun_music/controllers/theme_controller.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/ui/pages/personalization_settings_page.dart';
+import 'package:kunkun_music/ui/widgets/song_action_sheets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -19,7 +19,7 @@ void main() {
   test('ThemeController.extractBackgroundExtension 仅解析文件名后缀', () {
     expect(
       ThemeController.extractBackgroundExtension(
-        '/data/user/0/com.kgka.music/cache/image_picker_12345',
+        '/data/user/0/com.kunkun.music/cache/image_picker_12345',
       ),
       '.jpg',
     );

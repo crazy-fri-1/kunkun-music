@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/theme_controller.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/ui/widgets/crossfade_artwork.dart';
+import 'package:kunkun_music/controllers/theme_controller.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/ui/widgets/crossfade_artwork.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 切歌时旧封面的角度衔接。

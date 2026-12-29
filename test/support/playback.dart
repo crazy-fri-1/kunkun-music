@@ -4,9 +4,9 @@ import 'package:audio_session/audio_session.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/music_audio_handler.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/music_audio_handler.dart';
 
 /// 仅替代声卡和系统焦点。系统命令、曲目加载、播放确认都走应用的实际实现。
 class PlaybackRig {

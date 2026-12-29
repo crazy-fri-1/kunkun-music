@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/services/download_ownership.dart';
-import 'package:kgka_music_hl/services/file_sha256.dart';
+import 'package:kunkun_music/services/download_ownership.dart';
+import 'package:kunkun_music/services/file_sha256.dart';
 
 void main() {
   late Directory root;

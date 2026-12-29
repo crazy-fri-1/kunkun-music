@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/ui/widgets/settings_tiles.dart';
+import 'package:kunkun_music/ui/widgets/settings_tiles.dart';
 
 /// SettingsSliderTile：数值型设置条目。
 ///

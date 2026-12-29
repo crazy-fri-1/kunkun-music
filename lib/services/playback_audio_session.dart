@@ -40,7 +40,7 @@ class PlaybackAudioSession {
       unawaited(_routes.start());
       _interruptions = session.interruptionEventStream.listen(onInterruption);
     } catch (error) {
-      debugPrint('[KA Music][audio] setup listeners failed: $error');
+      debugPrint('[KunkunMusic][audio] setup listeners failed: $error');
     }
   }
 
@@ -49,7 +49,7 @@ class PlaybackAudioSession {
       final session = await _provider();
       if (!_disposed) await session.configure(_configuration(enabled));
     } catch (error) {
-      debugPrint('[KA Music][audio] configure failed: $error');
+      debugPrint('[KunkunMusic][audio] configure failed: $error');
     }
   }
 
@@ -104,7 +104,7 @@ class PlaybackAudioSession {
       try {
         await _player.setVolume(target);
       } catch (error) {
-        debugPrint('[KA Music][playback] set volume failed: $error');
+        debugPrint('[KunkunMusic][playback] set volume failed: $error');
       }
       return;
     }
@@ -114,7 +114,7 @@ class PlaybackAudioSession {
     try {
       await _player.setVolume(clamped);
     } catch (error) {
-      debugPrint('[KA Music][playback] set volume failed: $error');
+      debugPrint('[KunkunMusic][playback] set volume failed: $error');
     }
   }
 
@@ -137,7 +137,7 @@ class PlaybackAudioSession {
     try {
       await _player.setVolume(target);
     } catch (error) {
-      debugPrint('[KA Music][playback] set volume failed: $error');
+      debugPrint('[KunkunMusic][playback] set volume failed: $error');
     }
   }
 

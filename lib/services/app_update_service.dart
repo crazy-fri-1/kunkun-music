@@ -66,7 +66,7 @@ class AppUpdateService {
        _cacheDirectoryProvider =
            cacheDirectoryProvider ?? getApplicationCacheDirectory;
 
-  static const channelName = 'kgka_music_hl/app_update';
+  static const channelName = 'kunkun_music/app_update';
   static const repositoryOwner = 'crazy-fri-1';
   static const repositoryName = 'kunkun-music';
   static final repositoryUri = Uri.parse(

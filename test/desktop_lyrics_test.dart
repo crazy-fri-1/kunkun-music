@@ -4,12 +4,12 @@ import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:kgka_music_hl/controllers/player_controller.dart";
-import "package:kgka_music_hl/core/api_client.dart";
-import "package:kgka_music_hl/services/desktop_lyrics_service.dart";
-import "package:kgka_music_hl/services/music_api.dart";
-import "package:kgka_music_hl/services/music_audio_handler.dart";
-import "package:kgka_music_hl/ui/pages/desktop_lyrics_settings_page.dart";
+import "package:kunkun_music/controllers/player_controller.dart";
+import "package:kunkun_music/core/api_client.dart";
+import "package:kunkun_music/services/desktop_lyrics_service.dart";
+import "package:kunkun_music/services/music_api.dart";
+import "package:kunkun_music/services/music_audio_handler.dart";
+import "package:kunkun_music/ui/pages/desktop_lyrics_settings_page.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
 import 'support/silent_audio_player.dart';
@@ -40,22 +40,22 @@ void main() {
     );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel("kgka_music_hl/audio_effects"),
+      const MethodChannel("kunkun_music/audio_effects"),
       (call) async => null,
     );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel("kgka_music_hl/super_lyric"),
+      const MethodChannel("kunkun_music/super_lyric"),
       (call) async => true,
     );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel("kgka_music_hl/bluetooth_lyrics"),
+      const MethodChannel("kunkun_music/bluetooth_lyrics"),
       (call) async => null,
     );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel("kgka_music_hl/desktop_lyrics"),
+      const MethodChannel("kunkun_music/desktop_lyrics"),
       (call) async {
         if (call.method == "checkPermission") return true;
         return null;
@@ -76,7 +76,7 @@ void main() {
     );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel("kgka_music_hl/desktop_lyrics"),
+      const MethodChannel("kunkun_music/desktop_lyrics"),
       null,
     );
   });
@@ -97,7 +97,7 @@ void main() {
     // 模拟原生桌面歌词悬浮窗被用户点击关闭按钮（userClosed: true）
     await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .handlePlatformMessage(
-      "kgka_music_hl/desktop_lyrics",
+      "kunkun_music/desktop_lyrics",
       const StandardMethodCodec().encodeMethodCall(
         const MethodCall("onVisibilityChanged", {
           "visible": false,
@@ -147,7 +147,7 @@ void main() {
     // 触发临时关闭
     await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .handlePlatformMessage(
-      "kgka_music_hl/desktop_lyrics",
+      "kunkun_music/desktop_lyrics",
       const StandardMethodCodec().encodeMethodCall(
         const MethodCall("onVisibilityChanged", {
           "visible": false,
@@ -168,7 +168,7 @@ void main() {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel("kgka_music_hl/desktop_lyrics"),
+      const MethodChannel("kunkun_music/desktop_lyrics"),
       (call) async => throw PlatformException(
         code: "service_start_blocked",
         message: "Not allowed to start service in background",
@@ -219,7 +219,7 @@ void main() {
         }),
       );
       await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
-        "kgka_music_hl/desktop_lyrics",
+        "kunkun_music/desktop_lyrics",
         lockCall,
         (_) {},
       );
@@ -259,7 +259,7 @@ void main() {
         }),
       );
       await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
-        "kgka_music_hl/desktop_lyrics",
+        "kunkun_music/desktop_lyrics",
         unlockCall,
         (_) {},
       );
@@ -284,7 +284,7 @@ void main() {
     final calls = <String>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel("kgka_music_hl/macos_system"),
+      const MethodChannel("kunkun_music/macos_system"),
       (call) async {
         calls.add(call.method);
         return null;
@@ -302,7 +302,7 @@ void main() {
     } finally {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
-        const MethodChannel("kgka_music_hl/macos_system"),
+        const MethodChannel("kunkun_music/macos_system"),
         null,
       );
       debugDefaultTargetPlatformOverride = null;

@@ -4,11 +4,11 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/cache_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/cache_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -16,10 +16,10 @@ void main() {
 
   test('Token 未返回时先展示同账号缓存，恢复不重复请求有效数据', () async {
     SharedPreferences.setMockInitialValues({
-      'ka_music_user_id': '7',
-      'ka_music_token': 'old',
+      'kunkun_music_user_id': '7',
+      'kunkun_music_token': 'old',
       'settings.auto_claim_vip_enabled': false,
-      'ka_music_liked_hashes': jsonEncode(['one']),
+      'kunkun_music_liked_hashes': jsonEncode(['one']),
     });
     final cache = CacheService();
     await cache.write('cache_user_7', {'nickname': '离线资料'});
@@ -83,8 +83,8 @@ void main() {
 
   test('恢复期间提交写操作，Token 返回其他账号时清空缓存且不发送写请求', () async {
     SharedPreferences.setMockInitialValues({
-      'ka_music_user_id': '7',
-      'ka_music_token': 'old',
+      'kunkun_music_user_id': '7',
+      'kunkun_music_token': 'old',
     });
     final pending = Completer<http.Response>();
     final started = Completer<void>();
@@ -132,9 +132,9 @@ void main() {
 
   test('退出后旧刷新结果不能重新写入内存会话或凭据', () async {
     SharedPreferences.setMockInitialValues({
-      'ka_music_session_id': 'old',
-      'ka_music_user_id': '7',
-      'ka_music_token': 'oldToken',
+      'kunkun_music_session_id': 'old',
+      'kunkun_music_user_id': '7',
+      'kunkun_music_token': 'oldToken',
     });
     final pending = Completer<http.Response>();
     final started = Completer<void>();
@@ -164,18 +164,18 @@ void main() {
     expect(client.sessionId, isNull);
     expect(auth.isLoggedIn, isFalse);
     expect(
-      (await SharedPreferences.getInstance()).getString('ka_music_token'),
+      (await SharedPreferences.getInstance()).getString('kunkun_music_token'),
       isNull,
     );
   });
 
   test('刷新返回另一账号时清除旧会话和原账号镜像，冷启动不再复用', () async {
     SharedPreferences.setMockInitialValues({
-      'ka_music_session_id': 'old',
-      'ka_music_user_id': '7',
-      'ka_music_token': 'oldToken',
-      'ka_music_cached_playlists_7': '[]',
-      'ka_music_playlist_empty_count_7': 1,
+      'kunkun_music_session_id': 'old',
+      'kunkun_music_user_id': '7',
+      'kunkun_music_token': 'oldToken',
+      'kunkun_music_cached_playlists_7': '[]',
+      'kunkun_music_playlist_empty_count_7': 1,
     });
     var requests = 0;
     final client = ApiClient(

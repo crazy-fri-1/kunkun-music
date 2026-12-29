@@ -182,7 +182,7 @@ class DownloadController extends ChangeNotifier {
       _service.titleFirst = _downloadTitleFirst;
       await _index.restore(prefs);
     } catch (error) {
-      debugPrint('[KA Music] Failed to restore download index: $error');
+      debugPrint('[KunkunMusic] Failed to restore download index: $error');
     } finally {
       if (!_downloadIndexReady.isCompleted) {
         _downloadIndexReady.complete();
@@ -197,7 +197,7 @@ class DownloadController extends ChangeNotifier {
     try {
       await _prunePlayCache(excludePaths: const {});
     } catch (error) {
-      debugPrint('[KA Music] Failed to restore play cache: $error');
+      debugPrint('[KunkunMusic] Failed to restore play cache: $error');
     }
     await scan;
     while (_discoveryDone != null) {
@@ -452,7 +452,7 @@ class DownloadController extends ChangeNotifier {
         await _downloadIndexReady.future.timeout(DownloadFileVerifier.timeout);
       } on TimeoutException {
         debugPrint(
-          '[KA Music][playback] download-index timeout; use network source',
+          '[KunkunMusic][playback] download-index timeout; use network source',
         );
         return null;
       }

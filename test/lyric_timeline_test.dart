@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/core/lyric_timeline.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
+import 'package:kunkun_music/core/lyric_timeline.dart';
+import 'package:kunkun_music/models/music_models.dart';
 
 void main() {
   const lines = [

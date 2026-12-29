@@ -220,7 +220,7 @@ class DownloadService {
 
   /// 持久下载目录。
   ///
-  /// Android 优先使用系统公共下载目录（/storage/emulated/0/Download/KA Music），
+  /// Android 优先使用系统公共下载目录（/storage/emulated/0/Download/坤坤动听），
   /// 需要存储权限；其他平台或获取失败时回退到应用文档目录。
   Future<Directory> downloadDir() async {
     try {
@@ -233,7 +233,7 @@ class DownloadService {
         return customDir;
       }
     } catch (e) {
-      debugPrint('[KA Music] Custom download dir error: $e');
+      debugPrint('[KunkunMusic] Custom download dir error: $e');
     }
 
     if (Platform.isAndroid) {
@@ -249,7 +249,7 @@ class DownloadService {
           return dir;
         }
       } catch (e) {
-        debugPrint('[KA Music] Failed to access public Download dir: $e');
+        debugPrint('[KunkunMusic] Failed to access public Download dir: $e');
       }
     }
     if (Platform.isMacOS) {
@@ -263,7 +263,7 @@ class DownloadService {
           return dir;
         }
       } catch (e) {
-        debugPrint('[KA Music] Failed to access macOS Downloads dir: $e');
+        debugPrint('[KunkunMusic] Failed to access macOS Downloads dir: $e');
       }
     }
     final base = await getApplicationDocumentsDirectory();

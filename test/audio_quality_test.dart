@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
+import 'package:kunkun_music/models/music_models.dart';
 
 void main() {
   // 同一档位的两个返回单位。实际音质始终可查，提示只在低于请求时显示。

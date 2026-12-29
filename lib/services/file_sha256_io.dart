@@ -7,7 +7,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 
-const _channel = MethodChannel('kgka_music_hl/download_digest');
+const _channel = MethodChannel('kunkun_music/download_digest');
 
 /// 只负责读文件和计算 SHA-256。文件是否仍属当前任务由 DownloadOwnership 复核。
 Future<String> fileSha256(String path, {Duration? idleTimeout}) async {

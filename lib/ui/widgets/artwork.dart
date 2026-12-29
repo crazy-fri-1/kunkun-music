@@ -173,7 +173,7 @@ class _ContentAlbumArtProvider
     required this.sizePx,
   });
 
-  static const _channel = MethodChannel('kgka_music_hl/local_music');
+  static const _channel = MethodChannel('kunkun_music/local_music');
   static const _maxMissingEntries = 256;
   static final Map<String, Future<Uint8List?>> _inflight = {};
   static final LinkedHashSet<int> _missingAlbumIds = LinkedHashSet();

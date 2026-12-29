@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/cover_service.dart';
-import 'package:kgka_music_hl/ui/widgets/artwork.dart';
-import 'package:kgka_music_hl/ui/widgets/mini_player.dart';
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/cover_service.dart';
+import 'package:kunkun_music/ui/widgets/artwork.dart';
+import 'package:kunkun_music/ui/widgets/mini_player.dart';
 
 class _Auth extends Fake implements AuthController {}
 

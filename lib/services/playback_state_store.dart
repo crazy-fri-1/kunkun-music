@@ -262,7 +262,7 @@ class PlaybackStateStore {
         await prefs.remove(key);
       }
     } catch (error) {
-      debugPrint('[KA Music][playback] $key fallback failed: $error');
+      debugPrint('[KunkunMusic][playback] $key fallback failed: $error');
     }
     return wrote;
   }

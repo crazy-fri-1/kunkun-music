@@ -49,7 +49,7 @@ Future<void> main() async {
   final audioHandlerFuture = AudioService.init(
     builder: MusicAudioHandler.new,
     config: const AudioServiceConfig(
-      androidNotificationChannelId: 'kgka_music_hl.playback',
+      androidNotificationChannelId: 'kunkun_music.playback',
       androidNotificationChannelName: '坤坤动听播放控制',
       androidStopForegroundOnPause: false,
     ),
@@ -63,7 +63,7 @@ Future<void> main() async {
   final audioHandler = await audioHandlerFuture;
 
   runApp(
-    KaMusicApp(
+    KunkunMusicApp(
       client: client,
       api: api,
       audioHandler: audioHandler,
@@ -72,8 +72,8 @@ Future<void> main() async {
   );
 }
 
-class KaMusicApp extends StatefulWidget {
-  const KaMusicApp({
+class KunkunMusicApp extends StatefulWidget {
+  const KunkunMusicApp({
     super.key,
     required this.client,
     required this.api,
@@ -87,10 +87,10 @@ class KaMusicApp extends StatefulWidget {
   final ThemeController themeController;
 
   @override
-  State<KaMusicApp> createState() => _KaMusicAppState();
+  State<KunkunMusicApp> createState() => _KunkunMusicAppState();
 }
 
-class _KaMusicAppState extends State<KaMusicApp> with WidgetsBindingObserver {
+class _KunkunMusicAppState extends State<KunkunMusicApp> with WidgetsBindingObserver {
   late final ApiClient _client;
   late final MusicApi _api;
   late final CacheService _cacheService;

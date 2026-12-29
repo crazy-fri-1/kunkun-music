@@ -36,7 +36,7 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
-            <!-- kgka:// 由 MainActivity 转交 DeepLinkService，避免默认导航再次替换页面栈。 -->
+            <!-- kunkunmusic:// 由 MainActivity 转交 DeepLinkService，避免默认导航再次替换页面栈。 -->
             <meta-data
                 android:name="flutter_deeplinking_enabled"
                 android:value="false" />
@@ -44,12 +44,12 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- AI / Deep Link URL Scheme (kgka://) -->
+            <!-- AI / Deep Link URL Scheme (kunkunmusic://) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="kgka" />
+                <data android:scheme="kunkunmusic" />
             </intent-filter>
         </activity>
         <service

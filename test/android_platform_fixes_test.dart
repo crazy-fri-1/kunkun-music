@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:kgka_music_hl/controllers/local_music_controller.dart';
+import 'package:kunkun_music/controllers/local_music_controller.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,15 +8,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/audio_effects_service.dart';
-import 'package:kgka_music_hl/services/cover_service.dart';
-import 'package:kgka_music_hl/services/device_info_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/music_audio_handler.dart';
-import 'package:kgka_music_hl/ui/widgets/audio_effects_sheet.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/audio_effects_service.dart';
+import 'package:kunkun_music/services/cover_service.dart';
+import 'package:kunkun_music/services/device_info_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/music_audio_handler.dart';
+import 'package:kunkun_music/ui/widgets/audio_effects_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeAudioPlayer extends Fake implements AudioPlayer {
@@ -212,7 +212,7 @@ void main() {
     final superLyricCalls = <String>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('kgka_music_hl/super_lyric'),
+          const MethodChannel('kunkun_music/super_lyric'),
           (call) async {
             superLyricCalls.add(call.method);
             return true;
@@ -220,17 +220,17 @@ void main() {
         );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('kgka_music_hl/audio_effects'),
+          const MethodChannel('kunkun_music/audio_effects'),
           (call) async => null,
         );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('kgka_music_hl/bluetooth_lyrics'),
+          const MethodChannel('kunkun_music/bluetooth_lyrics'),
           (call) async => true,
         );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('kgka_music_hl/desktop_lyrics'),
+          const MethodChannel('kunkun_music/desktop_lyrics'),
           (call) async => false,
         );
 
@@ -266,10 +266,10 @@ void main() {
       await handler.close();
       client.close();
       for (final ch in const [
-        'kgka_music_hl/super_lyric',
-        'kgka_music_hl/audio_effects',
-        'kgka_music_hl/bluetooth_lyrics',
-        'kgka_music_hl/desktop_lyrics',
+        'kunkun_music/super_lyric',
+        'kunkun_music/audio_effects',
+        'kunkun_music/bluetooth_lyrics',
+        'kunkun_music/desktop_lyrics',
       ]) {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(MethodChannel(ch), null);
@@ -316,7 +316,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('kgka_music_hl/audio_effects'),
+          const MethodChannel('kunkun_music/audio_effects'),
           (call) async {
             if (call.method == 'getEqualizerConfig') return null;
             if (call.method == 'configureVolumeNormalization') return false;
@@ -325,7 +325,7 @@ void main() {
         );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('kgka_music_hl/super_lyric'),
+          const MethodChannel('kunkun_music/super_lyric'),
           (call) async => false,
         );
 
@@ -360,8 +360,8 @@ void main() {
       await handler.close();
       client.close();
       for (final ch in const [
-        'kgka_music_hl/audio_effects',
-        'kgka_music_hl/super_lyric',
+        'kunkun_music/audio_effects',
+        'kunkun_music/super_lyric',
       ]) {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(MethodChannel(ch), null);
@@ -408,7 +408,7 @@ void main() {
       DeviceInfoService.resetCacheForTest();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
-            const MethodChannel('kgka_music_hl/device'),
+            const MethodChannel('kunkun_music/device'),
             (call) async {
               if (call.method == 'sdkInt') return 31;
               return false;
@@ -421,7 +421,7 @@ void main() {
         DeviceInfoService.resetCacheForTest();
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(
-              const MethodChannel('kgka_music_hl/device'),
+              const MethodChannel('kunkun_music/device'),
               null,
             );
         debugDefaultTargetPlatformOverride = null;
@@ -430,8 +430,8 @@ void main() {
   );
 
   test('打开下载文件夹将目录原样交给 Android，无法打开时返回失败', () async {
-    const channel = MethodChannel('kgka_music_hl/local_music');
-    const dir = '/storage/emulated/0/Download/KA Music/歌曲 #1';
+    const channel = MethodChannel('kunkun_music/local_music');
+    const dir = '/storage/emulated/0/Download/坤坤动听/歌曲 #1';
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
@@ -446,7 +446,7 @@ void main() {
   });
 
   test('撤权清空媒体库，重新授权后旧扫描不能覆盖新专辑', () async {
-    const channel = MethodChannel('kgka_music_hl/local_music');
+    const channel = MethodChannel('kunkun_music/local_music');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     final library = _MediaStoreLibrary();
@@ -487,7 +487,7 @@ void main() {
     'Android 媒体会话自愈：仅在状态跃迁时检查绑定，收到 onServiceRecovered 时补推队列、曲目与播控状态',
     () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      const channel = MethodChannel('kgka_music_hl/media_session');
+      const channel = MethodChannel('kunkun_music/media_session');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       final calls = <String>[];
@@ -593,7 +593,7 @@ void main() {
 
   test('Android 媒体会话自愈：非 Android 平台不注册也不调用原生通道', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    const channel = MethodChannel('kgka_music_hl/media_session');
+    const channel = MethodChannel('kunkun_music/media_session');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     final calls = <String>[];

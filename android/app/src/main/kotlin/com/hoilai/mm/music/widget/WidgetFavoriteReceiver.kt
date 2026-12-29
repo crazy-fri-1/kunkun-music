@@ -79,7 +79,7 @@ class WidgetFavoriteReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION = "com.kane.kamusic.widget.ACTION_FAVORITE"
+        const val ACTION = "com.hoilai.mm.music.widget.ACTION_FAVORITE"
         private const val CONNECT_TIMEOUT_MS = 5_000L
     }
 }

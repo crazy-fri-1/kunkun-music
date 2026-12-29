@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/services/cache_service.dart';
-import 'package:kgka_music_hl/services/file_cache_store.dart';
+import 'package:kunkun_music/services/cache_service.dart';
+import 'package:kunkun_music/services/file_cache_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 定位某个命名空间的缓存目录。
@@ -427,14 +427,14 @@ void main() {
 
     test('清数据缓存后旧歌单镜像与大小统计一致，保留会话和队列', () async {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('ka_music_cached_playlists_7', '[]');
-      await prefs.setString('ka_music_session_id', 'active');
-      await prefs.setString('ka_music_playback_queue', 'queue');
+      await prefs.setString('kunkun_music_cached_playlists_7', '[]');
+      await prefs.setString('kunkun_music_session_id', 'active');
+      await prefs.setString('kunkun_music_playback_queue', 'queue');
       await cache.clearAllCache();
       expect(await cache.getCacheSize(), 0);
-      expect(prefs.containsKey('ka_music_cached_playlists_7'), isFalse);
-      expect(prefs.getString('ka_music_session_id'), 'active');
-      expect(prefs.getString('ka_music_playback_queue'), 'queue');
+      expect(prefs.containsKey('kunkun_music_cached_playlists_7'), isFalse);
+      expect(prefs.getString('kunkun_music_session_id'), 'active');
+      expect(prefs.getString('kunkun_music_playback_queue'), 'queue');
     });
 
     test('getCacheSize 反映文件占用', () async {

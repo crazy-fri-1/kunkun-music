@@ -8,18 +8,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_lyric/flutter_lyric.dart';
 import 'package:flutter_lyric/render/lyric_painter.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/controllers/theme_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/cache_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/music_audio_handler.dart';
-import 'package:kgka_music_hl/ui/pages/player_page.dart';
-import 'package:kgka_music_hl/ui/widgets/blurred_lyric_view.dart';
-import 'package:kgka_music_hl/ui/widgets/crossfade_artwork.dart';
-import 'package:kgka_music_hl/ui/widgets/mini_player.dart';
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/controllers/theme_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/cache_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/music_audio_handler.dart';
+import 'package:kunkun_music/ui/pages/player_page.dart';
+import 'package:kunkun_music/ui/widgets/blurred_lyric_view.dart';
+import 'package:kunkun_music/ui/widgets/crossfade_artwork.dart';
+import 'package:kunkun_music/ui/widgets/mini_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _AudioHandler extends MusicAudioHandler {
@@ -33,10 +33,10 @@ void main() {
     'com.ryanheise.just_audio.methods',
     'com.ryanheise.audio_service.client.methods',
     'com.ryanheise.audio_service.handler.methods',
-    'kgka_music_hl/audio_effects',
-    'kgka_music_hl/super_lyric',
-    'kgka_music_hl/bluetooth_lyrics',
-    'kgka_music_hl/desktop_lyrics',
+    'kunkun_music/audio_effects',
+    'kunkun_music/super_lyric',
+    'kunkun_music/bluetooth_lyrics',
+    'kunkun_music/desktop_lyrics',
   ];
 
   setUp(() {
@@ -50,7 +50,7 @@ void main() {
                   : {};
             }
             if (call.method == 'checkPermission') return true;
-            if (name == 'kgka_music_hl/super_lyric') return true;
+            if (name == 'kunkun_music/super_lyric') return true;
             return null;
           });
     }

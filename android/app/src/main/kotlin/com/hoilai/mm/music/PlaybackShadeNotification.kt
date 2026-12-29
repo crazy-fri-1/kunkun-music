@@ -30,7 +30,7 @@ import com.ryanheise.audioservice.AudioService
 
 /** 分离式控制中心会从通知列表过滤 MediaStyle。沿用原会话，另发静默的普通通知。 */
 internal object PlaybackShadeNotification {
-    private const val CHANNEL = "kgka_music_hl.playback_controls"
+    private const val CHANNEL = "kunkun_music.playback_controls"
     private const val ID = 9002
     private const val TAG = "PlaybackShade"
     // MediaCoordinator 的过滤结果不对普通应用开放。限定到已复现或有同类反馈的系统，
@@ -134,7 +134,7 @@ internal object PlaybackShadeNotification {
 
         fun refresh() {
             permitted = manager.areNotificationsEnabled() &&
-                manager.getNotificationChannel("kgka_music_hl.playback")?.importance != NotificationManager.IMPORTANCE_NONE &&
+                manager.getNotificationChannel("kunkun_music.playback")?.importance != NotificationManager.IMPORTANCE_NONE &&
                 manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
             if (!permitted) return cancel()
             playback = controller.playbackState
@@ -192,7 +192,7 @@ internal object PlaybackShadeNotification {
                         .apply { setShowBadge(false); setSound(null, null) }
                 )
             }
-            val open = Intent(Intent.ACTION_VIEW, Uri.parse("kgka://player"), context, MainActivity::class.java)
+            val open = Intent(Intent.ACTION_VIEW, Uri.parse("kunkunmusic://player"), context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             val content = PendingIntent.getActivity(context, ID, open,
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

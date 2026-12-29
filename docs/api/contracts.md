@@ -12,7 +12,7 @@
 
 | 服务源 | 地址来源 | 是否受自定义 API 影响 | 说明 |
 | --- | --- | --- | --- |
-| 酷狗主站 API（**KG**） | `settings.custom_api_base_url` > `--dart-define=KA_MUSIC_API_BASE_URL` > `https://music.api.hoilai.cn` | 是（保存后新请求读取新地址，界面提示重启） | 登录、歌单、搜索、推荐、音源、歌词、更新 |
+| 酷狗主站 API（**KG**） | `settings.custom_api_base_url` > `--dart-define=KUNKUN_MUSIC_API_BASE_URL` > `https://music.api.hoilai.cn` | 是（保存后新请求读取新地址，界面提示重启） | 登录、歌单、搜索、推荐、音源、歌词、更新 |
 | 网易云代理（**WYY**） | `AppConfig.neteaseApi` 固定指向 `https://wyy.music.api.hoilai.cn`（[MusicApi](../../lib/services/music_api.dart)、[CoverService](../../lib/services/cover_service.dart)） | **否** | 网易云搜歌、详情补封面、取链、歌词 |
 | QQ 音乐直连（**QQ**） | `y.qq.com` / `https://u.y.qq.com/cgi-bin/musicu.fcg` | 否 | 公开歌单跨平台导入 |
 | 酷狗评论直连 | `http://m.comment.service.kugou.com` / `http://comment.service.kugou.com` | 否 | 歌曲评论与楼层回复（明文 HTTP） |

@@ -66,8 +66,8 @@ class _TrackedDownloadMap extends MapBase<String, DownloadEntry> {
 /// 管理下载、暂不可用记录、目录发现和缓存的归属及持久化。
 /// 目录发现项不写回索引，未完成的重试也不能挤掉原来暂不可用的记录。
 class DownloadIndex {
-  static const _downloadsIndexKey = 'ka_music_downloads_index';
-  static const _playCacheIndexKey = 'ka_music_play_cache_index';
+  static const _downloadsIndexKey = 'kunkun_music_downloads_index';
+  static const _playCacheIndexKey = 'kunkun_music_play_cache_index';
   static const _canonicalDirTimeout = Duration(milliseconds: 400);
   late final Map<String, DownloadEntry> downloads = _TrackedDownloadMap(() {
     _invalidateProtectedIndex();

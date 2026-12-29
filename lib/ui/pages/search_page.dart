@@ -268,7 +268,7 @@ class _SearchPageState extends State<SearchPage> {
         await _loadSearchHistory();
       }
     } catch (_) {
-      debugPrint('[KA Music][search] 无法更新搜索历史');
+      debugPrint('[KunkunMusic][search] 无法更新搜索历史');
     }
   }
 

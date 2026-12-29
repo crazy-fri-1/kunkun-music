@@ -7,20 +7,20 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:kgka_music_hl/controllers/download_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/cover_service.dart';
-import 'package:kgka_music_hl/services/download_ownership.dart';
-import 'package:kgka_music_hl/services/download_recovery.dart';
-import 'package:kgka_music_hl/services/download_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/music_audio_handler.dart';
-import 'package:kgka_music_hl/services/playback_audio_session.dart';
-import 'package:kgka_music_hl/services/playback_guard.dart';
-import 'package:kgka_music_hl/services/playback_state_store.dart';
-import 'package:kgka_music_hl/ui/widgets/audio_quality_sheet.dart';
+import 'package:kunkun_music/controllers/download_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/cover_service.dart';
+import 'package:kunkun_music/services/download_ownership.dart';
+import 'package:kunkun_music/services/download_recovery.dart';
+import 'package:kunkun_music/services/download_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/music_audio_handler.dart';
+import 'package:kunkun_music/services/playback_audio_session.dart';
+import 'package:kunkun_music/services/playback_guard.dart';
+import 'package:kunkun_music/services/playback_state_store.dart';
+import 'package:kunkun_music/ui/widgets/audio_quality_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeSession extends Fake implements AudioSession {
@@ -394,7 +394,7 @@ void main() {
     () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       final calls = <String>[];
-      const lyricsChannel = MethodChannel('kgka_music_hl/desktop_lyrics');
+      const lyricsChannel = MethodChannel('kunkun_music/desktop_lyrics');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(lyricsChannel, (call) async {
             calls.add(call.method);
@@ -531,10 +531,10 @@ void main() {
       const songB = Song(id: 'b', title: '歌曲 B', artist: '歌手', hash: 'HASH_B');
       const songC = Song(id: 'c', title: '待播 C', artist: '歌手', hash: 'HASH_C');
       const missingLocal = Song(
-        id: '/nonexistent_ka_music_dir/missing_track.flac',
+        id: '/nonexistent_kunkun_music_dir/missing_track.flac',
         title: '已删除本地曲目',
         artist: '未知',
-        hash: '/nonexistent_ka_music_dir/missing_track.flac',
+        hash: '/nonexistent_kunkun_music_dir/missing_track.flac',
         source: SongSource.local,
       );
 
@@ -574,7 +574,7 @@ void main() {
   const a = Song(id: 'a', title: 'A', artist: '歌手', hash: 'HASH_A');
   const b = Song(id: 'b', title: 'B', artist: '歌手', hash: 'HASH_B');
   const missing = Song(
-    id: '/nonexistent_ka_music_dir/missing.flac',
+    id: '/nonexistent_kunkun_music_dir/missing.flac',
     title: '失联',
     artist: '歌手',
     hash: 'missing',
@@ -821,7 +821,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('settings.custom_download_dir', folder.path);
       await prefs.setString(
-        'ka_music_downloads_index',
+        'kunkun_music_downloads_index',
         jsonEncode([
           {
             'song': a.toCache(),
@@ -1018,7 +1018,7 @@ void main() {
       );
       SharedPreferences.setMockInitialValues({
         'settings.custom_download_dir': dir.path,
-        'ka_music_downloads_index': jsonEncode([
+        'kunkun_music_downloads_index': jsonEncode([
           {
             'song': track.toCache(),
             'filePath': file.path,

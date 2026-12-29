@@ -69,7 +69,7 @@ import kotlin.math.max
  * 或在重建竞争中覆盖新 Activity 的处理器；仅 `screen`、`deep_link` 与权限申请
  * 等窗口级交互通过 [ActivityAware] 动态挂载到当前 Activity。
  */
-internal class KaMusicEnginePlugin :
+internal class KunkunMusicEnginePlugin :
     FlutterPlugin,
     ActivityAware,
     PluginRegistry.RequestPermissionsResultListener,
@@ -182,7 +182,7 @@ internal class KaMusicEnginePlugin :
         // 避免串行队列下后台下载摘要阻塞点歌 400ms 校验且空闲超时覆盖不到排队时间。
         downloadDigestChannel = MethodChannel(
             messenger,
-            "kgka_music_hl/download_digest"
+            "kunkun_music/download_digest"
         ).apply {
             setMethodCallHandler { call, result ->
                 if (call.method != "sha256") {
@@ -245,7 +245,7 @@ internal class KaMusicEnginePlugin :
 
         deepLinkChannel = MethodChannel(
             messenger,
-            "kgka_music_hl/deep_link"
+            "kunkun_music/deep_link"
         ).apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -263,7 +263,7 @@ internal class KaMusicEnginePlugin :
         // 无小部件时跳过落盘与推送，并通过 onWidgetsChanged 双向感知添加/移除。
         widgetChannel = MethodChannel(
             messenger,
-            "kgka_music_hl/widget",
+            "kunkun_music/widget",
             StandardMethodCodec.INSTANCE,
             messenger.makeBackgroundTaskQueue()
         ).apply {
@@ -301,7 +301,7 @@ internal class KaMusicEnginePlugin :
             }
         }
 
-        screenChannel = MethodChannel(messenger, "kgka_music_hl/screen").apply {
+        screenChannel = MethodChannel(messenger, "kunkun_music/screen").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "setKeepScreenOn" -> {
@@ -317,7 +317,7 @@ internal class KaMusicEnginePlugin :
 
         // 设备信息：isAutomotive 判别车机，sdkInt 供存储权限按 Android API 分流，
         // getAudioOutputDeviceTypes 补齐 audio_session 未覆盖的 Android 12/13+ LE Audio 类型。
-        deviceChannel = MethodChannel(messenger, "kgka_music_hl/device").apply {
+        deviceChannel = MethodChannel(messenger, "kunkun_music/device").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "isAutomotive" -> result.success(isAutomotiveDevice())
@@ -330,7 +330,7 @@ internal class KaMusicEnginePlugin :
 
         // 系统媒体会话自愈通道：修复 audio_service 在 AudioService.onDestroy 后保留引擎
         // 却永久清空静态 listener 的缺陷，并在服务重建后通知 Flutter 补推元数据与播控状态。
-        mediaSessionChannel = MethodChannel(messenger, "kgka_music_hl/media_session").apply {
+        mediaSessionChannel = MethodChannel(messenger, "kunkun_music/media_session").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "ensureListenerBound" -> {
@@ -345,7 +345,7 @@ internal class KaMusicEnginePlugin :
                 }
             }
         }
-        appUpdateChannel = MethodChannel(messenger, "kgka_music_hl/app_update").apply {
+        appUpdateChannel = MethodChannel(messenger, "kunkun_music/app_update").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "canInstallPackages" -> result.success(canInstallUnknownApps())
@@ -389,7 +389,7 @@ internal class KaMusicEnginePlugin :
         // 音效参数设置涉及多次 AudioFlinger Binder IPC，放后台队列避免切歌/拖滑块掉帧。
         audioEffectsChannel = MethodChannel(
             messenger,
-            "kgka_music_hl/audio_effects",
+            "kunkun_music/audio_effects",
             StandardMethodCodec.INSTANCE,
             messenger.makeBackgroundTaskQueue()
         ).apply {
@@ -463,7 +463,7 @@ internal class KaMusicEnginePlugin :
             }
         }
 
-        localMusicChannel = MethodChannel(messenger, "kgka_music_hl/local_music").apply {
+        localMusicChannel = MethodChannel(messenger, "kunkun_music/local_music").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "openFolder" -> result.success(openFolder(call.argument<String>("path")))
@@ -553,7 +553,7 @@ internal class KaMusicEnginePlugin :
 
         desktopLyricsChannel = MethodChannel(
             messenger,
-            "kgka_music_hl/desktop_lyrics"
+            "kunkun_music/desktop_lyrics"
         )
         registerLyricsStateReceiver()
         desktopLyricsChannel?.setMethodCallHandler { call, result ->
@@ -705,7 +705,7 @@ internal class KaMusicEnginePlugin :
         // SuperLyricApi 歌词发布到系统服务（Binder IPC 放后台队列，避免阻塞 UI 线程）
         superLyricChannel = MethodChannel(
             messenger,
-            "kgka_music_hl/super_lyric",
+            "kunkun_music/super_lyric",
             StandardMethodCodec.INSTANCE,
             messenger.makeBackgroundTaskQueue()
         )
@@ -858,7 +858,7 @@ internal class KaMusicEnginePlugin :
         // 车载蓝牙歌词广播（5 路系统广播放后台队列执行，避免切句卡顿 UI 线程）
         bluetoothLyricsChannel = MethodChannel(
             messenger,
-            "kgka_music_hl/bluetooth_lyrics",
+            "kunkun_music/bluetooth_lyrics",
             StandardMethodCodec.INSTANCE,
             messenger.makeBackgroundTaskQueue()
         ).apply {
@@ -1141,7 +1141,7 @@ internal class KaMusicEnginePlugin :
             val launchedFromHistory =
                 intent != null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
             val uri = if (launchedFromHistory) null else intent?.dataString
-            if (uri != null && uri.startsWith("kgka://")) {
+            if (uri != null && uri.startsWith("kunkunmusic://")) {
                 if (!initialLinkConsumed) {
                     initialDeepLink = uri
                 } else if (!isDetached) {
@@ -1173,7 +1173,7 @@ internal class KaMusicEnginePlugin :
 
     override fun onNewIntent(intent: Intent): Boolean {
         val uri = intent.dataString
-        if (uri != null && uri.startsWith("kgka://") && !isDetached) {
+        if (uri != null && uri.startsWith("kunkunmusic://") && !isDetached) {
             deepLinkChannel?.invokeMethod("onDeepLink", uri)
         }
         return false

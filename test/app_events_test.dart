@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/services/app_events.dart';
+import 'package:kunkun_music/services/app_events.dart';
 
 /// AppEvents 挂起请求消费测试。
 void main() {

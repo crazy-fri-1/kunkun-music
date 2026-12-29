@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/music_audio_handler.dart';
-import 'package:kgka_music_hl/ui/widgets/sleep_timer_sheet.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/music_audio_handler.dart';
+import 'package:kunkun_music/ui/widgets/sleep_timer_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/silent_audio_player.dart';

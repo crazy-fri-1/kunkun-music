@@ -169,7 +169,7 @@ class ThemeController extends ChangeNotifier {
         await prefs.setDouble(_playerBgBlurKey, _playerBackgroundBlur);
       } catch (error) {
         // 首帧前读取主题，迁移写入失败仍可使用这次读到的偏好。
-        debugPrint('[KA Music][theme] background blur migration failed: $error');
+        debugPrint('[KunkunMusic][theme] background blur migration failed: $error');
       }
     }
     _coverCrossfadeEnabled = prefs.getBool(_coverCrossfadeEnabledKey) ?? true;
@@ -337,7 +337,7 @@ class ThemeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 仅从路径 basename 解析合法图片扩展名，避免父目录含点号（如 `com.kgka.music`）导致截断错误路径。
+  /// 仅从路径 basename 解析合法图片扩展名，避免父目录含点号（如 `com.kunkun.music`）导致截断错误路径。
   @visibleForTesting
   static String extractBackgroundExtension(String filePath) {
     final normalized = filePath.replaceAll('\\', '/');

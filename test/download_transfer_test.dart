@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/download_service.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/download_service.dart';
 
 class _Service extends DownloadService {
   _Service(this.dir);

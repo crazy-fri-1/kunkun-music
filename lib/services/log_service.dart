@@ -149,7 +149,7 @@ class LogService {
     if (_logDir != null && _pendingWriteBuffer.isNotEmpty) {
       _scheduleFlush();
     }
-    record('=== KA Music Log Session Started (v${AppConfig.appVersion}) ===');
+    record('=== 坤坤动听 Log Session Started (v${AppConfig.appVersion}) ===');
   }
 
   void _hookGlobalPrintsAndErrors() {
@@ -379,7 +379,7 @@ class LogService {
   String _buildSystemInfoHeader({bool isFull = true}) {
     final buffer = StringBuffer();
     buffer.writeln('==================================================');
-    buffer.writeln('KA Music Diagnostics Log${isFull ? ' (Full Logs)' : ''}');
+    buffer.writeln('坤坤动听 Diagnostics Log${isFull ? ' (Full Logs)' : ''}');
     buffer.writeln('App Version : ${AppConfig.appVersion}');
     buffer.writeln('Base URL    : ${AppConfig.effectiveBaseUrl}');
     buffer.writeln('OS Platform : ${Platform.operatingSystem} ${Platform.operatingSystemVersion}');
@@ -540,8 +540,8 @@ class LogService {
   String buildExportFileName({bool fullLogs = true, bool isFiltered = false}) {
     final now = DateTime.now();
     final prefix = isFiltered
-        ? 'ka_music_filtered_log'
-        : (fullLogs ? 'ka_music_full_log' : 'ka_music_log');
+        ? 'kunkun_music_filtered_log'
+        : (fullLogs ? 'kunkun_music_full_log' : 'kunkun_music_log');
     return '${prefix}_${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}_${now.hour.toString().padLeft(2, '0')}${now.minute.toString().padLeft(2, '0')}${now.second.toString().padLeft(2, '0')}.txt';
   }
 
@@ -549,7 +549,7 @@ class LogService {
   ///
   /// [fullLogs] 为 true 时导出全量日志（包含全部历史持久化文件，不设行数截断上限）；
   /// [customContent] 允许直接导出自定义日志文本（例如当前搜索/过滤视图的结果）。
-  /// Android 平台优先导出到系统公共 Download 目录（Download/KA Music/logs），
+  /// Android 平台优先导出到系统公共 Download 目录（Download/坤坤动听/logs），
   /// 桌面端与其它平台优先导出到系统下载文件夹或应用文档目录。
   Future<String?> exportLogsToFile({
     String? customDestinationDir,
@@ -581,7 +581,7 @@ class LogService {
   Future<Directory> _resolvePublicExportDirectory() async {
     if (Platform.isAndroid) {
       try {
-        final publicDownload = Directory('/storage/emulated/0/Download/KA Music/logs');
+        final publicDownload = Directory('/storage/emulated/0/Download/坤坤动听/logs');
         if (!publicDownload.existsSync()) {
           await publicDownload.create(recursive: true);
         }
@@ -598,7 +598,7 @@ class LogService {
     try {
       final downloadsDir = await getDownloadsDirectory();
       if (downloadsDir != null && downloadsDir.existsSync()) {
-        final subDir = Directory('${downloadsDir.path}${Platform.pathSeparator}KA Music Logs');
+        final subDir = Directory('${downloadsDir.path}${Platform.pathSeparator}坤坤动听 Logs');
         if (!subDir.existsSync()) {
           await subDir.create(recursive: true);
         }
@@ -608,7 +608,7 @@ class LogService {
 
     try {
       final docsDir = await getApplicationDocumentsDirectory();
-      final subDir = Directory('${docsDir.path}${Platform.pathSeparator}KA Music Logs');
+      final subDir = Directory('${docsDir.path}${Platform.pathSeparator}坤坤动听 Logs');
       if (!subDir.existsSync()) {
         await subDir.create(recursive: true);
       }

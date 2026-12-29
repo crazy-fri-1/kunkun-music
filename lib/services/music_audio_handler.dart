@@ -40,7 +40,7 @@ class MusicAudioHandler extends BaseAudioHandler
   }
 
   static const MethodChannel _androidMediaSessionChannel = MethodChannel(
-    'kgka_music_hl/media_session',
+    'kunkun_music/media_session',
   );
   static MusicAudioHandler? _activeAndroidMediaSessionHandler;
 
@@ -462,7 +462,7 @@ class MusicAudioHandler extends BaseAudioHandler
     final playableUrl = await LocalPlaybackPath.resolve(url);
     if (playableUrl != url) {
       debugPrint(
-        '[KA Music][playback] ascii alias for local file: $playableUrl',
+        '[KunkunMusic][playback] ascii alias for local file: $playableUrl',
       );
     }
     // 本次切换的代数。`Future.timeout` 不会取消底层的 setUrl()：超时后旧
@@ -475,7 +475,7 @@ class MusicAudioHandler extends BaseAudioHandler
       await _setSource(playableUrl).timeout(effectiveTimeout);
     } on TimeoutException {
       debugPrint(
-        '[KA Music][playback] source swap timed out after '
+        '[KunkunMusic][playback] source swap timed out after '
         '${effectiveTimeout.inSeconds}s, resetting native player',
       );
       throw SourceSwapTimeoutException();
@@ -484,7 +484,7 @@ class MusicAudioHandler extends BaseAudioHandler
       // 期间已有更新的切换开始（或已超时重置）：本次结果作废，不更新
       // 「已加载歌曲」，否则会把旧音源的进度错配到新歌上。
       debugPrint(
-        '[KA Music][playback] source swap #$generation superseded by '
+        '[KunkunMusic][playback] source swap #$generation superseded by '
         '$_swapGeneration, discarding result',
       );
       throw SourceSwapTimeoutException();
@@ -540,7 +540,7 @@ class MusicAudioHandler extends BaseAudioHandler
       await audioPlayer.pause().timeout(_platformResetTimeout);
     } catch (error) {
       // 收不住也继续：真正的保障是 [_swapAudioSource] 的超时。
-      debugPrint('[KA Music][playback] pre-swap pause failed: $error');
+      debugPrint('[KunkunMusic][playback] pre-swap pause failed: $error');
     }
   }
 
@@ -564,7 +564,7 @@ class MusicAudioHandler extends BaseAudioHandler
       await audioPlayer.stop().timeout(_platformResetTimeout);
       if (isStale != null && isStale()) {
         debugPrint(
-          '[KA Music][playback] reset superseded by a newer request; '
+          '[KunkunMusic][playback] reset superseded by a newer request; '
           'keeping loaded song',
         );
         return false;
@@ -572,7 +572,7 @@ class MusicAudioHandler extends BaseAudioHandler
       _sourceSong = null;
       return true;
     } catch (error) {
-      debugPrint('[KA Music][playback] reset native player failed: $error');
+      debugPrint('[KunkunMusic][playback] reset native player failed: $error');
       return false;
     }
   }
@@ -725,7 +725,7 @@ class MusicAudioHandler extends BaseAudioHandler
       final decision = gate(origin);
       if (decision != PlayDecision.allow) {
         debugPrint(
-          '[KA Music][gate] handler.play(${origin.name}) -> ${decision.name}',
+          '[KunkunMusic][gate] handler.play(${origin.name}) -> ${decision.name}',
         );
         return;
       }
@@ -754,14 +754,14 @@ class MusicAudioHandler extends BaseAudioHandler
         final retryGate = _gateDecide;
         if (retryGate != null && retryGate(origin) != PlayDecision.allow) {
           debugPrint(
-            '[KA Music][gate] handler.play retry(${origin.name}) aborted by gate',
+            '[KunkunMusic][gate] handler.play retry(${origin.name}) aborted by gate',
           );
           return;
         }
       }
       try {
         debugPrint(
-          '[KA Music][playback] start-attempt=${attempt + 1} '
+          '[KunkunMusic][playback] start-attempt=${attempt + 1} '
           'state=${audioPlayer.processingState.name}',
         );
         if (isMobile) {
@@ -770,7 +770,7 @@ class MusicAudioHandler extends BaseAudioHandler
             await session.setActive(true);
           } catch (e) {
             debugPrint(
-              '[KA Music][playback] audio session setActive failed: $e',
+              '[KunkunMusic][playback] audio session setActive failed: $e',
             );
           }
           if (sessionId != _playSessionId) return;
@@ -812,7 +812,7 @@ class MusicAudioHandler extends BaseAudioHandler
             _onSystemPlayStarted?.call();
           }
           debugPrint(
-            '[KA Music][playback] start-attempt=${attempt + 1} stable',
+            '[KunkunMusic][playback] start-attempt=${attempt + 1} stable',
           );
           return;
         }
@@ -821,7 +821,7 @@ class MusicAudioHandler extends BaseAudioHandler
         if (sessionId != _playSessionId) return;
         lastError = error;
         debugPrint(
-          '[KA Music][playback] start-attempt=${attempt + 1} failed: $error',
+          '[KunkunMusic][playback] start-attempt=${attempt + 1} failed: $error',
         );
       }
 

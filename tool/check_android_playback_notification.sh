@@ -14,8 +14,8 @@ adb -s "$serial" shell dumpsys notification | awk -v pkg="$package" -v mode="$mo
   /NotificationRecord\(/ {
     target = index($0, "pkg=" pkg " ") > 0
     if (!target) next
-    if (index($0, "channel=kgka_music_hl.playback ")) media++
-    if (index($0, "channel=kgka_music_hl.playback_controls ")) {
+    if (index($0, "channel=kunkun_music.playback ")) media++
+    if (index($0, "channel=kunkun_music.playback_controls ")) {
       controls++
       if (index($0, "contentView=" pkg "/")) custom++
     }

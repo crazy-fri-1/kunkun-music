@@ -130,7 +130,7 @@ class CacheService {
       legacy = prefs.getString(key);
       if (legacy == null || legacy.isEmpty) return null;
     } catch (error) {
-      debugPrint('[KA Music][cache] prefs read failed for $key: $error');
+      debugPrint('[KunkunMusic][cache] prefs read failed for $key: $error');
       return null;
     }
 
@@ -169,7 +169,7 @@ class CacheService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(key, wrapper);
     } catch (error) {
-      debugPrint('[KA Music][cache] write failed for $key: $error');
+      debugPrint('[KunkunMusic][cache] write failed for $key: $error');
     }
   }
 
@@ -192,7 +192,7 @@ class CacheService {
       try {
         await _store.remove(key);
       } catch (error) {
-        debugPrint('[KA Music][cache] file remove failed for $key: $error');
+        debugPrint('[KunkunMusic][cache] file remove failed for $key: $error');
       }
     }
   }
@@ -224,14 +224,14 @@ class CacheService {
         }
       }
     } catch (error) {
-      debugPrint('[KA Music][cache] clearUserCache failed: $error');
+      debugPrint('[KunkunMusic][cache] clearUserCache failed: $error');
     }
   }
 
   static bool _isDataCache(String key) =>
       key.startsWith('cache_') ||
-      key == 'ka_music_cached_playlists' ||
-      key.startsWith('ka_music_cached_playlists_');
+      key == 'kunkun_music_cached_playlists' ||
+      key.startsWith('kunkun_music_cached_playlists_');
 
   /// 获取所有数据缓存的总大小（字节）。
   ///
@@ -274,7 +274,7 @@ class CacheService {
         }
       }
     } catch (error) {
-      debugPrint('[KA Music][cache] clearAllCache failed: $error');
+      debugPrint('[KunkunMusic][cache] clearAllCache failed: $error');
     }
   }
 

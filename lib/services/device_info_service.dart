@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 class DeviceInfoService {
   const DeviceInfoService();
 
-  static const MethodChannel _channel = MethodChannel('kgka_music_hl/device');
+  static const MethodChannel _channel = MethodChannel('kunkun_music/device');
 
   static bool get isSupportedPlatform {
     return defaultTargetPlatform == TargetPlatform.android;

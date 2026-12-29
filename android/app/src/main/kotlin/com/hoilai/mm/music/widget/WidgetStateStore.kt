@@ -9,7 +9,7 @@ import android.content.Context
  * 一次状态（无法继续刷新，但不会变成空白）。
  */
 object WidgetStateStore {
-    private const val PREFS = "kamusic_widget_state"
+    private const val PREFS = "kunkun_music_widget_state"
 
     fun save(context: Context, args: Map<*, *>) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

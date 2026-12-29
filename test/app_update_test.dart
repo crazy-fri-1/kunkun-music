@@ -11,19 +11,19 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:kgka_music_hl/config/app_config.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/controllers/theme_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/app_version.dart';
-import 'package:kgka_music_hl/services/app_update_service.dart';
-import 'package:kgka_music_hl/services/cache_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/music_audio_handler.dart';
-import 'package:kgka_music_hl/ui/pages/about_page.dart';
-import 'package:kgka_music_hl/ui/pages/settings_page.dart';
-import 'package:kgka_music_hl/ui/widgets/toast.dart';
+import 'package:kunkun_music/config/app_config.dart';
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/controllers/theme_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/app_version.dart';
+import 'package:kunkun_music/services/app_update_service.dart';
+import 'package:kunkun_music/services/cache_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/music_audio_handler.dart';
+import 'package:kunkun_music/ui/pages/about_page.dart';
+import 'package:kunkun_music/ui/pages/settings_page.dart';
+import 'package:kunkun_music/ui/widgets/toast.dart';
 
 import 'support/no_disk_store.dart';
 import 'support/silent_audio_player.dart';
@@ -222,7 +222,7 @@ void main() {
 
     test('版本比较优先使用原生返回的真实已安装 versionName', () async {
       mockAndroidPlatform();
-      const channelName = 'kgka_music_hl/app_update_version_test';
+      const channelName = 'kunkun_music/app_update_version_test';
       const channel = MethodChannel(channelName);
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -318,7 +318,7 @@ void main() {
     });
 
     test('installApk 通过 MethodChannel 传递路径并映射权限异常', () async {
-      const channelName = 'kgka_music_hl/app_update_test';
+      const channelName = 'kunkun_music/app_update_test';
       const channel = MethodChannel(channelName);
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

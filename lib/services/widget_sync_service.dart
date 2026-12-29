@@ -14,7 +14,7 @@ import 'cover_service.dart';
 /// Android 桌面小部件状态同步。
 ///
 /// 监听播放器与登录态变化，把「当前歌曲 / 播放态 / 进度 / 封面 / 收藏」
-/// 经 `kgka_music_hl/widget` 通道推给原生，由原生写入 SharedPreferences 并刷新
+/// 经 `kunkun_music/widget` 通道推给原生，由原生写入 SharedPreferences 并刷新
 /// 已添加的小部件。
 ///
 /// 刷新节奏：状态变化即时推送（120ms 防抖），播放期间每 15 秒补一次进度，
@@ -27,7 +27,7 @@ class WidgetSyncService {
   }) : _tempDirProvider = tempDirProvider ?? getTemporaryDirectory;
 
   /// 与原生 MainActivity 注册的通道名必须完全一致，测试会校验两者。
-  static const channelName = 'kgka_music_hl/widget';
+  static const channelName = 'kunkun_music/widget';
   static const _channel = MethodChannel(channelName);
   static const _progressInterval = Duration(seconds: 15);
 
@@ -46,7 +46,7 @@ class WidgetSyncService {
   String? _lastPushedSignature;
   int? _lastPushedPositionMs;
 
-  static const _localMusicChannel = MethodChannel('kgka_music_hl/local_music');
+  static const _localMusicChannel = MethodChannel('kunkun_music/local_music');
   static const _maxCoverRetries = 3;
   static const _coverRetryCooldown = Duration(seconds: 10);
 
@@ -375,7 +375,7 @@ class WidgetSyncService {
     final dir = await _tempDirProvider();
     // 每首歌一个独立文件名：带 FNV-1a 哈希，避免纯中文路径剔除非 ASCII 后碰撞。
     final safeKey = _stableCoverFileId(key);
-    final file = File('${dir.path}/kamusic_widget_cover_$safeKey.jpg');
+    final file = File('${dir.path}/kunkun_music_widget_cover_$safeKey.jpg');
     await file.writeAsBytes(bytes, flush: true);
     _deleteOldCover(except: file.path);
     _coverSongKey = key;

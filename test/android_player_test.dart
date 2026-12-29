@@ -2,16 +2,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/controllers/theme_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/cache_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/music_audio_handler.dart';
-import 'package:kgka_music_hl/ui/pages/player_page.dart';
-import 'package:kgka_music_hl/ui/widgets/car_left_player_panel.dart';
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/controllers/theme_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/cache_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/music_audio_handler.dart';
+import 'package:kunkun_music/ui/pages/player_page.dart';
+import 'package:kunkun_music/ui/widgets/car_left_player_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/no_disk_store.dart';
@@ -30,7 +30,7 @@ void main() {
         ThemeController();
 
         final screenCalls = <bool>[];
-        const screenChannel = MethodChannel('kgka_music_hl/screen');
+        const screenChannel = MethodChannel('kunkun_music/screen');
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(screenChannel, (call) async {
               if (call.method == 'setKeepScreenOn') {
@@ -93,7 +93,7 @@ void main() {
         debugDefaultTargetPlatformOverride = TargetPlatform.android;
 
         final btCalls = <MethodCall>[];
-        const btChannel = MethodChannel('kgka_music_hl/bluetooth_lyrics');
+        const btChannel = MethodChannel('kunkun_music/bluetooth_lyrics');
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(btChannel, (call) async {
               btCalls.add(call);

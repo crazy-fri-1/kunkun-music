@@ -152,7 +152,7 @@ class LocalMusicController extends ChangeNotifier {
     super.dispose();
   }
 
-  static const _channel = MethodChannel('kgka_music_hl/local_music');
+  static const _channel = MethodChannel('kunkun_music/local_music');
 
   static Future<bool> openAndroidFolder(String path) async {
     try {
@@ -584,7 +584,7 @@ class LocalMusicController extends ChangeNotifier {
           try {
             final temp = await getTemporaryDirectory();
             coverCacheDir =
-                '${temp.path}${Platform.pathSeparator}ka_music_local_covers';
+                '${temp.path}${Platform.pathSeparator}kunkun_music_local_covers';
           } catch (_) {
             coverCacheDir = null;
           }

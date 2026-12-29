@@ -2,19 +2,19 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/controllers/download_controller.dart';
-import 'package:kgka_music_hl/controllers/local_music_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/controllers/theme_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/download_service.dart';
-import 'package:kgka_music_hl/services/download_recovery.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/playback_guard.dart';
-import 'package:kgka_music_hl/ui/pages/downloaded_songs_page.dart';
-import 'package:kgka_music_hl/ui/widgets/toast.dart';
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/controllers/download_controller.dart';
+import 'package:kunkun_music/controllers/local_music_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/controllers/theme_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/download_service.dart';
+import 'package:kunkun_music/services/download_recovery.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/playback_guard.dart';
+import 'package:kunkun_music/ui/pages/downloaded_songs_page.dart';
+import 'package:kunkun_music/ui/widgets/toast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Player extends Fake with ChangeNotifier implements PlayerController {
@@ -196,7 +196,7 @@ void main() {
       hash: 'online',
     );
     SharedPreferences.setMockInitialValues({
-      'ka_music_downloads_index': jsonEncode([
+      'kunkun_music_downloads_index': jsonEncode([
         {
           'song': track.toCache(),
           'filePath': '/old.mp3',
@@ -258,7 +258,7 @@ void main() {
       (i) => Song(id: '$i', hash: 'track$i', title: '歌曲$i', artist: '歌手'),
     );
     SharedPreferences.setMockInitialValues({
-      'ka_music_downloads_index': jsonEncode([
+      'kunkun_music_downloads_index': jsonEncode([
         for (final song in songs)
           {
             'song': song.toCache(),

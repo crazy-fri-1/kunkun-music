@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/controllers/theme_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/cache_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/vip_background_task.dart';
-import 'package:kgka_music_hl/ui/pages/login_page.dart';
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/controllers/theme_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/cache_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/vip_background_task.dart';
+import 'package:kunkun_music/ui/pages/login_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/json_response.dart';
@@ -154,7 +154,7 @@ void main() {
         expect(auth.isLoggedIn, isFalse);
         expect(client.sessionId, isNull);
         expect(api.userId.value, isNull);
-        expect(prefs.getString('ka_music_user_id'), isNull);
+        expect(prefs.getString('kunkun_music_user_id'), isNull);
         expect(auth.isLoading, scanConfirmed);
         if (!scanConfirmed) await tester.pump(const Duration(seconds: 2));
         refresh.complete(
@@ -168,7 +168,7 @@ void main() {
         expect(auth.session?.userId, '202');
         expect(client.sessionId, 'qr-session');
         expect(api.userId.value, '202');
-        expect(prefs.getString('ka_music_user_id'), '202');
+        expect(prefs.getString('kunkun_music_user_id'), '202');
         await tester.pumpWidget(const SizedBox.shrink());
       });
     }
@@ -222,7 +222,7 @@ void main() {
       expect(client.sessionId, 'new-session');
       expect(
         (await SharedPreferences.getInstance()).getString(
-          'ka_music_session_id',
+          'kunkun_music_session_id',
         ),
         'new-session',
       );
@@ -261,8 +261,8 @@ void main() {
       expect(calls, ['/login/token']);
       expect(client.sessionId, isNull);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('ka_music_user_id'), isNull);
-      expect(prefs.getString('ka_music_token'), isNull);
+      expect(prefs.getString('kunkun_music_user_id'), isNull);
+      expect(prefs.getString('kunkun_music_token'), isNull);
     });
 
     for (final offline in [false, true]) {
@@ -292,7 +292,7 @@ void main() {
         );
         expect(auth.session?.userId, '7');
         final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getString('ka_music_token'), offline ? 'qr' : 'fresh');
+        expect(prefs.getString('kunkun_music_token'), offline ? 'qr' : 'fresh');
       });
     }
 
@@ -319,9 +319,9 @@ void main() {
       await auth.refreshSession();
 
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('ka_music_token'), 'new-tok');
-      expect(prefs.getString('ka_music_t1'), 'new-t1');
-      expect(prefs.getString('ka_music_session_id'), 'sess-999');
+      expect(prefs.getString('kunkun_music_token'), 'new-tok');
+      expect(prefs.getString('kunkun_music_t1'), 'new-t1');
+      expect(prefs.getString('kunkun_music_session_id'), 'sess-999');
     });
 
     test('loginWithSession 在刷新 token 期间被登出后不再回写旧会话', () async {
@@ -363,7 +363,7 @@ void main() {
 
       expect(auth.isLoggedIn, isFalse);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('ka_music_token'), isNull);
+      expect(prefs.getString('kunkun_music_token'), isNull);
     });
 
     testWidgets('扫码身份不一致时留在登录页，可刷新二维码重试', (tester) async {
@@ -615,10 +615,10 @@ void main() {
           expect(client.sessionId, 'sess-B');
 
           final prefs = await SharedPreferences.getInstance();
-          expect(prefs.getString('ka_music_user_id'), '202');
-          expect(prefs.getString('ka_music_token'), 'tok-B');
-          expect(prefs.getString('ka_music_t1'), 't1-B');
-          expect(prefs.getString('ka_music_session_id'), 'sess-B');
+          expect(prefs.getString('kunkun_music_user_id'), '202');
+          expect(prefs.getString('kunkun_music_token'), 'tok-B');
+          expect(prefs.getString('kunkun_music_t1'), 't1-B');
+          expect(prefs.getString('kunkun_music_session_id'), 'sess-B');
 
           expect(detailSessionHeaders, isNotEmpty);
           expect(detailSessionHeaders, everyElement('sess-B'));
@@ -697,18 +697,18 @@ void main() {
       expect(api.userId.value, isNull);
       expect(client.sessionId, isNull);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('ka_music_user_id'), isNull);
-      expect(prefs.getString('ka_music_session_id'), isNull);
+      expect(prefs.getString('kunkun_music_user_id'), isNull);
+      expect(prefs.getString('kunkun_music_session_id'), isNull);
     });
   });
 
   test('空 UID / 0 归一为 default 且登出按前缀清理所有歌单缓存键', () async {
     SharedPreferences.setMockInitialValues({
-      'ka_music_cached_playlists_': '[]',
-      'ka_music_cached_playlists_0': '[]',
-      'ka_music_cached_playlists_42': '[]',
-      'ka_music_playlist_empty_count_': 1,
-      'ka_music_playlist_empty_count_42': 1,
+      'kunkun_music_cached_playlists_': '[]',
+      'kunkun_music_cached_playlists_0': '[]',
+      'kunkun_music_cached_playlists_42': '[]',
+      'kunkun_music_playlist_empty_count_': 1,
+      'kunkun_music_playlist_empty_count_42': 1,
     });
     final client = ApiClient(
       client: MockClient((_) async => jsonResponse({'status': 1})),
@@ -723,11 +723,11 @@ void main() {
     await auth.logout();
 
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('ka_music_cached_playlists_'), isNull);
-    expect(prefs.getString('ka_music_cached_playlists_0'), isNull);
-    expect(prefs.getString('ka_music_cached_playlists_42'), isNull);
-    expect(prefs.getInt('ka_music_playlist_empty_count_'), isNull);
-    expect(prefs.getInt('ka_music_playlist_empty_count_42'), isNull);
+    expect(prefs.getString('kunkun_music_cached_playlists_'), isNull);
+    expect(prefs.getString('kunkun_music_cached_playlists_0'), isNull);
+    expect(prefs.getString('kunkun_music_cached_playlists_42'), isNull);
+    expect(prefs.getInt('kunkun_music_playlist_empty_count_'), isNull);
+    expect(prefs.getInt('kunkun_music_playlist_empty_count_42'), isNull);
   });
   testWidgets('自动签到等待本地设置，切号后迟到的记录不会触发领取', (tester) async {
     SharedPreferences.setMockInitialValues({

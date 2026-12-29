@@ -135,7 +135,7 @@
 
 | 模块 | 入口与核心文件 | 关键业务规则与边界 |
 | --- | --- | --- |
-| Deep Link | [DeepLinkService](../../lib/services/deep_link_service.dart) | 仅响应 `kgka://`：`play`（搜酷狗首曲，经外部链接防外放检查）、`control`（`play`/`pause`/`toggle`/`next`/`prev`）、`player`（拉起播放页）、外部 `favorite` 请求一律拒绝。`kgka://search?keyword=...` 在登录恢复后打开搜索结果，不触发播放。无关键词时打开搜索输入页 |
+| Deep Link | [DeepLinkService](../../lib/services/deep_link_service.dart) | 仅响应 `kunkunmusic://`：`play`（搜酷狗首曲，经外部链接防外放检查）、`control`（`play`/`pause`/`toggle`/`next`/`prev`）、`player`（拉起播放页）、外部 `favorite` 请求一律拒绝。`kunkunmusic://search?keyword=...` 在登录恢复后打开搜索结果，不触发播放。无关键词时打开搜索输入页 |
 | 桌面小部件 | [WidgetSyncService](../../lib/services/widget_sync_service.dart) | 监听播放与登录状态，120ms 防抖推送，播放中每 15 秒补推进度；封面按曲目独立临时文件写入并清理旧图，封面请求失败后限次冷却重试。小部件和系统通知展示、收藏同一首已发布的歌曲，切源失败时沿用上一首 |
 | 桌面歌词 | [DesktopLyricsService](../../lib/services/desktop_lyrics_service.dart) / [设置页](../../lib/ui/pages/desktop_lyrics_settings_page.dart) | macOS 在状态栏显示。Android 开启前校验悬浮窗权限，无权限自动回退并跳转授权。满足「开关开 + (设置预览中 或 有曲且应用在后台且未被本次手动关闭)」时展示；回到前台重置手动关闭标记。主动开启 Android 悬浮歌词后可授权通知。锁定位置时强制开启触摸穿透。通过「解锁悬浮窗」通知操作或在设置关闭锁定时，同时关闭穿透以恢复拖动。拒绝通知仍可使用歌词和设置页解锁 |
 | 蓝牙歌词 / SuperLyric | [BluetoothLyricsService](../../lib/services/bluetooth_lyrics_service.dart) / [SuperLyricService](../../lib/services/super_lyric_service.dart) | 仅 Android；蓝牙歌词广播并可选同步至 AVRCP 标题（关闭时发空歌词清残留；回前台 300ms 及路由变化 0/900ms 补发）。SuperLyric 对接 Xposed API，发送逐字绝对时间戳，暂停或无歌词发停止信号 |

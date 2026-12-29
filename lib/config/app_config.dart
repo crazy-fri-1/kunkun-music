@@ -13,21 +13,21 @@ class AppConfig {
   static const _customBaseUrlKey = 'settings.custom_api_base_url';
 
   static const apiBaseUrl = String.fromEnvironment(
-    'KA_MUSIC_API_BASE_URL',
+    'KUNKUN_MUSIC_API_BASE_URL',
     defaultValue: _defaultApiBaseUrl,
   );
 
   static const debugLyrics = bool.fromEnvironment(
-    'KA_MUSIC_DEBUG_LYRICS',
+    'KUNKUN_MUSIC_DEBUG_LYRICS',
     defaultValue: true,
   );
 
   // ===== 缓存与下载配置 =====
   /// 数据缓存目录名 / 下载目录名 / 播放缓存目录名
-  static const cacheDirName = 'ka_music_cache';
+  static const cacheDirName = 'kunkun_music_cache';
   // 目录名保持旧值，避免升级后用户已下载的歌曲失去关联。
-  static const downloadDirName = 'KA Music';
-  static const playCacheDirName = 'ka_music_play_cache';
+  static const downloadDirName = '坤坤动听';
+  static const playCacheDirName = 'kunkun_music_play_cache';
 
   /// 数据缓存 TTL（分级）
   static const homeCacheTtl = Duration(minutes: 30); // 首页推荐

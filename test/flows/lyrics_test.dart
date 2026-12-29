@@ -2,17 +2,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/music_audio_handler.dart';
-import 'package:kgka_music_hl/ui/pages/desktop_lyrics_settings_page.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/music_audio_handler.dart';
+import 'package:kunkun_music/ui/pages/desktop_lyrics_settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/silent_audio_player.dart';
 
-const _channel = MethodChannel('kgka_music_hl/desktop_lyrics');
+const _channel = MethodChannel('kunkun_music/desktop_lyrics');
 
 void main() {
   void lyricsTest(

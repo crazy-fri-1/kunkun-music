@@ -79,7 +79,7 @@ class FileCacheStore {
     try {
       return await _ensureDirectory(forceCheck: forceCheck);
     } catch (error) {
-      debugPrint('[KA Music][cache] cache dir unavailable: $error');
+      debugPrint('[KunkunMusic][cache] cache dir unavailable: $error');
       return null;
     }
   }
@@ -212,7 +212,7 @@ class FileCacheStore {
     } on PathNotFoundException {
       return null;
     } catch (error) {
-      debugPrint('[KA Music][cache] read failed for $key: $error');
+      debugPrint('[KunkunMusic][cache] read failed for $key: $error');
       return null;
     }
   }
@@ -260,13 +260,13 @@ class FileCacheStore {
         try {
           await tmp.writeAsString(value, flush: flush);
         } catch (error) {
-          debugPrint('[KA Music][cache] write failed for $key: $error');
+          debugPrint('[KunkunMusic][cache] write failed for $key: $error');
           return false;
         }
       } catch (error) {
         // 临时文件都写不出来（磁盘满、无权限）：原文件仍是完好旧值，
         // 绝不能继续走覆盖写把旧数据截断。
-        debugPrint('[KA Music][cache] write failed for $key: $error');
+        debugPrint('[KunkunMusic][cache] write failed for $key: $error');
         return false;
       }
 
@@ -303,7 +303,7 @@ class FileCacheStore {
           return true;
         } catch (fallbackError) {
           debugPrint(
-            '[KA Music][cache] write failed for $key: $fallbackError',
+            '[KunkunMusic][cache] write failed for $key: $fallbackError',
           );
           return false;
         }
@@ -335,7 +335,7 @@ class FileCacheStore {
       } on PathNotFoundException {
         // 已不存在，无需处理。
       } catch (error) {
-        debugPrint('[KA Music][cache] remove failed for $key: $error');
+        debugPrint('[KunkunMusic][cache] remove failed for $key: $error');
       }
     });
   }
@@ -369,7 +369,7 @@ class FileCacheStore {
       }
       return result;
     } catch (error) {
-      debugPrint('[KA Music][cache] keys failed: $error');
+      debugPrint('[KunkunMusic][cache] keys failed: $error');
       return const <String>[];
     }
   }
@@ -406,12 +406,12 @@ class FileCacheStore {
           await entity.delete();
           removed++;
         } catch (error) {
-          debugPrint('[KA Music][cache] removeWhere failed for $key: $error');
+          debugPrint('[KunkunMusic][cache] removeWhere failed for $key: $error');
         }
       }
       return removed;
     } catch (error) {
-      debugPrint('[KA Music][cache] removeWhere failed: $error');
+      debugPrint('[KunkunMusic][cache] removeWhere failed: $error');
       return 0;
     }
   }
@@ -433,7 +433,7 @@ class FileCacheStore {
         }
       }
     } catch (error) {
-      debugPrint('[KA Music][cache] clear failed: $error');
+      debugPrint('[KunkunMusic][cache] clear failed: $error');
     }
   }
 

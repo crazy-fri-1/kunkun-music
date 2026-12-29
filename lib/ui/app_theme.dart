@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'design_tokens.dart';
 
-/// KA Music 的全局视觉基线。
+/// 坤坤动听的全局视觉基线。
 ///
 /// 结构跟随 Levyra Deepsound 的留白与层级，控件采用 BitChord 的
 /// 中性底色、胶囊分段、细描边和克制圆角。主题只提供视觉 token，

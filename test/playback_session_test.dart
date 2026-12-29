@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kgka_music_hl/controllers/auth_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart'
+import 'package:kunkun_music/controllers/auth_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart'
     show PlaybackMode;
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/audio_route_monitor.dart';
-import 'package:kgka_music_hl/services/cache_service.dart';
-import 'package:kgka_music_hl/services/deep_link_service.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/playback_guard.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/audio_route_monitor.dart';
+import 'package:kunkun_music/services/cache_service.dart';
+import 'package:kunkun_music/services/deep_link_service.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/playback_guard.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/no_disk_store.dart';
@@ -150,7 +150,7 @@ void main() {
     addTearDown(auth.dispose);
     await auth.restore();
     await DeepLinkService.handleLink(
-      'kgka://play?keyword=晴天',
+      'kunkunmusic://play?keyword=晴天',
       player: rig.player,
       api: api,
       auth: auth,
@@ -159,7 +159,7 @@ void main() {
     expect(rig.player.currentSong, isNull);
     final restore = Completer<void>();
     final next = DeepLinkService.handleLink(
-      'kgka://control?action=next',
+      'kunkunmusic://control?action=next',
       player: rig.player,
       api: api,
       auth: auth,

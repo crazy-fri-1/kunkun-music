@@ -9,18 +9,18 @@ import '../services/music_api.dart';
 import '../services/playback_guard.dart';
 import '../ui/widgets/toast.dart';
 
-/// 处理 AI / 外部唤起的 Deep Link（URL Scheme: kgka://）。
+/// 处理 AI / 外部唤起的 Deep Link（URL Scheme: kunkunmusic://）。
 ///
 /// 支持协议：
-/// - kgka://play?keyword=周杰伦 (自动搜索并播放第一首)
-/// - kgka://play?song=七里香
-/// - kgka://control?action=next | prev | toggle | play | pause (控制播控)
-/// - kgka://search?keyword=周杰伦 (打开搜索)
-/// - kgka://player (打开播放页，小部件长按/封面点击使用)
-/// - kgka://favorite (已停用：桌面小部件收藏统一走后台 MediaSession 自定义动作，
+/// - kunkunmusic://play?keyword=周杰伦 (自动搜索并播放第一首)
+/// - kunkunmusic://play?song=七里香
+/// - kunkunmusic://control?action=next | prev | toggle | play | pause (控制播控)
+/// - kunkunmusic://search?keyword=周杰伦 (打开搜索)
+/// - kunkunmusic://player (打开播放页，小部件长按/封面点击使用)
+/// - kunkunmusic://favorite (已停用：桌面小部件收藏统一走后台 MediaSession 自定义动作，
 ///   外部 URL Scheme 不允许直接触发收藏写操作)
 class DeepLinkService {
-  static const _channel = MethodChannel('kgka_music_hl/deep_link');
+  static const _channel = MethodChannel('kunkun_music/deep_link');
   static bool _initialized = false;
 
   /// 初始化监听原生发送的 Deep Link。
@@ -82,7 +82,7 @@ class DeepLinkService {
   }) async {
     try {
       final uri = Uri.tryParse(link);
-      if (uri == null || uri.scheme != 'kgka') return;
+      if (uri == null || uri.scheme != 'kunkunmusic') return;
 
       final actionHost = uri.host.toLowerCase();
       final params = uri.queryParameters;

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/playback_guard.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/playback_guard.dart';
 
 class IdlePlayer extends Fake implements PlayerController {
   @override

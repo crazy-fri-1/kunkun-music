@@ -1060,7 +1060,7 @@ class PlayerController extends ChangeNotifier {
       AudioQuality? loadedQuality;
       PlayUrl? resolved;
       debugPrint(
-        '[KA Music][playback] request=$requestSerial local-lookup begin',
+        '[KunkunMusic][playback] request=$requestSerial local-lookup begin',
       );
       var local = await downloadController?.localPathFor(
         song,
@@ -1079,7 +1079,7 @@ class PlayerController extends ChangeNotifier {
       var networkQuality = plannedQuality;
       final download = _matchingDownload(song, local);
       debugPrint(
-        '[KA Music][playback] request=$requestSerial local-lookup complete '
+        '[KunkunMusic][playback] request=$requestSerial local-lookup complete '
         'found=${local != null}',
       );
       if (local != null) {
@@ -1140,13 +1140,13 @@ class PlayerController extends ChangeNotifier {
               );
             }
             debugPrint(
-              '[KA Music][playback] request=$requestSerial prebuffer-hit '
+              '[KunkunMusic][playback] request=$requestSerial prebuffer-hit '
               'bytes=${claimedPrebuffer.prebufferedBytes} '
               'inFlight=${claimedPrebuffer.wasInFlight}',
             );
           } else {
             debugPrint(
-              '[KA Music][playback] request=$requestSerial url-resolve begin',
+              '[KunkunMusic][playback] request=$requestSerial url-resolve begin',
             );
             final (playUrl, quality) = await _resolvePlayUrl(
               song,
@@ -1157,7 +1157,7 @@ class PlayerController extends ChangeNotifier {
             loadedQuality = quality;
             if (requestSerial != _playRequestSerial) return;
             debugPrint(
-              '[KA Music][playback] request=$requestSerial url-resolve complete '
+              '[KunkunMusic][playback] request=$requestSerial url-resolve complete '
               'empty=${playUrl.url.isEmpty}',
             );
             if (playUrl.url.isEmpty) {
@@ -1174,7 +1174,7 @@ class PlayerController extends ChangeNotifier {
         } else {
           _prebuffer.cancelPrepared();
           debugPrint(
-            '[KA Music][playback] request=$requestSerial url-resolve begin',
+            '[KunkunMusic][playback] request=$requestSerial url-resolve begin',
           );
           final (playUrl, quality) = await _resolvePlayUrl(
             song,
@@ -1185,7 +1185,7 @@ class PlayerController extends ChangeNotifier {
           loadedQuality = quality;
           if (requestSerial != _playRequestSerial) return;
           debugPrint(
-            '[KA Music][playback] request=$requestSerial url-resolve complete '
+            '[KunkunMusic][playback] request=$requestSerial url-resolve complete '
             'empty=${playUrl.url.isEmpty}',
           );
           if (playUrl.url.isEmpty) {
@@ -1212,7 +1212,7 @@ class PlayerController extends ChangeNotifier {
       // setUrl/setAudioSource 不能并发执行。快速点击“下一曲”时，让已经开始的
       // 音源切换先安全结束，再由最后一次请求接管，避免旧请求反向覆盖新歌曲。
       debugPrint(
-        '[KA Music][playback] request=$requestSerial source-queue enter',
+        '[KunkunMusic][playback] request=$requestSerial source-queue enter',
       );
       await _serializeSourceChange(() async {
         if (requestSerial != _playRequestSerial) {
@@ -1226,7 +1226,7 @@ class PlayerController extends ChangeNotifier {
           _prebuffer.releaseActive();
         }
         debugPrint(
-          '[KA Music][playback] request=$requestSerial source-load begin',
+          '[KunkunMusic][playback] request=$requestSerial source-load begin',
         );
         try {
           await _loadSongIntoHandler(
@@ -1244,7 +1244,7 @@ class PlayerController extends ChangeNotifier {
             rethrow;
           }
           debugPrint(
-            '[KA Music][prebuffer] proxy load failed, fallback to direct url: '
+            '[KunkunMusic][prebuffer] proxy load failed, fallback to direct url: '
             '$proxyError',
           );
           _prebuffer.releaseActive(onlySessionId: activeClaim.sessionId);
@@ -1269,7 +1269,7 @@ class PlayerController extends ChangeNotifier {
         _loadedLyricSessionSerial = lyricSession;
         _recordLoadedQuality(loadedQuality, download, resolved);
         debugPrint(
-          '[KA Music][playback] request=$requestSerial source-loaded '
+          '[KunkunMusic][playback] request=$requestSerial source-loaded '
           'local=${networkUrl == null}',
         );
 
@@ -1314,7 +1314,7 @@ class PlayerController extends ChangeNotifier {
         unawaited(_applyEqualizer());
         unawaited(_applyBassBoost());
         debugPrint(
-          '[KA Music][playback] request=$requestSerial started '
+          '[KunkunMusic][playback] request=$requestSerial started '
           'playing=${audioPlayer.playing} '
           'state=${audioPlayer.processingState.name}',
         );
@@ -1343,7 +1343,7 @@ class PlayerController extends ChangeNotifier {
         _prebuffer.releaseActive(onlySessionId: claimedPrebuffer!.sessionId);
       }
       if (requestSerial != _playRequestSerial) return;
-      debugPrint('[KA Music][playback] request=$requestSerial failed: $error');
+      debugPrint('[KunkunMusic][playback] request=$requestSerial failed: $error');
       errorMessage = error.toString();
       unawaited(_enginePause(userInitiated: false));
       notifyListeners();
@@ -1416,7 +1416,7 @@ class PlayerController extends ChangeNotifier {
     } on TimeoutException catch (_) {
       // 链条必须放行：否则后续每一次切歌都只会排在这一轮后面，永远轮不到。
       debugPrint(
-        '[KA Music][playback] source change exceeded '
+        '[KunkunMusic][playback] source change exceeded '
         '${_sourceChangeCeiling.inSeconds}s ceiling, releasing queue',
       );
       // 必须等重置完成再放行队列：unawaited 的话下一轮切歌会与这里的重置
@@ -1454,7 +1454,7 @@ class PlayerController extends ChangeNotifier {
 
       if (isStale()) {
         debugPrint(
-          '[KA Music][playback] skip stale reset '
+          '[KunkunMusic][playback] skip stale reset '
           '(generation $expectedGeneration -> $_sourceChangeGeneration)',
         );
         return;
@@ -1462,7 +1462,7 @@ class PlayerController extends ChangeNotifier {
       // handler 侧在 stop() 完成后还会再判一次：重置期间新一轮可能已经
       // 加载成功，此时不得清空 _sourceSong。
       final reset = await _audioHandler.resetAudioPlatform(isStale: isStale);
-      debugPrint('[KA Music][playback] native player reset ok=$reset');
+      debugPrint('[KunkunMusic][playback] native player reset ok=$reset');
     } finally {
       _isResettingPlatform = false;
     }
@@ -1487,7 +1487,7 @@ class PlayerController extends ChangeNotifier {
       );
     } on SourceSwapTimeoutException {
       debugPrint(
-        '[KA Music][playback] source swap timed out for ${song.hash.isEmpty ? song.id : song.hash}, '
+        '[KunkunMusic][playback] source swap timed out for ${song.hash.isEmpty ? song.id : song.hash}, '
         'rebuilding native player and retrying',
       );
       // 即使已有更新请求排队，也必须先重置卡死的原生播放器再让出串行链，
@@ -1527,7 +1527,7 @@ class PlayerController extends ChangeNotifier {
     final decision = _guard.decide(origin, _currentRouteSnapshot());
     if (decision != PlayDecision.allow) {
       debugPrint(
-        '[KA Music][gate] ${origin.name} -> ${decision.name} '
+        '[KunkunMusic][gate] ${origin.name} -> ${decision.name} '
         'route=${_currentRouteSnapshot().short} guard=$_guard',
       );
       return;
@@ -1839,9 +1839,9 @@ class PlayerController extends ChangeNotifier {
           return;
         }
         _warmCache.store(key, quality, url);
-        debugPrint('[KaMusic][prefetch] warm ${next.title} (${quality.badge})');
+        debugPrint('[KunkunMusic][prefetch] warm ${next.title} (${quality.badge})');
       } catch (error) {
-        debugPrint('[KaMusic][prefetch] skip ${next.title}: $error');
+        debugPrint('[KunkunMusic][prefetch] skip ${next.title}: $error');
       } finally {
         _prefetching.remove(key);
         if (!_disposed && isPlaying) {
@@ -2122,7 +2122,7 @@ class PlayerController extends ChangeNotifier {
           _warmCache.store(nextKey, planned, resolvedUrl, now: now);
           warmEntry = (url: resolvedUrl, at: now);
         } catch (error) {
-          debugPrint('[KaMusic][prebuffer] resolve skip ${next.title}: $error');
+          debugPrint('[KunkunMusic][prebuffer] resolve skip ${next.title}: $error');
           _prebufferAttemptedKey = attemptKey;
           return;
         } finally {
@@ -2177,7 +2177,7 @@ class PlayerController extends ChangeNotifier {
     // 预取命中：直接复用预热地址，省掉一次解析往返。
     final warm = _warmCache.take(songKey, planned);
     if (warm != null) {
-      debugPrint('[KaMusic][prefetch] hit ${song.title} (${planned.badge})');
+      debugPrint('[KunkunMusic][prefetch] hit ${song.title} (${planned.badge})');
       unawaited(
         _statsService.recordQualityOutcome(prefetchHits: 1).catchError((_) {}),
       );
@@ -3175,7 +3175,7 @@ class PlayerController extends ChangeNotifier {
           _completedPlayRequest != _playRequestSerial &&
           audioPlayer.processingState == ProcessingState.completed) {
         debugPrint(
-          '[KA Music][playback] skip completion: '
+          '[KunkunMusic][playback] skip completion: '
           'changing=$_isChangingSource playing=${audioPlayer.playing} '
           'loadedMatch=${identical(_audioHandler.loadedSong, currentSong)} '
           'route=${_currentRouteSnapshot().short} guard=$_guard',
@@ -3529,7 +3529,7 @@ class PlayerController extends ChangeNotifier {
   ///
   /// becomingNoisy 快通道与设备移除兜底通道共用；重复触发幂等。
   void _handleRouteAbandoned(String source) {
-    debugPrint('[KA Music][gate] route abandoned ($source)');
+    debugPrint('[KunkunMusic][gate] route abandoned ($source)');
     final route = _currentRouteSnapshot();
     if (autoPauseOnDeviceDisconnect) {
       // 断开即暂停（默认开启）：立即停下并记录「因断连暂停」。
@@ -3573,9 +3573,9 @@ class PlayerController extends ChangeNotifier {
   ///    修复旧实现「设备出现≠路由生效/SCO 输入也触发」的缺陷；
   /// 3. 车机歌词公告：设备就绪后主动刷新（#161）。
   void _handleRouteReady(AudioRouteChange change) {
-    debugPrint('[KA Music][gate] route ready -> ${change.snapshot.short}');
+    debugPrint('[KunkunMusic][gate] route ready -> ${change.snapshot.short}');
     final disconnectResolved = _guard.recordRouteReady(change.snapshot);
-    debugPrint('[KA Music][gate] routeReady resolved=$disconnectResolved');
+    debugPrint('[KunkunMusic][gate] routeReady resolved=$disconnectResolved');
 
     // 断连恢复与新设备自动播放是两个独立开关，等待结束后仍要满足其一。
     bool enabled() =>
@@ -3627,14 +3627,14 @@ class PlayerController extends ChangeNotifier {
     // 原本就在扬声器上被系统停掉，不能归因为断连（否则会误禁后续自动播放）。
     final routeBefore = _currentRouteSnapshot();
     final intentSerial = _playbackIntentSerial;
-    debugPrint('[KA Music][gate] unexpected engine pause; probing route');
+    debugPrint('[KunkunMusic][gate] unexpected engine pause; probing route');
     final snapshot = await _session.refreshRoute();
     // 异步查询期间可能已开始新播放/自然播完/已有归因：放弃本次判定。
     if (intentSerial != _playbackIntentSerial ||
         audioPlayer.playing ||
         audioPlayer.processingState == ProcessingState.completed ||
         _guard.lastPause != null) {
-      debugPrint('[KA Music][gate] pause probe superseded; skip');
+      debugPrint('[KunkunMusic][gate] pause probe superseded; skip');
       return;
     }
     final lostExternal =
@@ -3644,7 +3644,7 @@ class PlayerController extends ChangeNotifier {
         !snapshot.hasExternalOutput;
     if (lostExternal) {
       debugPrint(
-        '[KA Music][gate] route lost external output '
+        '[KunkunMusic][gate] route lost external output '
         '(${routeBefore.short} -> ${snapshot.short}) -> disconnect hold',
       );
       _cancelAutomaticResume();
@@ -3652,7 +3652,7 @@ class PlayerController extends ChangeNotifier {
       _persistDisconnectPause(true);
     } else {
       debugPrint(
-        '[KA Music][gate] unexpected pause, route=${routeBefore.short}'
+        '[KunkunMusic][gate] unexpected pause, route=${routeBefore.short}'
         ' -> ${snapshot.short} (no action)',
       );
     }
@@ -3696,7 +3696,7 @@ class PlayerController extends ChangeNotifier {
             if (_persistedDisconnectPause == paused) {
               _persistedDisconnectPause = null;
             }
-            debugPrint('[KA Music][gate] persist disconnect failed: $error');
+            debugPrint('[KunkunMusic][gate] persist disconnect failed: $error');
             return false;
           }),
     );
@@ -4402,7 +4402,7 @@ class PlayerController extends ChangeNotifier {
     _persistedDisconnectPause = restoredDisconnectPause;
     if (restoredDisconnectPause) {
       _guard.recordPause(PauseCause.disconnect, _currentRouteSnapshot());
-      debugPrint('[KA Music][gate] restored disconnect hold from disk');
+      debugPrint('[KunkunMusic][gate] restored disconnect hold from disk');
     }
     _audioHandler.setBluetoothLyricsTitleSync(
       bluetoothLyricsEnabled && bluetoothLyricsTitleSyncEnabled,
@@ -4658,7 +4658,7 @@ class PlayerController extends ChangeNotifier {
         await _listenPrefs.remove(account.key);
       }
     } catch (error) {
-      debugPrint('[KA Music][listen-time] persist pending failed: $error');
+      debugPrint('[KunkunMusic][listen-time] persist pending failed: $error');
     }
   }
 
@@ -4707,7 +4707,7 @@ class PlayerController extends ChangeNotifier {
         _listenReportBackoffDelays[idx],
       );
       account.failures++;
-      debugPrint('[KA Music][listen-time] report failed: $error');
+      debugPrint('[KunkunMusic][listen-time] report failed: $error');
     } finally {
       account.reporting = false;
     }
@@ -5176,7 +5176,7 @@ class PlayerController extends ChangeNotifier {
       playbackIntent: autoPlay ? intentSerial : null,
     );
     debugPrint(
-      '[KA Music][playback] restore-request=$requestSerial begin '
+      '[KunkunMusic][playback] restore-request=$requestSerial begin '
       'autoPlay=$autoPlay',
     );
     climax = null;
@@ -5284,7 +5284,7 @@ class PlayerController extends ChangeNotifier {
       });
     } catch (e) {
       if (requestSerial == _playRequestSerial) {
-        debugPrint('[KA Music] Failed to prepare restored song: $e');
+        debugPrint('[KunkunMusic] Failed to prepare restored song: $e');
       }
     } finally {
       _finishSourceChange(requestSerial);

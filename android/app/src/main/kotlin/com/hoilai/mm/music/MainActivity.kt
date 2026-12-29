@@ -10,8 +10,8 @@ class MainActivity : AudioServiceActivity() {
         super.configureFlutterEngine(flutterEngine)
         // 所有平台通道挂载到共享 FlutterEngine 生命周期，避免 Activity 销毁或重建时
         // 误拆后台播放通道或覆盖新 Activity 的处理器。
-        if (!flutterEngine.plugins.has(KaMusicEnginePlugin::class.java)) {
-            flutterEngine.plugins.add(KaMusicEnginePlugin())
+        if (!flutterEngine.plugins.has(KunkunMusicEnginePlugin::class.java)) {
+            flutterEngine.plugins.add(KunkunMusicEnginePlugin())
         }
     }
 

@@ -35,10 +35,10 @@ shasum -a 256 "$apk"
 
 ```bash
 bash tool/check.sh --macos
-bash tool/package_macos_dmg.sh "build/macos/Build/Products/Release/KA Music.app"
+bash tool/package_macos_dmg.sh "build/macos/Build/Products/Release/坤坤动听.app"
 ```
 
-个人项目无需购买付费 Developer ID 证书：`tool/verify_macos.sh` 自动清理扩展属性并执行免费 Ad-hoc 深度签名（`codesign --force --deep --sign -`）及 Bundle ID / ATS / URL Scheme 校验。用户可通过 `tool/install_macos.sh`（支持 `--cn` 国内镜像加速并按资产对象强制核对官方 SHA-256）自动去除浏览器下载产生的 `com.apple.quarantine` 隔离属性，或拖入 `/Applications` 后执行 `xattr -cr "/Applications/KA Music.app"` 放行。本地 `--dmg` 安装发现同名 `.sha256` 后，文件不可读、格式错误、文件名不符或摘要不符都会中止。可用 `bash tool/test_install_macos.sh` 回归检查，测试在挂载前停止。若启用独立 Homebrew Tap，发布前必须将 [ka-music.rb](../../tool/homebrew/ka-music.rb) 的 `sha256` 固定为对应 Release `.dmg.sha256` 摘要，禁止使用 `:no_check`。
+个人项目无需购买付费 Developer ID 证书：`tool/verify_macos.sh` 自动清理扩展属性并执行免费 Ad-hoc 深度签名（`codesign --force --deep --sign -`）及 Bundle ID / ATS / URL Scheme 校验。用户可通过 `tool/install_macos.sh`（支持 `--cn` 国内镜像加速并按资产对象强制核对官方 SHA-256）自动去除浏览器下载产生的 `com.apple.quarantine` 隔离属性，或拖入 `/Applications` 后执行 `xattr -cr "/Applications/坤坤动听.app"` 放行。本地 `--dmg` 安装发现同名 `.sha256` 后，文件不可读、格式错误、文件名不符或摘要不符都会中止。可用 `bash tool/test_install_macos.sh` 回归检查，测试在挂载前停止。若启用独立 Homebrew Tap，发布前必须将 [kunkun-music.rb](../../tool/homebrew/kunkun-music.rb) 的 `sha256` 固定为对应 Release `.dmg.sha256` 摘要，禁止使用 `:no_check`。
 
 ## 上线观察与回退
 

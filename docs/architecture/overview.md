@@ -1,4 +1,4 @@
-# KA Music 架构与变更边界
+# 坤坤动听 架构与变更边界
 
 修改功能前，从[用户场景](../product/music-flows.md)确定入口，沿下表找到状态的写入点、读取方和失败时需要保留的数据。下文先描述当前实现，最后列出后续改动的建议。
 
@@ -6,7 +6,7 @@ Android 与 macOS 共用播放、队列、下载和账号状态。平台入口�
 
 ## 应用如何启动
 
-[main.dart](../../lib/main.dart) 创建 `ApiClient`、`MusicApi`、`MusicAudioHandler` 和主题，加载启动偏好。`_KaMusicAppState.initState` 创建缓存和下载服务及各业务控制器，把下载、本地音乐和数据缓存接入播放器。
+[main.dart](../../lib/main.dart) 创建 `ApiClient`、`MusicApi`、`MusicAudioHandler` 和主题，加载启动偏好。`_KunkunMusicAppState.initState` 创建缓存和下载服务及各业务控制器，把下载、本地音乐和数据缓存接入播放器。
 
 - 会话恢复与下载索引恢复各自启动。界面在会话恢复结束且未登录时进入登录页，其余情况显示 [AppShell](../../lib/ui/pages/app_shell.dart)。不能假设首页出现就代表全部数据已就绪。
 - 播放恢复先清理 Windows 本地播放别名缓存，再读取队列。若用户已点歌或编辑队列，`restoreQueueState` 检查播放请求和队列编辑记录，拒绝过时结果。启用首页推荐自启时，由首页接手播放。
@@ -43,7 +43,7 @@ PlayerController 选择目标后先更新界面。音源、播放请求和意图
 
 ## 系统音频与歌词同步
 
-[PlaybackAudioSession](../../lib/services/playback_audio_session.dart) 管理音频焦点订阅、路由监听、切歌静音和临时降音。两种临时音量共用原音量，静音优先。[AudioRouteMonitor](../../lib/services/audio_route_monitor.dart) 只订阅一次系统断连信号，设备枚举失败时仍能处理该信号；Android 遇到 `audio_session` 解码为 `unknown` 的输出设备时，通过 `kgka_music_hl/device` 查询原生 `AudioDeviceInfo.type` 以识别 LE Audio 蓝牙设备。媒体断连使未完成的设备查询失效，连续移除会合并设备标识。通话设备标识与媒体输出标识分开保存。仅 SCO 增删时更新快照，不触发暂停或恢复，也不取消正在进行的媒体断连检查。只有新增的媒体输出经枚举确认才通知重连。PlayerController 结合 [PlaybackGuard](../../lib/services/playback_guard.dart) 判断暂停原因和用户意图，延迟起播前复查对应开关。关闭自动恢复同时撤销被打断的加载请求，后续主动点歌不受影响。永久失焦后手动起播成功才解除自动切歌限制；活跃播放中的曲终顺播（`PlayOrigin.trackTransition`）仍严格拦截断连、用户暂停与强焦点丢失，但不被仅通话蓝牙共存或降音阻断。锁屏和耳机键可直接调用 `MusicAudioHandler.play`，系统来源先通过相同检查，曲终状态下由控制器接管推进下一首或从曲首重播，在引擎稳定播放、请求仍有效时通知控制器结束旧暂停状态并补检期间到达的曲终事件。
+[PlaybackAudioSession](../../lib/services/playback_audio_session.dart) 管理音频焦点订阅、路由监听、切歌静音和临时降音。两种临时音量共用原音量，静音优先。[AudioRouteMonitor](../../lib/services/audio_route_monitor.dart) 只订阅一次系统断连信号，设备枚举失败时仍能处理该信号；Android 遇到 `audio_session` 解码为 `unknown` 的输出设备时，通过 `kunkun_music/device` 查询原生 `AudioDeviceInfo.type` 以识别 LE Audio 蓝牙设备。媒体断连使未完成的设备查询失效，连续移除会合并设备标识。通话设备标识与媒体输出标识分开保存。仅 SCO 增删时更新快照，不触发暂停或恢复，也不取消正在进行的媒体断连检查。只有新增的媒体输出经枚举确认才通知重连。PlayerController 结合 [PlaybackGuard](../../lib/services/playback_guard.dart) 判断暂停原因和用户意图，延迟起播前复查对应开关。关闭自动恢复同时撤销被打断的加载请求，后续主动点歌不受影响。永久失焦后手动起播成功才解除自动切歌限制；活跃播放中的曲终顺播（`PlayOrigin.trackTransition`）仍严格拦截断连、用户暂停与强焦点丢失，但不被仅通话蓝牙共存或降音阻断。锁屏和耳机键可直接调用 `MusicAudioHandler.play`，系统来源先通过相同检查，曲终状态下由控制器接管推进下一首或从曲首重播，在引擎稳定播放、请求仍有效时通知控制器结束旧暂停状态并补检期间到达的曲终事件。
 
 [歌词时间定位](../../lib/core/lyric_timeline.dart) 供封面预览与播放器共用。按时间升序寻找不晚于补偿后进度的最后一句，首句前显示首句。播放器用同一进度更新桌面歌词、系统歌词与车载标题。手机与车机点击歌词时由 `PlayerController.lyricSeekTarget` 将歌词时间加上补偿，最早跳到零。逐字行时长优先采用歌词值，缺失时再用下一句起点或曲尾估算。
 
@@ -66,8 +66,8 @@ PlayerController 选择目标后先更新界面。音源、播放请求和意图
 
 仓库按页面、控制器、服务、基础库组织。实际调用还包括以下路径，评估影响时不能只沿目录层次查找。全部 MethodChannel 契约与六平台支持状态见[存储与平台矩阵](storage-and-platforms.md)。
 
-- Android 的 `kgka://` 由 `KaMusicEnginePlugin` 从 Activity 接收，通过 `getInitialLink` 或 `onDeepLink` 交给 [DeepLinkService](../../lib/services/deep_link_service.dart)。[清单](../../android/app/src/main/AndroidManifest.xml)在 Activity 上关闭 Flutter 默认深链导航，避免同一 Intent 再次改变页面栈。打开播放页的请求经 `AppEvents` 交给 `AppShell`，冷启动时可挂起等待消费。[WidgetSyncService](../../lib/services/widget_sync_service.dart) 反向监听播放与会话状态，把快照发给 Android 小部件。
-- Android [MainActivity.kt](../../android/app/src/main/kotlin/com/hoilai/mm/music/MainActivity.kt) 向共享引擎注册 [KaMusicEnginePlugin](../../android/app/src/main/kotlin/com/hoilai/mm/music/KaMusicEnginePlugin.kt)。插件随引擎管理通道，Activity 重建时重新绑定窗口、深链和权限监听。媒体库查询由控制器发起，本地封面组件也使用 `local_music` 通道。更改通道名或参数要核对原生接收端和所有 Dart 调用方。[小部件通道测试](../../test/widget_sync_service_test.dart)检查通道名，设备上的实际刷新另需验证。
+- Android 的 `kunkunmusic://` 由 `KunkunMusicEnginePlugin` 从 Activity 接收，通过 `getInitialLink` 或 `onDeepLink` 交给 [DeepLinkService](../../lib/services/deep_link_service.dart)。[清单](../../android/app/src/main/AndroidManifest.xml)在 Activity 上关闭 Flutter 默认深链导航，避免同一 Intent 再次改变页面栈。打开播放页的请求经 `AppEvents` 交给 `AppShell`，冷启动时可挂起等待消费。[WidgetSyncService](../../lib/services/widget_sync_service.dart) 反向监听播放与会话状态，把快照发给 Android 小部件。
+- Android [MainActivity.kt](../../android/app/src/main/kotlin/com/hoilai/mm/music/MainActivity.kt) 向共享引擎注册 [KunkunMusicEnginePlugin](../../android/app/src/main/kotlin/com/hoilai/mm/music/KunkunMusicEnginePlugin.kt)。插件随引擎管理通道，Activity 重建时重新绑定窗口、深链和权限监听。媒体库查询由控制器发起，本地封面组件也使用 `local_music` 通道。更改通道名或参数要核对原生接收端和所有 Dart 调用方。[小部件通道测试](../../test/widget_sync_service_test.dart)检查通道名，设备上的实际刷新另需验证。
 - Windows [LocalPlaybackPath](../../lib/services/local_playback_path.dart) 为非 ASCII 路径尝试[原生短路径](../../windows/runner/short_path.cpp)和临时别名。Android 的文件权限与 Windows 的路径兼容要分开验收。其他平台的能力以对应实现和运行证据为准。
 
 ## 后续改动建议

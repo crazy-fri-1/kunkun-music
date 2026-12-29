@@ -44,10 +44,10 @@ import 'package:path_provider/path_provider.dart';
 class LocalPlaybackPath {
   LocalPlaybackPath._();
 
-  static const String _aliasDirName = 'ka_music_play_alias';
+  static const String _aliasDirName = 'kunkun_music_play_alias';
 
   static const MethodChannel _channel = MethodChannel(
-    'kgka_music_hl/short_path',
+    'kunkun_music/short_path',
   );
 
   /// 该路径是否需要处理才能被 Windows 播放器打开。
@@ -85,7 +85,7 @@ class LocalPlaybackPath {
         return short;
       }
     } catch (error) {
-      debugPrint('[KA Music][playback] short path query failed: $error');
+      debugPrint('[KunkunMusic][playback] short path query failed: $error');
     }
 
     // 第二级：ASCII 别名。
@@ -93,7 +93,7 @@ class LocalPlaybackPath {
       final alias = await _ensureAlias(path);
       return alias ?? path;
     } catch (error) {
-      debugPrint('[KA Music][playback] ascii alias failed for $path: $error');
+      debugPrint('[KunkunMusic][playback] ascii alias failed for $path: $error');
       return path;
     }
   }
@@ -120,7 +120,7 @@ class LocalPlaybackPath {
     // 这时直接放弃，不要造一个同样失败的路径。
     if (dir == null || !_isAscii(dir.path)) {
       debugPrint(
-        '[KA Music][playback] alias dir is not ASCII, skipping alias',
+        '[KunkunMusic][playback] alias dir is not ASCII, skipping alias',
       );
       return null;
     }
@@ -159,7 +159,7 @@ class LocalPlaybackPath {
       await file.copy(target.path);
       return target.path;
     } catch (error) {
-      debugPrint('[KA Music][playback] alias copy failed: $error');
+      debugPrint('[KunkunMusic][playback] alias copy failed: $error');
       return null;
     }
   }
@@ -191,7 +191,7 @@ class LocalPlaybackPath {
       }
       return dir;
     } catch (error) {
-      debugPrint('[KA Music][playback] alias dir unavailable: $error');
+      debugPrint('[KunkunMusic][playback] alias dir unavailable: $error');
       return null;
     }
   }
@@ -210,7 +210,7 @@ class LocalPlaybackPath {
       if (!dir.existsSync()) return;
       await dir.delete(recursive: true);
     } catch (error) {
-      debugPrint('[KA Music][playback] alias cache clear failed: $error');
+      debugPrint('[KunkunMusic][playback] alias cache clear failed: $error');
     }
   }
 }

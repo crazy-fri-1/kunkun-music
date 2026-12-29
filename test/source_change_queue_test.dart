@@ -7,16 +7,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:kgka_music_hl/controllers/download_controller.dart';
-import 'package:kgka_music_hl/controllers/player_controller.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/download_ownership.dart';
-import 'package:kgka_music_hl/services/download_service.dart';
-import 'package:kgka_music_hl/services/file_cache_store.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
-import 'package:kgka_music_hl/services/music_audio_handler.dart';
-import 'package:kgka_music_hl/services/playback_guard.dart';
-import 'package:kgka_music_hl/services/playback_state_store.dart';
+import 'package:kunkun_music/controllers/download_controller.dart';
+import 'package:kunkun_music/controllers/player_controller.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/download_ownership.dart';
+import 'package:kunkun_music/services/download_service.dart';
+import 'package:kunkun_music/services/file_cache_store.dart';
+import 'package:kunkun_music/services/music_api.dart';
+import 'package:kunkun_music/services/music_audio_handler.dart';
+import 'package:kunkun_music/services/playback_guard.dart';
+import 'package:kunkun_music/services/playback_state_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Session extends Fake implements AudioSession {
@@ -800,7 +800,7 @@ void main() {
     final song = _song('a');
     final original = await DownloadOwnership.capture(audio.path, null);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('ka_music_downloads_index', jsonEncode([
+    await prefs.setString('kunkun_music_downloads_index', jsonEncode([
       {
         'song': song.toCache(),
         'filePath': audio.path,

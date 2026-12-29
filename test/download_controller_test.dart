@@ -4,12 +4,12 @@ import 'dart:io';
 
 import 'package:audio_metadata_reader/audio_metadata_reader.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kgka_music_hl/controllers/download_controller.dart';
-import 'package:kgka_music_hl/core/api_client.dart';
-import 'package:kgka_music_hl/models/music_models.dart';
-import 'package:kgka_music_hl/services/download_service.dart';
-import 'package:kgka_music_hl/services/download_metadata_writer.dart';
-import 'package:kgka_music_hl/services/music_api.dart';
+import 'package:kunkun_music/controllers/download_controller.dart';
+import 'package:kunkun_music/core/api_client.dart';
+import 'package:kunkun_music/models/music_models.dart';
+import 'package:kunkun_music/services/download_service.dart';
+import 'package:kunkun_music/services/download_metadata_writer.dart';
+import 'package:kunkun_music/services/music_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeDownloadService extends DownloadService {
@@ -276,7 +276,7 @@ void main() {
       expect(controller.entryFor(song)!.status, DownloadStatus.downloading);
       expect(
         (await SharedPreferences.getInstance()).getString(
-          'ka_music_downloads_index',
+          'kunkun_music_downloads_index',
         ),
         isNull,
       );
@@ -373,7 +373,7 @@ void main() {
       );
       const path = '/downloads/song.flac';
       SharedPreferences.setMockInitialValues({
-        'ka_music_downloads_index': jsonEncode([
+        'kunkun_music_downloads_index': jsonEncode([
           {
             'song': downloadedSong.toCache(),
             'quality': AudioQuality.lossless.apiValue,
@@ -406,7 +406,7 @@ void main() {
         hash: 'stale-path',
       );
       SharedPreferences.setMockInitialValues({
-        'ka_music_downloads_index': jsonEncode([
+        'kunkun_music_downloads_index': jsonEncode([
           {
             'song': song.toCache(),
             'quality': AudioQuality.standard.apiValue,
@@ -474,14 +474,14 @@ void main() {
       const quality = AudioQuality.standard;
       SharedPreferences.setMockInitialValues({
         'settings.custom_download_dir': dir.path,
-        'ka_music_downloads_index': jsonEncode([
+        'kunkun_music_downloads_index': jsonEncode([
           {
             'song': a.toCache(),
             'filePath': managed.path,
             'quality': quality.apiValue,
           },
         ]),
-        'ka_music_play_cache_index': jsonEncode([
+        'kunkun_music_play_cache_index': jsonEncode([
           // 旧配置曾让两个目录重合，两个索引可能指向同一路径。
           {
             'song': a.toCache(),
@@ -640,7 +640,7 @@ void main() {
       ).copy('${dir.path}/old.mp3');
       const quality = AudioQuality.lossless;
       SharedPreferences.setMockInitialValues({
-        'ka_music_play_cache_index': jsonEncode([
+        'kunkun_music_play_cache_index': jsonEncode([
           {
             'song': a.toCache(),
             'quality': quality.apiValue,

@@ -1,4 +1,4 @@
-# KA Music 开发与交付
+# 坤坤动听 开发与交付
 
 从目标分支创建短分支。用[缺陷表单](.github/ISSUE_TEMPLATE/bug.yml)记录复现条件，或用[需求表单](.github/ISSUE_TEMPLATE/feature.yml)说明用户操作和预期结果。局部修改可直接写在 [PR](.github/PULL_REQUEST_TEMPLATE.md) 里。
 

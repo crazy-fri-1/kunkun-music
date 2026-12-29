@@ -250,7 +250,7 @@ class AudioRouteMonitor {
         initial = AudioRouteSnapshot.fromDevices(await _resolveDevices(session));
       } catch (error) {
         debugPrint(
-          '[KA Music][route] device enumeration failed, monitor disabled: '
+          '[KunkunMusic][route] device enumeration failed, monitor disabled: '
           '$error',
         );
         return;
@@ -275,7 +275,7 @@ class AudioRouteMonitor {
     } catch (error) {
       // 获取失败保持 unknown：闸门对该平台不做路由拦截，
       // 行为退化为修复前的旧逻辑，不会更糟。
-      debugPrint('[KA Music][route] monitor start failed: $error');
+      debugPrint('[KunkunMusic][route] monitor start failed: $error');
     }
   }
 
@@ -286,7 +286,7 @@ class AudioRouteMonitor {
   /// 设备事件（added 确认/removed 剔除）驱动。
   void _handleBecomingNoisy() {
     if (_disposed) return;
-    debugPrint('[KA Music][route] becomingNoisy received');
+    debugPrint('[KunkunMusic][route] becomingNoisy received');
     _querySerial++;
     _additionConfirm?.cancel();
     _removalDebounce?.cancel();
@@ -298,7 +298,7 @@ class AudioRouteMonitor {
   void _handleDevicesChanged(AudioDevicesChangedEvent event) {
     if (_disposed) return;
     debugPrint(
-      '[KA Music][route] devicesChanged '
+      '[KunkunMusic][route] devicesChanged '
       'added=${event.devicesAdded.map((d) => d.type.name).join(',')} '
       'removed=${event.devicesRemoved.map((d) => d.type.name).join(',')}',
     );
@@ -360,7 +360,7 @@ class AudioRouteMonitor {
   void _applyRemoval(Set<String> removedIds) {
     final remaining = _current.externalDeviceIds.difference(removedIds);
     debugPrint(
-      '[KA Music][route] applyRemoval removed=${removedIds.join(',')} '
+      '[KunkunMusic][route] applyRemoval removed=${removedIds.join(',')} '
       'remaining=${remaining.length}',
     );
     final snapshot = AudioRouteSnapshot._devices(
@@ -419,7 +419,7 @@ class AudioRouteMonitor {
     try {
       rawTypes = await _androidDeviceTypesProvider();
     } catch (error) {
-      debugPrint('[KA Music][route] android raw device types failed: $error');
+      debugPrint('[KunkunMusic][route] android raw device types failed: $error');
       return devices;
     }
     if (rawTypes.isEmpty) return devices;
@@ -483,7 +483,7 @@ class AudioRouteMonitor {
       );
       return snapshot;
     } catch (error) {
-      debugPrint('[KA Music][route] refresh failed: $error');
+      debugPrint('[KunkunMusic][route] refresh failed: $error');
       return _current;
     } finally {
       if (additions != null && serial == _querySerial) {
